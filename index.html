@@ -567,10 +567,21 @@ function radialClick(h){/* right click around yourself underground */
  if(h.radial==='down'){toast('Left click to dig down');return}
  const z=Math.round(pl.z),L=!solid(h.i,h.j,z)?z:!solid(h.i,h.j,z+1)?z+1:null;if(L===null){toast('No room there');return}
  if(L<tile(h.i,h.j).l)fill(h.i,h.j,L);else addAt(h.i,h.j,L)}
+/* selection drawing happens in the world pass, right after the selected block is drawn, so anything in front of it covers it properly */
+let curBT=null;
+function selHook(i,j,L){const a0=ctx.globalAlpha;ctx.globalAlpha=1;
+ if(mine&&!mine.h.tree&&mine.h.i===i&&mine.h.j===j&&mine.h.L===L)drawCracks();
+ const h=hov;if(h&&!h.tree&&h.i===i&&h.j===j&&h.L===L&&!h.open){const X=h.X,Yv=h.Y-(L+1)*K;
+  if(h.radial){ctx.fillStyle='rgba(255,255,255,.18)';poly(ctx,[X,Yv,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K,X-16,Yv+8+K,X-16,Yv+8],ctx.fillStyle);ctx.strokeStyle='#ffcf3f';ctx.lineWidth=1;cubePath(X,Yv);ctx.stroke()}
+  else{const q=h.face==='top'?[[X,Yv],[X+16,Yv+8],[X,Yv+16],[X-16,Yv+8]]:h.face==='R'?[[X,Yv+16],[X+16,Yv+8],[X+16,Yv+8+K],[X,Yv+16+K]]:[[X-16,Yv+8],[X,Yv+16],[X,Yv+16+K],[X-16,Yv+8+K]];
+   ctx.strokeStyle=inReach(h)?'#1b3d8f':'#6f8fb8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q[0][0]+.5,q[0][1]+.5);for(const p of q.slice(1))ctx.lineTo(p[0]+.5,p[1]+.5);ctx.closePath();ctx.stroke()}}
+ ctx.globalAlpha=a0}
+function colHook(i,j){const h=hov;
+ if(h&&h.radial&&h.open&&h.i===i&&h.j===j){const X=h.X,Yv=h.Y-(h.L+1)*K;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1;ctx.setLineDash([2,2]);cubePath(X,Yv);ctx.stroke();ctx.setLineDash([])}
+ if(curBT&&curBT.i===i&&curBT.j===j)ghostBlock(curBT)}
 function drawRadial(){const h=hov;if(!h||!h.radial)return;const X=h.X,Yv=h.Y-(h.L+1)*K;
- ctx.lineWidth=1;
- if(!h.open){ctx.fillStyle='rgba(255,255,255,.18)';poly(ctx,[X,Yv,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K,X-16,Yv+8+K,X-16,Yv+8],ctx.fillStyle);ctx.strokeStyle='#ffcf3f';cubePath(X,Yv);ctx.stroke()}
- else{ctx.strokeStyle='rgba(255,255,255,.85)';ctx.setLineDash([2,2]);cubePath(X,Yv);ctx.stroke();ctx.setLineDash([])}
+ /* underground the block you'll dig is often hidden behind the ground in front: a faint dotted outline shows where it is (the solid yellow outline shows the parts you can see) */
+ if(!h.open){ctx.strokeStyle='rgba(255,207,63,.45)';ctx.lineWidth=1;ctx.setLineDash([1,2]);cubePath(X,Yv);ctx.stroke();ctx.setLineDash([])}
  /* a short hint next to it */
  const tip=!h.open?(h.radial==='up'?'Dig up':h.radial==='down'?'Dig down':'Dig'):(h.radial==='up'?'Right click: climb up':h.radial==='side'?'Right click: place':'');
  if(tip){ctx.font='6px Silkscreen';ctx.textAlign='center';ctx.textBaseline='bottom';const ty=h.radial==='down'?Yv+16+K+9:Yv-2;ctx.fillStyle='#000';ctx.fillText(tip,X+1,ty+1);ctx.fillStyle='#ffcf3f';ctx.fillText(tip,X,ty)}}
@@ -787,7 +798,7 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
   if(r&&cutAt(i+1,j,L))poly(ctx,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K],ctx.fillStyle);
   if(d&&cutAt(i,j+1,L))poly(ctx,[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K],ctx.fillStyle);
   if(top&&L+1<t.l&&!cut0)poly(ctx,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8],ctx.fillStyle);
-  if(gh)continue;/* no outlines on the see-through blocks above you */
+  if(gh){selHook(i,j,L);continue}/* no outlines on the see-through blocks above you */
   /* a faint line where one block sits on another, so a tower shows each block */
   if((r&&solid(i,j,L+1)&&!solid(i+1,j,L+1))||(d&&solid(i,j,L+1)&&!solid(i,j+1,L+1))){ctx.strokeStyle='rgba(40,50,60,.22)';ctx.lineWidth=1;ctx.beginPath();
    if(r&&!solid(i+1,j,L+1))seg(X+.5,Yv+16.5,X+16.5,Yv+8.5);if(d&&!solid(i,j+1,L+1))seg(X-15.5,Yv+8.5,X+.5,Yv+16.5);ctx.stroke()}
@@ -796,8 +807,8 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
   /* light lines down the wall corners, and along the top of a window (the block over an opening) */
   if(r){seg(X+.5,Yv+16.5,X+.5,Yv+16.5+K);seg(X+16.5,Yv+8.5,X+16.5,Yv+8.5+K);if(under)seg(X+.5,Yv+16.5+K,X+16.5,Yv+8.5+K)}
   if(d){seg(X-15.5,Yv+8.5,X-15.5,Yv+8.5+K);seg(X+.5,Yv+16.5,X+.5,Yv+16.5+K);if(under)seg(X-15.5,Yv+8.5+K,X+.5,Yv+16.5+K)}
-  ctx.stroke()}
- ctx.globalAlpha=a0}
+  ctx.stroke();selHook(i,j,L)}
+ ctx.globalAlpha=a0;colHook(i,j)}
 function shadow(X,Y,w){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(X,Y+8,w,w/2,0,0,7);ctx.fill()}
 /* UG = the first layer above your head when you're underground (in a cave or tunnel with ground over you), else null */
 let UG=null;
@@ -897,6 +908,7 @@ function draw(){
  for(const p of pens)items.push([p.x+p.y-.5,4,p]);
  for(const o of others.values())items.push([o.x+o.y-.5,6,o]);
  items.sort((a,b)=>a[0]-b[0]);
+ curBT=hov?buildTarget(hov):null;
  const pIdx=items.findIndex(it=>it[1]===2),fadeSet=pIdx>=0&&UG===null?findCover(items,pIdx,P,pz+pl.h):new Set();fadeCount=fadeSet.size;
  fadeKeys=new Set();for(const it of fadeSet)if(it[1]===0||it[1]===1)fadeKeys.add(it[2]+','+it[3]);
  for(const it of items){
@@ -914,17 +926,16 @@ function draw(){
  if(UG!==null){const sy=P.y-pz,py=sy-pl.h,bob=pl.moving?-Math.abs(Math.sin(pl.anim*Math.PI/2))*1.2:0,img=sprite(pl.dir==='left'?'right':pl.dir,pl.moving?CYCLE[Math.floor(pl.anim)%4]:0);
   ctx.globalAlpha=.5;ctx.save();ctx.translate(Math.round(P.x),Math.round(py+bob));if(pl.dir==='left')ctx.scale(-1,1);ctx.drawImage(img,-5,-14);ctx.restore();ctx.globalAlpha=1}/* underground: you show through the wall in front */
  drawFishing(P,pz);
- drawCracks();
+ if(mine&&mine.h.tree)drawCracks();
  drawRadial();
  /* outline the block face (or tree) under the pointer */
- if(hov&&!hov.near){const X=hov.X;let q;
+ if(hov&&hov.tree){const X=hov.X;let q;
   if(hov.tree){const Y=hov.Yt;q=[[X,Y],[X+16,Y+8],[X,Y+16],[X-16,Y+8]]}
   else{const Yv=hov.Y-(hov.L+1)*K;
    q=hov.face==='top'?[[X,Yv],[X+16,Yv+8],[X,Yv+16],[X-16,Yv+8]]:hov.face==='R'?[[X,Yv+16],[X+16,Yv+8],[X+16,Yv+8+K],[X,Yv+16+K]]:[[X-16,Yv+8],[X,Yv+16],[X,Yv+16+K],[X-16,Yv+8+K]]}
   ctx.strokeStyle=inReach(hov)?'#1b3d8f':'#6f8fb8';ctx.lineWidth=1;ctx.beginPath();
   ctx.moveTo(q[0][0]+.5,q[0][1]+.5);for(const p of q.slice(1))ctx.lineTo(p[0]+.5,p[1]+.5);ctx.closePath();ctx.stroke();
-  /* where a right click would put a block: a see-through blue block (with a line down to the ground if it floats) */
-  const bt=buildTarget(hov);if(bt)ghostBlock(bt)}
+}
  ctx.setTransform(RS,0,0,RS,0,0);
  const night=Math.max(0,-Math.cos(dayT*Math.PI*2));
  if(night>0){ctx.fillStyle=`rgba(18,16,60,${(night*.55).toFixed(3)})`;ctx.fillRect(0,0,W,H);
