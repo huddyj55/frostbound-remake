@@ -246,6 +246,10 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <label class="lbl" for="uname">Username</label>
    <div class="row"><input id="uname" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your name"></div>
   </div>
+  <button type="button" class="mbtn" id="musicOpt">Music: On</button>
+  <button type="button" class="mbtn" id="sfxOpt">Sound effects: On</button>
+  <button type="button" class="mbtn" id="infoOpt">Info screen (F3): Off</button>
+  <button type="button" class="mbtn" id="infoMode">Info shows: Everything</button>
   <button type="button" class="mbtn" data-go="main">Done</button>
  </div>
  <!-- controls -->
@@ -258,8 +262,9 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Right click</b><span>Place a block on top, or on the side of a wall. Also fills holes back in. A see-through blue block shows where it will go before you click. Jump and right click yourself to put a block under your feet.</span>
    <b>R / F</b><span>Build height up and down (or the mouse wheel). Lets you place blocks floating in the air.</span>
    <b>Windows and doors</b><span>Break a block in the middle of a wall to make a window. Break 2 stacked blocks to make a doorway you can walk through.</span>
-   <b>Underground</b><span>When there is ground over your head, the world is cut off at the top of your head: the ground around you shows as a flat grey floor and your tunnels are the dark holes in it. Click the ground next to you to dig sideways. Click yourself to dig the block over your head, then jump and right click yourself to put a block under your feet and climb up.</span>
+   <b>Underground</b><span>When there is ground over your head, the world is cut off at the top of your head: the ground around you shows as a flat grey floor and your tunnels are the dark holes in it. Click the ground next to you to dig sideways. To dig, point anywhere around yourself: above you digs up, below you digs down, and to a side digs that way (head height first, then your feet). The block you'll dig gets a yellow outline. After digging up, right click above yourself to climb up.</span>
    <b>E</b><span>Open your bag. Breaking gives you snow, stone, ice or wood.</span>
+   <b>M</b><span>Music on or off (sound effects are in Options).</span>
    <b>F3 or I</b><span>Info: your position, biome, time, days played and more.</span>
    <b>1 to 9</b><span>Pick a hotbar slot. Right click builds with the block you picked.</span>
    <b>Campfire</b><span>In your bag, click your wood: 3 wood makes a campfire. Pick it in your hotbar and right click the ground (or press C). Stand next to it to warm up. Left click it to pick it back up.</span>
@@ -491,7 +496,7 @@ function update(dt){
   ax+=gx+(btn(gp,15)?1:0)-(btn(gp,14)?1:0);ay+=gy+(btn(gp,13)?1:0)-(btn(gp,12)?1:0);
   if(btn(gp,0)||btn(gp,1)||btn(gp,5)||btn(gp,7))run=true}
  const jumpNow=!!held('jump')||!!(gp&&btn(gp,2));
- if(jumpNow&&!jumpDown&&pl.h<=0)pl.vz=JUMP_V;/* jump only from the ground, once per press */
+ if(jumpNow&&!jumpDown&&pl.h<=0){pl.vz=JUMP_V;sfx('jump')}/* jump only from the ground, once per press */
  jumpDown=jumpNow;
  const spd=run?120:70,len=Math.hypot(ax,ay),mag=Math.min(1,len);
  /* screen-space direction -> world (a half-tilted stick walks slower) */
@@ -524,7 +529,7 @@ let mineHeld=false,mine=null;
 const MINE_T={snow:.4,ice:.6,wood:.8,stone:.85,tree:1,mvraw:1.1,mv:1.3};/* seconds to break each kind */
 const mineKey=h=>h.tree?'t'+h.i+','+h.j:h.i+','+h.j+','+h.L;
 const mineMat=h=>h.tree?'tree':matOf(h.i,h.j,h.L);
-function breakNow(h){if(TEST())return;const t=tile(h.i,h.j);
+function breakNow(h){if(TEST())return;const t=tile(h.i,h.j);sfx('break',h.tree?'tree':matOf(h.i,h.j,h.L));
  if(h.tree){chop(h);return}
  if(h.L>=t.l-1){if(breakableGround(h.i,h.j))dig(h.i,h.j);else toast('Too deep')}
  else cut(h.i,h.j,h.L)}/* a block lower down in a wall: cut a window */
@@ -533,10 +538,10 @@ function mineBits(h,n){/* little chips fly off while you break it, in the block'
  const P=scr(h.i+.5,h.j+.5),y=h.tree?P.y-tile(h.i,h.j).l*K-8:P.y-(h.L+.5)*K;
  for(let q=0;q<n;q++)parts.push({x:P.x+(Math.random()-.5)*14,y:y+(Math.random()-.5)*6,vx:(Math.random()-.5)*40,vy:-Math.random()*30,life:.35,c:c[q%c.length]})}
 function mineUpdate(dt){if(!mineHeld||menuOpen||invOpen||TEST()){mine=null;return}
- const h=hov;if(!h||!inReach(h)){mine=null;return}
+ const h=hov;if(!h||!inReach(h)||(h.radial&&h.open)){mine=null;return}
  if(!h.tree&&!(h.L<tile(h.i,h.j).l-1||breakableGround(h.i,h.j))){mine=null;return}
  const k=mineKey(h);if(!mine||mine.key!==k)mine={key:k,h,t:0,need:MINE_T[mineMat(h)]||.5,pt:0};
- mine.t+=dt;mine.pt-=dt;if(mine.pt<=0){mine.pt=.12;mineBits(h,2)}
+ mine.t+=dt;mine.pt-=dt;if(mine.pt<=0){mine.pt=.12;mineBits(h,2);sfx('mine',mineMat(h))}
  if(mine.t>=mine.need){const hh=mine.h;mine=null;mineBits(hh,6);breakNow(hh)}}/* keep holding to break the next one */
 const mineStop=()=>{mineHeld=false;mine=null};
 /* cracks: chunky pixel cracks on every side of the block you're breaking that you can see (top, left and right), growing in 5 stages */
@@ -546,9 +551,35 @@ function crackFace(q,st,seed){const cx=q.reduce((a,p)=>a+p[0],0)/q.length,cy=q.r
  for(let c=0;c<=st;c++){const f=((F[c]+seed*.17)%1)*q.length,a=Math.floor(f)%q.length,b=(a+1)%q.length,u=f-Math.floor(f);
   const ex=q[a][0]+(q[b][0]-q[a][0])*u,ey=q[a][1]+(q[b][1]-q[a][1])*u,mx=(cx+ex)/2+(c%2?1.5:-1.5),my=(cy+ey)/2+(c%2?-1:1);
   pixLine(cx,cy,mx,my);pixLine(mx,my,cx+(ex-cx)*.8,cy+(ey-cy)*.8)}}
+/* ---- underground digging: point anywhere around yourself and the block next to you in that direction is picked ----
+   above your head = the block over you, below your feet = the block under you, and the 4 sides (head height first, then feet).
+   The picked block gets a bright outline drawn on top of everything, so nothing can hide it */
+const RAD_DIRS=[['up',0,0,-90],['down',0,0,90],['side',1,0,26.57],['side',-1,0,-153.43],['side',0,1,153.43],['side',0,-1,-26.57]];
+function radialPick(lx,ly){if(UG===null)return null;const P=scr(pl.x,pl.y),cx=P.x,cy=P.y-pl.z*K-pl.h-7,dx=lx-cx,dy=ly-cy,d=Math.hypot(dx,dy);
+ if(d>46)return null;const ang=d<4?-90:Math.atan2(dy,dx)*180/Math.PI;let best=null,bd=1e9;
+ for(const r of RAD_DIRS){let a=Math.abs(ang-r[3]);if(a>180)a=360-a;if(a<bd){bd=a;best=r}}
+ const i0=Math.floor(pl.x),j0=Math.floor(pl.y),z=Math.round(pl.z);let i=i0,j=j0,L,kind=best[0];
+ if(kind==='up')L=z+2;else if(kind==='down')L=z-1;
+ else{i=i0+best[1];j=j0+best[2];L=solid(i,j,z+1)?z+1:solid(i,j,z)?z:(solid(i,j,z+2)?z+2:z)}
+ const X=(i-j)*16,Y=(i+j)*8;return{i,j,tree:false,X,Y,Yt:Y-tile(i,j).l*K,L,face:'top',near:true,radial:kind,open:!solid(i,j,L)}}
+function radialClick(h){/* right click around yourself underground */
+ if(h.radial==='up'){if(!h.open){toast('Dig the block above you first (left click)');return}placeUnder();return}
+ if(h.radial==='down'){toast('Left click to dig down');return}
+ const z=Math.round(pl.z),L=!solid(h.i,h.j,z)?z:!solid(h.i,h.j,z+1)?z+1:null;if(L===null){toast('No room there');return}
+ if(L<tile(h.i,h.j).l)fill(h.i,h.j,L);else addAt(h.i,h.j,L)}
+function drawRadial(){const h=hov;if(!h||!h.radial)return;const X=h.X,Yv=h.Y-(h.L+1)*K;
+ ctx.lineWidth=1;
+ if(!h.open){ctx.fillStyle='rgba(255,255,255,.18)';poly(ctx,[X,Yv,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K,X-16,Yv+8+K,X-16,Yv+8],ctx.fillStyle);ctx.strokeStyle='#ffcf3f';cubePath(X,Yv);ctx.stroke()}
+ else{ctx.strokeStyle='rgba(255,255,255,.85)';ctx.setLineDash([2,2]);cubePath(X,Yv);ctx.stroke();ctx.setLineDash([])}
+ /* a short hint next to it */
+ const tip=!h.open?(h.radial==='up'?'Dig up':h.radial==='down'?'Dig down':'Dig'):(h.radial==='up'?'Right click: climb up':h.radial==='side'?'Right click: place':'');
+ if(tip){ctx.font='6px Silkscreen';ctx.textAlign='center';ctx.textBaseline='bottom';const ty=h.radial==='down'?Yv+16+K+9:Yv-2;ctx.fillStyle='#000';ctx.fillText(tip,X+1,ty+1);ctx.fillStyle='#ffcf3f';ctx.fillText(tip,X,ty)}}
+function cubePath(X,Yv){ctx.beginPath();ctx.moveTo(X+.5,Yv+.5);ctx.lineTo(X+16.5,Yv+8.5);ctx.lineTo(X+16.5,Yv+8.5+K);ctx.lineTo(X+.5,Yv+16.5+K);ctx.lineTo(X-15.5,Yv+8.5+K);ctx.lineTo(X-15.5,Yv+8.5);ctx.closePath();
+ ctx.moveTo(X-15.5,Yv+8.5);ctx.lineTo(X+.5,Yv+16.5);ctx.lineTo(X+16.5,Yv+8.5);ctx.moveTo(X+.5,Yv+16.5);ctx.lineTo(X+.5,Yv+16.5+K)}
 function drawCracks(){if(!mine)return;const h=mine.h,st=Math.min(4,Math.floor(mine.t/mine.need*5));
  if(h.tree){const t=tile(h.i,h.j),X=(h.i-h.j)*16,Yt=(h.i+h.j)*8-t.l*K;crackFace([[X-3,Yt-6],[X+3,Yt-6],[X+3,Yt+9],[X-3,Yt+9]],st,0);return}/* on the trunk */
  const X=(h.i-h.j)*16,Y=(h.i+h.j)*8,L=h.L,Yv=Y-(L+1)*K;
+ if(h.near){crackFace([[X,Yv],[X+16,Yv+8],[X,Yv+16],[X-16,Yv+8]],st,1);crackFace([[X,Yv+16],[X+16,Yv+8],[X+16,Yv+8+K],[X,Yv+16+K]],st,2);crackFace([[X-16,Yv+8],[X,Yv+16],[X,Yv+16+K],[X-16,Yv+8+K]],st,3);return}
  if(!solid(h.i,h.j,L+1)||(h.near&&solid(h.i+1,h.j,L)&&solid(h.i,h.j+1,L)))crackFace([[X,Yv],[X+16,Yv+8],[X,Yv+16],[X-16,Yv+8]],st,1);/* a wall right next to you underground with no side showing: cracks go where it's outlined */
  if(!solid(h.i+1,h.j,L))crackFace([[X,Yv+16],[X+16,Yv+8],[X+16,Yv+8+K],[X,Yv+16+K]],st,2);
  if(!solid(h.i,h.j+1,L))crackFace([[X-16,Yv+8],[X,Yv+16],[X,Yv+16+K],[X-16,Yv+8+K]],st,3)}
@@ -573,6 +604,7 @@ cv.addEventListener('pointerdown',e=>{if(menuOpen||invOpen||(e.button!==0&&e.but
   if((Math.abs(p.x-px)<=14&&p.y>=py-28&&p.y<=py+10)||(h&&!h.tree&&meIn(h.i,h.j))){placeUnder();return}}
  if(!h)return;
  if(h.tree&&e.button!==0)return;
+ if(h.radial&&e.button===2){radialClick(h);return}/* underground: right click yourself to climb up a block */
  const t=tile(h.i,h.j);
  if(!inReach(h)){toast('Too far away');return}
  if(e.button===0){/* left click: hold it down to break the block (or tree) you point at */
@@ -659,7 +691,7 @@ function cut(i,j,L){
 function fill(i,j,L){if(TEST()){toast('You can\'t build in the test world');return}
  if(meIn(i,j)&&L>=pl.z-.5&&L<pl.z+2.5){toast('Not on yourself');return}
  doEdit({o:'f',i,j,L,m:useBlock()});
- burst(i,j,-(L+.5)*K,12);toast('Filled in');saveProgress()}
+ burst(i,j,-(L+.5)*K,12);toast('Filled in');sfx('place');saveProgress()}
 /* right click on the side of a wall: add a block right next to it, on the same layer you pointed at.
    If that spot is up in the air, the block floats with open air underneath (so you can build window frames). */
 function addAt(i,j,L){if(TEST()){toast('You can\'t build in the test world');return}
@@ -669,9 +701,9 @@ function addAt(i,j,L){if(TEST()){toast('You can\'t build in the test world');ret
  if(objAt(i,j)){toast('A tree is in the way');return}
  if(meIn(i,j)&&L<pl.z+2.5){toast('Not on yourself');return}
  doEdit({o:'a',i,j,L,m:useBlock()});
- burst(i,j,-(L+.5)*K,12);toast('Block placed');saveProgress()}
+ burst(i,j,-(L+.5)*K,12);toast('Block placed');sfx('place');saveProgress()}
 /* the spot a right click on h would build in (same rules as the right click itself), or null */
-function buildTarget(h){if(!h||h.tree||TEST()||mineHeld||!inReach(h))return null;
+function buildTarget(h){if(!h||h.tree||h.near||TEST()||mineHeld||!inReach(h))return null;
  const s=inv[HOT0+sel];if(ok(s)&&!(s.id==='snow'||s.id==='stone'||s.id==='ice'||s.id==='wood'||s.id==='mvraw'||s.id==='mv'))return null;/* holding food, a fire...: right click does something else */
  const t=tile(h.i,h.j);
  if(h.face==='top'){if(h.L>=t.l-1){if(objAt(h.i,h.j)||fires.has(h.i+','+h.j))return null;const L=buildOff>0?t.l+buildOff:t.l;return L>=BUILD_TOP?null:{i:h.i,j:h.j,L,g:t.l}}
@@ -694,14 +726,14 @@ function placeUnder(){if(TEST()){toast('You can\'t build in the test world');ret
  else{/* in a tunnel: fill the space your feet were in, if there's room for you above it */
   if(solid(i,j,L+1)||solid(i,j,L+2)){toast('No room above you');return}
   doEdit({o:'f',i,j,L,m:useBlock()});pl.z=L+1;pl.h=0;pl.vz=0}
- burst(i,j,-L*K,12);toast('Block placed under you');saveProgress()}
+ burst(i,j,-L*K,12);toast('Block placed under you');sfx('place');saveProgress()}
 function place(i,j){if(TEST()){toast('You can\'t build in the test world');return}
  const t=tile(i,j),k=i+','+j;
  if(fires.has(k)){toast('A campfire is in the way');return}
  if(objAt(i,j))return;
  if(t.l>=BUILD_TOP){toast('Too high to build');return}
  doEdit({o:'p',i,j,m:useBlock()});/* building under yourself lifts you up */
- burst(i,j,-tile(i,j).l*K+8,12);toast('Block placed');saveProgress()}
+ burst(i,j,-tile(i,j).l*K+8,12);toast('Block placed');sfx('place');saveProgress()}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');toastT=1.2}
 const scr=(x,y)=>({x:(x-y)*16,y:(x+y)*8});
 
@@ -780,9 +812,7 @@ function drawObj(o,i,j,X,Y){if(o===1||o===2){const a0=ctx.globalAlpha;if(ghost(t
 }
 /* Which tree or tile is under local point (lx,ly)? Checks nearest-to-camera first so a tree in front wins. */
 function pickAt(lx,ly){
- /* underground: pointing at yourself picks the block right over your head, so you can dig straight up */
- if(UG!==null){const i=Math.floor(pl.x),j=Math.floor(pl.y),P=scr(pl.x,pl.y),py=P.y-pl.z*K-pl.h;
-  if(solid(i,j,UG)&&Math.abs(lx-P.x)<=8&&ly>=py-22&&ly<=py){const X=(i-j)*16,Y=(i+j)*8;return{i,j,tree:false,X,Y,Yt:Y-tile(i,j).l*K,L:UG,face:'top',near:true}}}
+ {const r=radialPick(lx,ly);if(r)return r}/* underground: around yourself, pick by direction */
  const ci=Math.floor(pl.x),cj=Math.floor(pl.y),c=[];
  for(let j=cj-22;j<=cj+22;j++)for(let i=ci-22;i<=ci+22;i++)c.push([i,j]);
  c.sort((a,b)=>(b[0]+b[1])-(a[0]+a[1]));
@@ -885,8 +915,9 @@ function draw(){
   ctx.globalAlpha=.5;ctx.save();ctx.translate(Math.round(P.x),Math.round(py+bob));if(pl.dir==='left')ctx.scale(-1,1);ctx.drawImage(img,-5,-14);ctx.restore();ctx.globalAlpha=1}/* underground: you show through the wall in front */
  drawFishing(P,pz);
  drawCracks();
+ drawRadial();
  /* outline the block face (or tree) under the pointer */
- if(hov&&(hov.tree||true)){const X=hov.X;let q;
+ if(hov&&!hov.near){const X=hov.X;let q;
   if(hov.tree){const Y=hov.Yt;q=[[X,Y],[X+16,Y+8],[X,Y+16],[X-16,Y+8]]}
   else{const Yv=hov.Y-(hov.L+1)*K;
    q=hov.face==='top'?[[X,Yv],[X+16,Yv+8],[X,Yv+16],[X-16,Yv+8]]:hov.face==='R'?[[X,Yv+16],[X+16,Yv+8],[X+16,Yv+8+K],[X,Yv+16+K]]:[[X-16,Yv+8],[X,Yv+16],[X,Yv+16+K],[X-16,Yv+8+K]]}
@@ -1010,7 +1041,7 @@ function openCraft(q,cx,cy){craftSlot=q;invtip.style.display='none';const id=inv
  document.getElementById('craftMove').textContent='Pick up '+R.what;
  box.hidden=false;const w=box.offsetWidth,h=box.offsetHeight;box.style.left=Math.max(6,Math.min(innerWidth-w-6,cx+12))+'px';box.style.top=Math.max(6,Math.min(innerHeight-h-6,cy-20))+'px'}
 function closeCraft(){document.getElementById('craft').hidden=true;craftSlot=-1}
-document.getElementById('craftGo').addEventListener('click',()=>{const R=craftR,id=craftSlot>=0&&inv[craftSlot]?inv[craftSlot].id:null;if(!R||!id||count(id)<R.n||(R.fire&&!nearFire()))return;for(let n=0;n<R.n;n++)take(id);give(R.out,1);toast(R.msg);
+document.getElementById('craftGo').addEventListener('click',()=>{const R=craftR,id=craftSlot>=0&&inv[craftSlot]?inv[craftSlot].id:null;if(!R||!id||count(id)<R.n||(R.fire&&!nearFire()))return;for(let n=0;n<R.n;n++)take(id);give(R.out,1);toast(R.msg);sfx('craft');
  const q=craftSlot;closeCraft();drawInv();saveProgress()});
 document.getElementById('craftMove').addEventListener('click',()=>{const q=craftSlot;closeCraft();if(q>=0&&ok(inv[q])){slotClick(q,false);drawInv()}});
 document.getElementById('craftX').addEventListener('click',closeCraft);
@@ -1111,7 +1142,7 @@ function drawPen(p){const P=scr(p.x,p.y),sy=P.y-p.z*K,im=p.frozen?frozenImg(p.fa
 function penAt(lx,ly){let best=null;for(const p of pens){const P=scr(p.x,p.y),sy=P.y-p.z*K;
  if(!ghost(Math.round(p.z))&&lx>=P.x-7&&lx<=P.x+7&&ly>=sy-13&&ly<=sy+3&&(!best||p.x+p.y>best.x+best.y))best=p}return best}
 const PEN_HITS=3;
-function hitPen(p){if(p.frozen){toast('Frozen solid');return}if(Math.hypot(p.x-pl.x,p.y-pl.y)>REACH){toast('Too far away');return}
+function hitPen(p){if(p.frozen){toast('Frozen solid');return}if(Math.hypot(p.x-pl.x,p.y-pl.y)>REACH){toast('Too far away');return}sfx('hit');
  p.hp=(p.hp==null?PEN_HITS:p.hp)-1;p.hurt=.3;p.flee=2.5;p.t=0;
  const P=scr(p.x,p.y),sy=P.y-p.z*K,cols=['#ffffff','#b6cbcf','#1a1c2c'];
  for(let n=0;n<8;n++)parts.push({x:P.x+(Math.random()-.5)*10,y:sy-6+(Math.random()-.5)*8,vx:(Math.random()-.5)*50,vy:-Math.random()*40,life:.5,c:cols[n%3]});
@@ -1119,7 +1150,7 @@ function hitPen(p){if(p.frozen){toast('Frozen solid');return}if(Math.hypot(p.x-p
   const n=1+(Math.random()<.5?1:0);give('meat',n);toast('Got raw meat'+(n>1?' x'+n:''));saveProgress()}
  else toast('Hit the penguin')}
 /* eating raw meat gives back health */
-function eat(){if(hp>=9.99){toast('Health is already full');return}const s=inv[HOT0+sel],what=ITEMS[s.id]||'food';if(--s.n<=0)inv[HOT0+sel]=null;hp=Math.min(10,hp+3);toast('Ate '+what.toLowerCase());if(invOpen)drawInv()}
+function eat(){if(hp>=9.99){toast('Health is already full');return}sfx('eat');const s=inv[HOT0+sel],what=ITEMS[s.id]||'food';if(--s.n<=0)inv[HOT0+sel]=null;hp=Math.min(10,hp+3);toast('Ate '+what.toLowerCase());if(invOpen)drawInv()}
 /* ---------- campfires: Kenji's 4-frame fire (7x7), drawn 2x. Build with 3 wood, stand near to warm up ---------- */
 const FIREIMG=new Image();FIREIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAHCAYAAAAbHC3MAAAAnElEQVR4XmNgQAInDSz+gzCyGLo8qXLoZjLBDIBZZFbLDGejW4ZNDtlAdMdiM5MFZChIAmQYPtdjk0fXd6r5L9wIXGYywST++qiCMbqPkeVBwPikBtYQQNaHz0x4kMIAyFKYb9AtA8kxb7kNVorNUFyhhGwmioXMbPNxBishOeTQQQbo+hhhkmHRCf9fv/3JICrMzgCi9+9YThM5AP6RiMAyhgYHAAAAAElFTkSuQmCC";
 let fireLights=[];
@@ -1137,7 +1168,7 @@ function buildFire(h){
  if(meIn(h.i,h.j)){toast('Not on yourself');return}
  if(count('fire')<1){toast('Make a campfire from wood: open your bag (E) and click the wood');return}
  {const s=inv[HOT0+sel];if(ok(s)&&s.id==='fire'){if(--s.n<=0)inv[HOT0+sel]=null}else take('fire')}
- doEdit({o:'F',i:h.i,j:h.j});toast('Campfire built');saveProgress()}
+ doEdit({o:'F',i:h.i,j:h.j});toast('Campfire built');sfx('fire');saveProgress()}
 function putOut(f){if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}
  doEdit({o:'x',i:f[0],j:f[1]});give('fire',1);/* you pick the campfire back up */const P=scr(f[0]+.5,f[1]+.5),y=P.y-tile(f[0],f[1]).l*K;
  for(let n=0;n<10;n++)parts.push({x:P.x+(Math.random()-.5)*10,y:y-4,vx:(Math.random()-.5)*30,vy:-20-Math.random()*30,life:.6,c:['#c93038','#ffad3b','#fcf960'][n%3]});
@@ -1166,13 +1197,13 @@ function drawBlizzard(dt){if(bliz<.02){flakes.length=0;return}
 let fishing=null;
 /* a fishing hole: frozen water dug down at least one block, with ice at the bottom */
 function fishHole(i,j){const t=tile(i,j);return t.g<2&&t.l<t.base&&topMatOf(i,j,t.l-1)==='ice'}
-function cast(i,j){fishing={i,j,wait:3+Math.random()*6,bite:0};toast('Line in the water... wait for a bite')}
+function cast(i,j){sfx('cast');fishing={i,j,wait:3+Math.random()*6,bite:0};toast('Line in the water... wait for a bite')}
 function reel(){const f=fishing;fishing=null;
- if(f.bite>0){give('fish',1);toast('Caught a fish!');const P=scr(f.i+.5,f.j+.5),y=P.y-tile(f.i,f.j).l*K+8;for(let n=0;n<10;n++)parts.push({x:P.x+(Math.random()-.5)*8,y,vx:(Math.random()-.5)*40,vy:-20-Math.random()*30,life:.5,c:'#ffffff'});saveProgress()}
+ if(f.bite>0){give('fish',1);toast('Caught a fish!');sfx('splash');const P=scr(f.i+.5,f.j+.5),y=P.y-tile(f.i,f.j).l*K+8;for(let n=0;n<10;n++)parts.push({x:P.x+(Math.random()-.5)*8,y,vx:(Math.random()-.5)*40,vy:-20-Math.random()*30,life:.5,c:'#ffffff'});saveProgress()}
  else toast(f.wait>0?'Reeled in too early':'It got away')}
 function fishUpdate(dt){const f=fishing;if(!f)return;
  if(Math.hypot(f.i+.5-pl.x,f.j+.5-pl.y)>REACH+.5||!fishHole(f.i,f.j)){fishing=null;toast('Your line came out');return}
- if(f.wait>0){f.wait-=dt;if(f.wait<=0){f.bite=1.4;toast('A bite! Right click now!')}}
+ if(f.wait>0){f.wait-=dt;if(f.wait<=0){f.bite=1.4;sfx('bite');toast('A bite! Right click now!')}}
  else if(f.bite>0){f.bite-=dt;if(f.bite<=0){f.bite=0;f.wait=3+Math.random()*6;toast('It got away... wait for another bite')}}}
 function drawFishing(P,pz){const f=fishing;if(!f)return;
  const H=scr(f.i+.5,f.j+.5),hy=H.y-tile(f.i,f.j).l*K+8,dip=f.bite>0?2+Math.round(Math.sin(time*30)):Math.round(Math.sin(time*3)*.6);
@@ -1436,6 +1467,78 @@ const INTRO_MS=5200;
 let last=performance.now();
 let saveT=0;
 let lastDt=0;
+/* ---------- sound: calm music and sound effects, all made in code (no sound files, so the game stays small) ----------
+   Browsers only allow sound after you click or press a key, so it all starts then */
+let AC=null,AM=null,musBus=null,sfxBus=null,NOISE=null,windSrc=null,windG=null,windF=null,musNext=0,musChord=0,stepT=0;
+let musicOn=store.get('frostbound:music')!=='off',sfxOn=store.get('frostbound:sfx')!=='off';
+function audioStart(){if(AC){if(AC.state==='suspended')AC.resume().catch(()=>{});return}
+ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}
+ AM=AC.createGain();AM.gain.value=.9;AM.connect(AC.destination);
+ /* a soft, long echo (reverb) so everything sounds like a big snowy valley */
+ const rv=AC.createConvolver(),len=Math.floor(AC.sampleRate*3.4),ir=AC.createBuffer(2,len,AC.sampleRate);
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let k=0;k<len;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/len,2.8)}rv.buffer=ir;
+ const rg=AC.createGain();rg.gain.value=.6;rv.connect(rg);rg.connect(AM);
+ musBus=AC.createGain();musBus.gain.value=musicOn?.26:0;musBus.connect(AM);musBus.connect(rv);
+ sfxBus=AC.createGain();sfxBus.gain.value=sfxOn?.55:0;sfxBus.connect(AM);const sv=AC.createGain();sv.gain.value=.25;sfxBus.connect(sv);sv.connect(rv);
+ NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);{const d=NOISE.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1}
+ /* blizzard wind: filtered noise that gets louder with the storm */
+ windSrc=AC.createBufferSource();windSrc.buffer=NOISE;windSrc.loop=true;windF=AC.createBiquadFilter();windF.type='lowpass';windF.frequency.value=500;windF.Q.value=.7;
+ windG=AC.createGain();windG.gain.value=0;windSrc.connect(windF);windF.connect(windG);windG.connect(sfxBus);windSrc.start();
+ musNext=AC.currentTime+.3;if(AC.state==='suspended')AC.resume().catch(()=>{})}
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,audioStart,{capture:true,passive:true}));
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function voice(f,t,att,hold,rel,type,vol,bus,detune){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;if(detune)o.detune.value=detune;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.setValueAtTime(vol,t+att+hold);g.gain.exponentialRampToValueAtTime(.0001,t+att+hold+rel);
+ o.connect(g);g.connect(bus);o.start(t);o.stop(t+att+hold+rel+.1)}
+/* music: slow warm chords that drift from one to the next, a soft low note under each, and a few quiet bell notes on top. It never repeats exactly */
+const CHORDS=[[50,57,62,66,69],[47,54,59,62,66],[43,50,55,59,62],[45,52,57,61,64],[50,57,62,64,69],[43,50,57,59,66],[47,54,57,62,64],[45,52,55,61,64]];
+const BELLS=[74,76,78,81,83,86,88,90];/* D major pentatonic, up high */
+function musicTick(){if(!AC||AC.state!=='running'||!musicOn)return;
+ while(musNext<AC.currentTime+1.5){const t=musNext,ch=CHORDS[musChord%CHORDS.length],len=9;musChord++;
+  /* the pad: each note twice, slightly out of tune with itself, for a soft shimmer */
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.connect(musBus);
+  ch.slice(1).forEach((m,k)=>{voice(mtof(m),t,3,len-4,4,'triangle',.05,lp,-6);voice(mtof(m),t+.05*k,3,len-4,4,'sine',.06,lp,6)});
+  voice(mtof(ch[0]-12),t,2,len-3,3.5,'sine',.13,musBus);/* low note */
+  /* a few bell notes, at random moments, only notes that sit nicely on this chord */
+  const n=2+Math.floor(Math.random()*3);for(let q=0;q<n;q++){const bt=t+1+Math.random()*(len-2),m=BELLS[Math.floor(Math.random()*BELLS.length)];
+   voice(mtof(m),bt,.01,.05,2.6,'sine',.07,musBus);voice(mtof(m)*2,bt,.01,.02,1.2,'sine',.015,musBus)}
+  musNext+=len-1}}
+/* sound effects */
+function noiseHit(t,dur,freq,q,vol,type){const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=NOISE;src.playbackRate.value=.8+Math.random()*.4;
+ f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ src.connect(f);f.connect(g);g.connect(sfxBus);src.start(t,Math.random()*.5);src.stop(t+dur+.02)}
+function blip(f0,f1,t,dur,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+dur+.02)}
+const MAT_SND={snow:[1500,.9,.09],ice:[3200,6,.07],stone:[2400,3,.06],wood:[700,2.5,.08],tree:[700,2.5,.08],mvraw:[2600,4,.06],mv:[1900,5,.07]};
+function sfx(name,mat){if(!AC||!sfxOn||AC.state!=='running')return;const t=AC.currentTime+.005,m=MAT_SND[mat]||MAT_SND.snow,r=1+(Math.random()-.5)*.15;
+ switch(name){
+  case 'mine':noiseHit(t,m[2],m[0]*r,m[1],.35);if(mat==='ice')blip(2600*r,2400,t,.06,'sine',.06);if(mat==='stone'||mat==='mvraw'||mat==='mv')blip(900*r,700,t,.04,'triangle',.08);if(mat==='wood'||mat==='tree')blip(200*r,150,t,.06,'sine',.2);break;
+  case 'break':noiseHit(t,.22,m[0]*.8*r,m[1]*.6,.55);noiseHit(t+.03,.15,m[0]*1.3,1,.25);blip(240*r,90,t,.16,'sine',.22);if(mat==='ice'){blip(3000,2200,t,.12,'sine',.08);blip(3800,3000,t+.04,.1,'sine',.05)}break;
+  case 'place':blip(170*r,75,t,.13,'sine',.45);noiseHit(t,.07,900,1,.25,'lowpass');break;
+  case 'jump':blip(260*r,480,t,.12,'triangle',.07);break;
+  case 'step':noiseHit(t,mat==='ice'?.03:.06,(mat==='ice'?2600:1100)*r,mat==='ice'?3:.8,mat==='ice'?.06:.09);break;
+  case 'eat':noiseHit(t,.07,2600,1.2,.3);noiseHit(t+.15,.07,2300,1.2,.25);break;
+  case 'hit':blip(900*r,1400,t,.09,'triangle',.12);noiseHit(t,.06,500,1,.25,'lowpass');break;
+  case 'craft':blip(880,880,t,.35,'triangle',.08);blip(1318,1318,t+.09,.45,'triangle',.07);break;
+  case 'fire':for(let k=0;k<9;k++)noiseHit(t+Math.random()*.6,.02,2500+Math.random()*2500,2,.12+Math.random()*.1);noiseHit(t,.5,400,.7,.15,'lowpass');break;
+  case 'cast':{const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=NOISE;f.type='bandpass';f.Q.value=2;f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(1800,t+.3);
+   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.2,t+.15);g.gain.exponentialRampToValueAtTime(.0001,t+.35);src.connect(f);f.connect(g);g.connect(sfxBus);src.start(t);src.stop(t+.4);blip(500,180,t+.45,.12,'sine',.15);break}
+  case 'bite':blip(1200,1200,t,.06,'sine',.1);blip(1500,1500,t+.1,.06,'sine',.1);break;
+  case 'splash':noiseHit(t,.4,1800,.6,.35,'lowpass');blip(420,160,t,.15,'sine',.18);break;
+  case 'click':blip(1400,1100,t,.035,'triangle',.06);break}}
+function audioTick(dt){if(!AC)return;musicTick();
+ if(windG){const v=sfxOn?bliz*.5:0;windG.gain.setTargetAtTime(v,AC.currentTime,.4);windF.frequency.setTargetAtTime(380+bliz*500+Math.sin(time*.7)*160*bliz,AC.currentTime,.3)}
+ /* footsteps: soft crunches while you walk on the ground */
+ if(pl.moving&&pl.h<=0&&cur&&!menuOpen){stepT-=dt;if(stepT<=0){stepT=held('act')?.26:.34;const i=Math.floor(pl.x),j=Math.floor(pl.y);sfx('step',topMatOf(i,j,groundAt(i,j,pl.z)-1)==='ice'?'ice':'snow')}}else stepT=.05}
+function setMusic(on){musicOn=on;store.set('frostbound:music',on?'on':'off');if(musBus)musBus.gain.setTargetAtTime(on?.26:0,AC.currentTime,.3);if(on&&AC)musNext=Math.max(musNext,AC.currentTime+.2);soundUI()}
+function setSfx(on){sfxOn=on;store.set('frostbound:sfx',on?'on':'off');if(sfxBus)sfxBus.gain.setTargetAtTime(on?.55:0,AC.currentTime,.05);soundUI()}
+function soundUI(){document.getElementById('musicOpt').textContent='Music: '+(musicOn?'On':'Off');document.getElementById('sfxOpt').textContent='Sound effects: '+(sfxOn?'On':'Off')}
+document.getElementById('musicOpt').addEventListener('click',()=>setMusic(!musicOn));
+document.getElementById('sfxOpt').addEventListener('click',()=>setSfx(!sfxOn));
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='m'&&!e.repeat&&!(e.target&&e.target.tagName==='INPUT')){setMusic(!musicOn);toast('Music '+(musicOn?'on':'off'))}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))sfx('click')},true);
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else AC.resume().catch(()=>{})});
+soundUI();
 /* ---------- info screen ---------- */
 const DAY_SECS=150;
 function biomeAt(i,j){if(TESTW)return 'Test world';const t=tile(i,j);
@@ -1453,9 +1556,13 @@ function biomeAt(i,j){if(TESTW)return 'Test world';const t=tile(i,j);
  return trees>=6?'Snowy forest':t.base>=2?'Snowy hills':'Snowy plains'}
 const fmtTime=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return(h?h+'h ':'')+(h||m?m+'m ':'')+x+'s'};
 const MAT_NAME={snow:'Snow',stone:'Stone',ice:'Ice',wood:'Wood',mvraw:'Mervanum ore',mv:'Mervanum block'};
-let infoOn=false,fpsN=0,fpsT=0,fps=0,infoT=0;
-function setInfo(on){infoOn=on;document.getElementById('info').hidden=!on;if(on)updInfo()}
-function updInfo(){if(!infoOn)return;const el=document.getElementById('infoT');
+/* Options: the info screen can stay on (remembered), and can show everything or just the basics */
+let infoOn=store.get('frostbound:info')==='on',infoBasic=store.get('frostbound:infomode')==='basic',fpsN=0,fpsT=0,fps=0,infoT=0;
+function infoUI(){document.getElementById('infoOpt').textContent='Info screen (F3): '+(infoOn?'On':'Off');document.getElementById('infoMode').textContent='Info shows: '+(infoBasic?'Basics':'Everything')}
+function setInfo(on){infoOn=on;store.set('frostbound:info',on?'on':'off');document.getElementById('info').hidden=!on;infoUI();if(on)updInfo()}
+document.getElementById('infoOpt').addEventListener('click',()=>setInfo(!infoOn));
+document.getElementById('infoMode').addEventListener('click',()=>{infoBasic=!infoBasic;store.set('frostbound:infomode',infoBasic?'basic':'all');infoUI();updInfo()});
+function updInfo(){if(!infoOn)return;document.getElementById('info').style.visibility=menuOpen?'hidden':'';const el=document.getElementById('infoT');
  if(!cur){el.innerHTML='<tr><td>Info</td><td>Open a world to see it</td></tr>';return}
  const i=Math.floor(pl.x),j=Math.floor(pl.y),z=Math.round(pl.z),t=tile(i,j);
  const ht=(dayT*24+12)%24,hr=Math.floor(ht),mn=Math.floor(ht*60)%60,/* the darkest point of the night (dayT .5) is midnight */nv=Math.max(0,-Math.cos(dayT*Math.PI*2)),dk=Math.max(0,1-Math.abs(Math.cos(dayT*Math.PI*2))*3),part=nv>.5?'night':dk>.3?(dayT<.5?'dusk':'dawn'):'day';
@@ -1469,11 +1576,13 @@ function updInfo(){if(!infoOn)return;const el=document.getElementById('infoT');
   ['Weather',bliz>.3?'Blizzard':'Clear'],['Health',(Math.round(hp*10)/10)+' / 10'],['Heat',(Math.round(th*10)/10)+' / 10'],
   ['Underground',UG!==null?'Yes':'No'],['Build height',String(buildOff)],['Penguins near',String(nearPens)],
   ['World',cur.name],['Seed',String(cur.seed)],['Mode',mode],['FPS',String(fps)]];
- el.innerHTML=rows.map(([a,b])=>'<tr><td>'+a+'</td><td>'+String(b).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')+'</td></tr>').join('')}
+ const BASIC=['Position','Height','Facing','Biome','Time','Day','Played'];
+ el.innerHTML=(infoBasic?rows.filter(r=>BASIC.includes(r[0])):rows).map(([a,b])=>'<tr><td>'+a+'</td><td>'+String(b).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')+'</td></tr>').join('')}
 addEventListener('keydown',e=>{if(e.key==='F3'||(e.key.toLowerCase()==='i'&&!e.repeat&&!(e.target&&e.target.tagName==='INPUT')&&!menuOpen)){e.preventDefault();if(!e.repeat)setInfo(!infoOn)}});
 document.getElementById('infobtn').addEventListener('click',()=>{setInfo(!infoOn);cv.focus()});
+document.getElementById('info').hidden=!infoOn;infoUI();
 function infoTick(dt){fpsN++;fpsT+=dt;if(fpsT>=1){fps=Math.round(fpsN/fpsT);fpsN=0;fpsT=0}infoT-=dt;if(infoT<=0){infoT=.25;updInfo()}}
-function loop(t){infoTick(Math.max(0,(t-last)/1000));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur){stats(dt)}if(!menuOpen&&!invOpen){update(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();requestAnimationFrame(loop)}
+function loop(t){infoTick(Math.max(0,(t-last)/1000));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur){stats(dt)}if(!menuOpen&&!invOpen){update(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 }
 </script>
