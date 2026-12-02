@@ -56,13 +56,19 @@ canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:10
 .newbtn:focus-visible,.pad button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .newbtn{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 
-/* touch pad */
-.pad{display:none;position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:6px;touch-action:none;user-select:none}
-@media(pointer:coarse){.pad{display:grid}}
-.pad button{padding:0;min-height:0}
-.pad .act{grid-column:3;grid-row:1;color:#06202c;border-image-source:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAHCAYAAADEUlfTAAAAR0lEQVR4nGNkYGBgYBOQ+s+ABn59eMbIwCYg9f/x9z8oOGrZnv9sAlL/WWAqtz16h66ZgQlDhFhJFgYGBoby9QewSjLicy0Ad70g6BoFa6QAAAAASUVORK5CYII=)}
-.pad .act:active{border-image-source:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAHCAYAAADEUlfTAAAASklEQVR4nGNkYGBgYBOQ+s+ABn59eMbIyCYg9T9k2iIUic5ABwZlSTkGFpiAjoIMumYGJgwRYiUZ2QSk/t99/ghDQllSjoERn2sBtxcQ05UJs/UAAAAASUVORK5CYII=)}
-.pad [data-k=d] .ico{transform:rotate(180deg)}.pad [data-k=l] .ico{transform:rotate(-90deg)}.pad [data-k=r] .ico{transform:rotate(90deg)}
+/* phone controls, like the original Frostbound: a joystick bottom-left, round HIT / USE / JUMP / BAG buttons bottom-right */
+#tui{display:none;position:fixed;inset:0;pointer-events:none;z-index:8;--hb:70px;--R:clamp(26px,8.5vmin,44px)}
+@media(pointer:coarse){#tui.on{display:block}}
+#joy{position:absolute;pointer-events:auto;touch-action:none;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(var(--hb) + 16px + env(safe-area-inset-bottom,0px));width:calc(var(--R)*3.6);height:calc(var(--R)*3.6);border-radius:50%;background:rgba(11,23,38,.32);border:3px solid rgba(168,220,238,.75)}
+#joy.down{background:rgba(11,23,38,.5)}
+#knob{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;background:rgba(168,220,238,.55)}
+#joy.down #knob{background:rgba(168,220,238,.85)}
+#tui .tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;border:3px solid #f2f7fa;color:#f2f7fa;font-family:Silkscreen,monospace;padding:0;display:grid;place-items:center;box-shadow:none;opacity:.8;-webkit-user-select:none;user-select:none;border-image:none}
+#tui .tb.down{opacity:1;filter:brightness(1.25)}
+#tui .hit{width:calc(var(--R)*2);height:calc(var(--R)*2);right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(var(--hb) + 20px + env(safe-area-inset-bottom,0px));background:#b3202a;font-size:calc(var(--R)*.42)}
+#tui .use{width:calc(var(--R)*1.64);height:calc(var(--R)*1.64);right:calc(14px + var(--R)*2.45 + env(safe-area-inset-right,0px));bottom:calc(var(--hb) + 12px + env(safe-area-inset-bottom,0px));background:#1d5c8a;font-size:calc(var(--R)*.36)}
+#tui .jump{width:calc(var(--R)*1.6);height:calc(var(--R)*1.6);right:calc(14px + var(--R)*.2 + env(safe-area-inset-right,0px));bottom:calc(var(--hb) + 20px + var(--R)*2.35 + env(safe-area-inset-bottom,0px));background:#2f7a2f;font-size:calc(var(--R)*.34)}
+#tui .bag{width:calc(var(--R)*1.2);height:calc(var(--R)*1.2);right:calc(14px + var(--R)*2.6 + env(safe-area-inset-right,0px));bottom:calc(var(--hb) + 20px + var(--R)*2.1 + env(safe-area-inset-bottom,0px));background:#0b1726;font-size:calc(var(--R)*.28)}
 
 /* icons (pixel art, scaled 3x) */
 .ico{display:inline-block;flex:none;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated}
@@ -85,7 +91,6 @@ canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:10
 #invtip{position:fixed;z-index:11;pointer-events:none;display:none}
 #hot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9;image-rendering:pixelated;cursor:pointer;touch-action:none}
 @media(pointer:coarse){/* phones: hotbar in the bottom-left corner (out of the way of the touch buttons), Menu and Bag up top */
- #hot{left:calc(10px + env(safe-area-inset-left,0px));transform:none;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
  .newbtn{bottom:auto;top:calc(48px + env(safe-area-inset-top,0px))}}
 .bagbtn{left:calc(96px + env(safe-area-inset-left,0px))!important}
 .infobtn{left:calc(170px + env(safe-area-inset-left,0px))!important}
@@ -274,6 +279,8 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Ice fishing</b><span>Break a hole in frozen water. Pick an empty hotbar slot and right click the hole. When it says a bite, right click fast.</span>
    <b>Ice</b><span>You slide on ice. Break it to get ice blocks.</span>
    <b>Esc</b><span>This menu. On a controller, press Start.</span>
+   <b>Xbox controller</b><span>Left stick: move. Right stick: aim (yellow cross). RT hold: break. LT: place or use. A: jump. B: run. LB / RB: hotbar. X: eat. Y: bag. View: info. Start: menu. In the bag: d-pad picks a slot, A picks up or puts down, X makes things.</span>
+   <b>Phone</b><span>Joystick bottom-left to move (push it all the way to run). Tap the world to use or place, hold on it to break. HIT and USE work on what you last touched, or the block in front of you. JUMP and BAG are on the right.</span>
   </div>
   </div>
   <button type="button" class="mbtn" data-go="main">Done</button>
@@ -292,14 +299,9 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
   <div class="cbtns"><button type="button" id="craftMove" class="alt">Pick up wood</button><button type="button" id="craftX" class="alt">Close</button></div></div></div>
 <span class="chip" id="invtip"></span>
 <canvas id="hot" width="166" height="32" aria-label="Hotbar, heat and health"></canvas>
-<div class="pad" id="pad">
-  <button data-k="act" class="act">RUN</button>
-  <button data-k="jump" style="grid-column:1;grid-row:1;font-size:8px" aria-label="Jump">JUMP</button>
-  <button data-k="u" style="grid-column:2;grid-row:1" aria-label="Up"><i class="ico ar"></i></button>
-  <button data-k="l" style="grid-column:1;grid-row:2" aria-label="Left"><i class="ico ar"></i></button>
-  <button data-k="d" style="grid-column:2;grid-row:2" aria-label="Down"><i class="ico ar"></i></button>
-  <button data-k="r" style="grid-column:3;grid-row:2" aria-label="Right"><i class="ico ar"></i></button>
-</div>
+<div id="tui" aria-label="Touch controls"><div id="joy"><div id="knob"></div></div>
+ <button type="button" class="tb hit" data-t="hit">HIT</button><button type="button" class="tb use" data-t="use">USE</button>
+ <button type="button" class="tb jump" data-t="jump">JUMP</button><button type="button" class="tb bag" data-t="bag">BAG</button></div>
 <script>
 /* if anything fails, show the message on screen instead of a black page */
 addEventListener('error',e=>{const b=document.getElementById('errbox');if(b){b.style.display='block';b.textContent='Frostbound error: '+(e.message||e.error)+(e.lineno?' (line '+e.lineno+')':'')}});
@@ -408,7 +410,7 @@ let buildOff=0;
 function setBuild(n){buildOff=Math.max(0,Math.min(9,n));document.getElementById('bh').textContent='Build height '+buildOff}
 setBuild(0);
 addEventListener('wheel',e=>{if(menuOpen||invOpen||e.target!==document.getElementById('c'))return;e.preventDefault();setBuild(buildOff+(e.deltaY<0?1:-1))},{passive:false});
-/* Xbox / standard gamepad: left stick or d-pad = move, A / B / RB / RT = run, Start = menu */
+/* Xbox / standard gamepad: left stick or d-pad = move, A = jump, B or L3 = run, Start = menu (the rest is in padGame below) */
 const getPad=()=>{try{const l=navigator.getGamepads?navigator.getGamepads():[];for(const g of l)if(g&&g.connected)return g}catch(e){/* blocked here (e.g. inside a frame): play without a controller */}return null};
 const btn=(g,n)=>!!(g.buttons[n]&&g.buttons[n].pressed);
 addEventListener('gamepadconnected',()=>toast('Controller connected'));
@@ -494,8 +496,9 @@ function update(dt){
  if(gp){let gx=gp.axes[0]||0,gy=gp.axes[1]||0;const gm=Math.hypot(gx,gy);
   if(gm>.2){const k=(Math.min(gm,1)-.2)/.8/gm;gx*=k;gy*=k}else gx=gy=0;
   ax+=gx+(btn(gp,15)?1:0)-(btn(gp,14)?1:0);ay+=gy+(btn(gp,13)?1:0)-(btn(gp,12)?1:0);
-  if(btn(gp,0)||btn(gp,1)||btn(gp,5)||btn(gp,7))run=true}
- const jumpNow=!!held('jump')||!!(gp&&btn(gp,2));
+  if(btn(gp,1)||btn(gp,10))run=true}
+ ax+=JOY.mx;ay+=JOY.my;if(JOY.sprint)run=true;
+ const jumpNow=!!held('jump')||!!(gp&&btn(gp,0)&&!invOpen&&!menuOpen);
  if(jumpNow&&!jumpDown&&pl.h<=0){pl.vz=JUMP_V;sfx('jump')}/* jump only from the ground, once per press */
  jumpDown=jumpNow;
  const spd=run?120:70,len=Math.hypot(ax,ay),mag=Math.min(1,len);
@@ -594,10 +597,13 @@ function drawCracks(){if(!mine)return;const h=mine.h,st=Math.min(4,Math.floor(mi
  if(!solid(h.i,h.j,L+1)||(h.near&&solid(h.i+1,h.j,L)&&solid(h.i,h.j+1,L)))crackFace([[X,Yv],[X+16,Yv+8],[X,Yv+16],[X-16,Yv+8]],st,1);/* a wall right next to you underground with no side showing: cracks go where it's outlined */
  if(!solid(h.i+1,h.j,L))crackFace([[X,Yv+16],[X+16,Yv+8],[X+16,Yv+8+K],[X,Yv+16+K]],st,2);
  if(!solid(h.i,h.j+1,L))crackFace([[X-16,Yv+8],[X,Yv+16],[X,Yv+16+K],[X-16,Yv+8+K]],st,3)}
-addEventListener('pointerup',mineStop);addEventListener('pointercancel',mineStop);addEventListener('blur',mineStop);
+addEventListener('pointerup',e=>{if(e.pointerType!=='touch')mineStop()});addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')mineStop()});/* touches stop breaking on their own (lifting the joystick finger shouldn't stop HIT) */addEventListener('blur',mineStop);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{if(menuOpen||invOpen||(e.button!==0&&e.button!==2))return;
- const p=canvasXY(e);
+ if(e.pointerType==='touch')return;/* phones: handled by the touch controls below */
+ lastInput='mouse';worldPress(canvasXY(e),e.button)});
+/* a click (or tap, or controller trigger) on the world at screen point p. button 0 = break/hit, 2 = place/use */
+function worldPress(p,button){const e={button};
  /* right click with raw meat picked in the hotbar: eat it */
  if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&(s.id==='meat'||s.id==='fish')){eat();return}
   if(ok(s)&&s.id==='fire'){buildFire(pickAt(p.x-lastOX,p.y-lastOY));return}}/* campfire picked in the hotbar: right click the ground to set it down */
@@ -623,7 +629,7 @@ cv.addEventListener('pointerdown',e=>{if(menuOpen||invOpen||(e.button!==0&&e.but
  /* right click: put a block back, or add one */
  if(h.face==='top'){if(h.L>=t.l-1){if(buildOff>0)addAt(h.i,h.j,t.l+buildOff);else place(h.i,h.j)}else fill(h.i,h.j,h.L+1);return}
  const ni=h.face==='R'?h.i+1:h.i,nj=h.face==='R'?h.j:h.j+1,nt=tile(ni,nj);
- addAt(ni,nj,h.L)});
+ addAt(ni,nj,h.L)}
 const breakableGround=(i,j)=>{const t=tile(i,j);return t.l>t.base-DIG_DEPTH};/* any ground, ice too, can be dug */
 const BUILD_TOP=48;/* highest a placed block can raise the ground */
 /* ---- the ground is a stack of blocks, one per layer. A cut takes out one block anywhere in the stack:
@@ -928,6 +934,7 @@ function draw(){
  drawFishing(P,pz);
  if(mine&&mine.h.tree)drawCracks();
  drawRadial();
+ drawAim();
  /* outline the block face (or tree) under the pointer */
  if(hov&&hov.tree){const X=hov.X;let q;
   if(hov.tree){const Y=hov.Yt;q=[[X,Y],[X+16,Y+8],[X,Y+16],[X-16,Y+8]]}
@@ -1086,7 +1093,7 @@ function drawHot(){hctx.setTransform(1,0,0,1,0,0);hctx.clearRect(0,0,166,32);hct
  bar(29,hp,13,29,23);/* green pieces *//* health: same size pieces, but 23 of them so it runs the whole width of the hotbar */
  if(held_&&hotMouse){icon(held_.id,Math.round(hotMouse.x-8),Math.round(hotMouse.y-8),hctx);num(held_.n,Math.round(hotMouse.x-8),Math.round(hotMouse.y-8),hctx)}}
 function hotSlot(x,y){if(y<7||y>=25)return -1;for(let k=0;k<HOTN;k++){const sx=HOTX(k);if(x>=sx&&x<sx+18)return k}return -1}
-function fitHot(){const coarse=matchMedia('(pointer:coarse)').matches,sc=coarse?Math.max(1,Math.min(2,Math.floor((innerWidth-200)/166))):Math.max(1,Math.min(3,Math.floor((innerWidth-24)/166)));hcv.style.width=166*sc+'px';hcv.style.height=32*sc+'px';
+function fitHot(){const coarse=matchMedia('(pointer:coarse)').matches,sc=coarse?Math.max(1,Math.min(2,Math.floor((innerWidth-16)/166))):Math.max(1,Math.min(3,Math.floor((innerWidth-24)/166)));hcv.style.width=166*sc+'px';hcv.style.height=32*sc+'px';
  document.documentElement.style.setProperty('--hotH',32*sc+'px')}
 fitHot();addEventListener('resize',fitHot);
 function hotXY(e){const r=hcv.getBoundingClientRect();return{x:(e.clientX-r.left)*166/r.width,y:(e.clientY-r.top)*32/r.height}}
@@ -1550,6 +1557,71 @@ addEventListener('keydown',e=>{if(e.key.toLowerCase()==='m'&&!e.repeat&&!(e.targ
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))sfx('click')},true);
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else AC.resume().catch(()=>{})});
 soundUI();
+/* ---------- Xbox controller while playing ----------
+   Left stick: move. Right stick: move the aim cursor around you. RT (hold): break / hit. LT: place / use (eat, campfire, fishing).
+   A: jump. B or L3: run. LB / RB: hotbar. X: eat. Y: bag. View: info screen. Start: menu.
+   In the bag: d-pad or stick picks a slot, A picks up / puts down, X makes something (campfire, ingot, block), B or Y closes */
+let lastInput='mouse',padAim={x:20,y:4},invSel=HOT0;
+const JOY={mx:0,my:0,sprint:false,id:null};
+addEventListener('mousemove',()=>{if(lastInput==='pad')lastInput='mouse'});
+function aimFront(){/* point just in front of you (used by the phone buttons and the controller when nothing is aimed) */
+ const P=scr(pl.x,pl.y),d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[pl.dir]||[1,0];
+ ptr.on=true;ptr.x=P.x+lastOX+d[0]*26;ptr.y=P.y-pl.z*K-pl.h-7+lastOY+d[1]*20}
+function padGame(dt){const gp=getPad();if(!gp||menuOpen)return;
+ if(invOpen){padInv(gp);return}
+ let rx=gp.axes[2]||0,ry=gp.axes[3]||0;const rm=Math.hypot(rx,ry);
+ const any=rm>.25||btn(gp,6)||btn(gp,7)||btn(gp,4)||btn(gp,5)||Math.hypot(gp.axes[0]||0,gp.axes[1]||0)>.3;
+ if(any)lastInput='pad';
+ if(lastInput!=='pad'||!cur)return;
+ if(rm>.25){padAim.x+=rx*200*dt;padAim.y+=ry*200*dt;const d=Math.hypot(padAim.x,padAim.y);if(d>90){padAim.x*=90/d;padAim.y*=90/d}}
+ const P=scr(pl.x,pl.y);ptr.on=true;ptr.x=P.x+lastOX+padAim.x;ptr.y=P.y-pl.z*K-pl.h-7+lastOY+padAim.y;
+ if(edge('rt',btn(gp,7)))worldPress({x:ptr.x,y:ptr.y},0);
+ if(padEdge.rt===false&&mineHeld&&!btn(gp,7))mineStop();
+ if(edge('lt',btn(gp,6)))worldPress({x:ptr.x,y:ptr.y},2);
+ if(edge('lb',btn(gp,4)))sel=(sel+8)%9;if(edge('rb',btn(gp,5)))sel=(sel+1)%9;
+ if(edge('x',btn(gp,2))){const q=[...Array(HOTN).keys()].map(k=>HOT0+k).find(q=>ok(inv[q])&&(inv[q].id==='meat'||inv[q].id==='fish'));if(q!=null){const s0=sel;sel=q-HOT0;eat();sel=s0}else toast('No food in your hotbar')}
+ if(edge('view',btn(gp,8)))setInfo(!infoOn)}
+function padInv(gp){const sx=gp.axes[0]||0,sy=gp.axes[1]||0;
+ const dir=edge('il',btn(gp,14)||sx<-.6)?[-1,0]:edge('ir',btn(gp,15)||sx>.6)?[1,0]:edge('iu',btn(gp,12)||sy<-.6)?[0,-1]:edge('id',btn(gp,13)||sy>.6)?[0,1]:null;
+ if(dir){const [x0,y0]=SLOTS[invSel];let best=-1,bd=1e9;SLOTS.forEach(([x,y],q)=>{const dx=x-x0,dy=y-y0;if(dx*dir[0]+dy*dir[1]<=4)return;const d=Math.abs(dx*dir[0]+dy*dir[1])+Math.abs(dx*dir[1]-dy*dir[0])*2.5;if(d<bd){bd=d;best=q}});if(best>=0)invSel=best}
+ const [x,y]=SLOTS[invSel];invMouse={x:x+8,y:y+8};
+ if(edge('ia',btn(gp,0))){closeCraft();slotClick(invSel,false)}
+ if(edge('ix',btn(gp,2))){const s=inv[invSel],R=ok(s)&&RECIPE[s.id];
+  if(!R)toast('Nothing to make from that');else if(count(s.id)<R.n)toast('Needs '+R.n+' '+R.what);else if(R.fire&&!nearFire())toast('Stand next to a campfire');
+  else{for(let n=0;n<R.n;n++)take(s.id);give(R.out,1);toast(R.msg);sfx('craft');saveProgress()}}
+ drawInv()}
+/* crosshair for the controller's aim */
+function drawAim(){if(lastInput!=='pad'||!ptr.on||!cur||menuOpen||invOpen)return;const x=Math.round(ptr.x-lastOX)+.5,y=Math.round(ptr.y-lastOY)+.5;
+ ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x+5,y);ctx.moveTo(x,y-5);ctx.lineTo(x,y+5);ctx.stroke();
+ ctx.strokeStyle='#ffcf3f';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x+5,y);ctx.moveTo(x,y-5);ctx.lineTo(x,y+5);ctx.stroke()}
+/* ---------- phone controls (like the original Frostbound) ----------
+   Joystick bottom-left: move (push it all the way out to run). HIT (hold): break what you last touched, or the block in front of you.
+   USE: place / eat / campfire / fishing there. JUMP. BAG. Tap the world to use it, hold on the world to break */
+const tui=document.getElementById('tui'),joy=document.getElementById('joy'),knob=document.getElementById('knob');
+function joyMove(e){const r=joy.getBoundingClientRect(),R=r.width/2,dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R),d=Math.hypot(dx,dy),max=R*.8;
+ if(d<6){JOY.mx=JOY.my=0}else{const k=Math.min(1,d/max);JOY.mx=dx/d*k;JOY.my=dy/d*k}JOY.sprint=d>R*1.05;
+ knob.style.transform='translate('+(JOY.mx*R*.6)+'px,'+(JOY.my*R*.6)+'px)'}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();JOY.id=e.pointerId;joy.setPointerCapture(e.pointerId);joy.classList.add('down');joyMove(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===JOY.id)joyMove(e)});
+['pointerup','pointercancel'].forEach(ev=>joy.addEventListener(ev,e=>{if(e.pointerId!==JOY.id)return;JOY.id=null;JOY.mx=JOY.my=0;JOY.sprint=false;joy.classList.remove('down');knob.style.transform=''}));
+tui.querySelectorAll('.tb').forEach(b=>{const t=b.dataset.t;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('down');b.setPointerCapture(e.pointerId);audioStart();
+  if(t==='jump')touch.jump=true;
+  else if(t==='bag')openInv();
+  else{if(!ptr.on)aimFront();worldPress({x:ptr.x,y:ptr.y},t==='hit'?0:2)}});
+ ['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{b.classList.remove('down');if(t==='jump')touch.jump=false;if(t==='hit')mineStop()}))});
+/* touching the world: tap = use, hold = break (the spot under your finger, which follows your finger) */
+let wt=null;
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||menuOpen||invOpen||wt)return;e.preventDefault();const p=canvasXY(e);
+ ptr.on=true;ptr.x=p.x;ptr.y=p.y;lastInput='touch';
+ const w=wt={id:e.pointerId,x:e.clientX,y:e.clientY,p,moved:false,long:false};
+ w.timer=setTimeout(()=>{if(wt===w&&!w.moved){w.long=true;worldPress({x:ptr.x,y:ptr.y},0)}},320)});
+cv.addEventListener('pointermove',e=>{const w=wt;if(!w||e.pointerId!==w.id)return;if(Math.hypot(e.clientX-w.x,e.clientY-w.y)>12)w.moved=true;const p=canvasXY(e);ptr.x=p.x;ptr.y=p.y});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,e=>{const w=wt;if(!w||e.pointerId!==w.id)return;wt=null;clearTimeout(w.timer);
+ if(ev==='pointerup'&&!w.long&&!w.moved){const pg=penAt(w.p.x-lastOX,w.p.y-lastOY);if(pg)hitPen(pg);else worldPress(w.p,2)}mineStop()}));
+let tuiOn=null,hbH=0;
+function touchTick(){const on=!!(cur&&!menuOpen&&!invOpen);if(on!==tuiOn){tuiOn=on;tui.classList.toggle('on',on)}
+ const h=Math.round(hcv.getBoundingClientRect().height);if(h!==hbH){hbH=h;tui.style.setProperty('--hb',(h+14)+'px')}}
 /* ---------- info screen ---------- */
 const DAY_SECS=150;
 function biomeAt(i,j){if(TESTW)return 'Test world';const t=tile(i,j);
@@ -1593,7 +1665,7 @@ addEventListener('keydown',e=>{if(e.key==='F3'||(e.key.toLowerCase()==='i'&&!e.r
 document.getElementById('infobtn').addEventListener('click',()=>{setInfo(!infoOn);cv.focus()});
 document.getElementById('info').hidden=!infoOn;infoUI();
 function infoTick(dt){fpsN++;fpsT+=dt;if(fpsT>=1){fps=Math.round(fpsN/fpsT);fpsN=0;fpsT=0}infoT-=dt;if(infoT<=0){infoT=.25;updInfo()}}
-function loop(t){infoTick(Math.max(0,(t-last)/1000));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur){stats(dt)}if(!menuOpen&&!invOpen){update(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();requestAnimationFrame(loop)}
+function loop(t){infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur){stats(dt)}if(!menuOpen&&!invOpen){update(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 }
 </script>
