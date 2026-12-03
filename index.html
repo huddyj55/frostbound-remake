@@ -179,9 +179,9 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
   <div class="logo"><h1>FROSTBOUND</h1><span class="beta">BETA</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
-  <button type="button" class="mbtn" data-go="worlds">Singleplayer</button>
-  <button type="button" class="mbtn" data-go="servers">Multiplayer</button>
-  <div class="half"><button type="button" class="mbtn" data-go="options">Options...</button><button type="button" class="mbtn" data-go="controls">Controls</button></div>
+  <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
+  <button type="button" class="mbtn" data-go="servers" id="mpbtn">Multiplayer</button>
+  <div class="half" id="optrow"><button type="button" class="mbtn" data-go="options" id="optbtn">Options...</button><button type="button" class="mbtn" data-go="controls">Controls</button></div>
   <button type="button" class="mbtn" id="invitebtn" data-go="invite">Invite Friends</button>
   <button type="button" class="mbtn" id="quit">Save and Quit to Title</button>
  </div>
@@ -1335,7 +1335,7 @@ function renderMenu(){
  const ws=data.worlds.filter(w=>!w.srv&&!w.guest).sort((a,b)=>(b.played||0)-(a.played||0));
  wlist.innerHTML=ws.length?ws.map(w=>{const on=cur&&cur.id===w.id;return '<li class="'+(on?'cur':'')+'"><button type="button" data-act="play" data-id="'+esc(w.id)+'"><span class="winfo"><b>'+(on?'Resume: ':'')+esc(w.name)+'</b><span>seed: '+esc(w.seed)+'</span></span></button><button type="button" class="del alt" data-act="del" data-id="'+esc(w.id)+'" aria-label="Delete '+esc(w.name)+'"><i class="ico x"></i></button></li>'}).join(''):'<li class="empty">No worlds yet. Make one below.</li>';
  wnameI.placeholder='World '+(data.worlds.length+1);
- $('resume').style.display=cur?'':'none';$('quit').style.display=cur?'':'none';$('invitebtn').style.display=cur&&!cur.srv&&!cur.guest?'':'none';
+ $('resume').style.display=cur?'':'none';$('spbtn').style.display=cur?'none':'';$('mpbtn').style.display=cur?'none':'';$('optbtn').style.display=cur?'':'none';$('optrow').classList.toggle('one',!cur);/* Options only while in a game *//* in a game: no Singleplayer / Multiplayer, just Back to Game, Save and Quit... */$('quit').style.display=cur?'':'none';$('invitebtn').style.display=cur&&!cur.srv&&!cur.guest?'':'none';
  $('invitebtn').textContent=share&&share.role==='host'?'Invite Friends (code '+share.code+')':'Invite Friends';
  $('who2').textContent=user?'Playing as '+user+(cur?' / '+cur.name:''):'';
  $('nosave').style.display=canStore?'none':'';
@@ -1537,7 +1537,7 @@ async function joinCode(){commitUser();const code=$('jcode').value.toUpperCase()
 $('jgo').addEventListener('click',joinCode);
 $('jcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();joinCode()}});
 loadData();updateWho();
-{const w=data.worlds.find(x=>x.id===data.last);if(user&&w)loadWorld(w);else openMenu()}
+openMenu();/* the game always opens on the title menu; pick a world from there (Singleplayer) */
 /* the HJ55 Studios intro plays when the game starts and can't be skipped: clicks and keys wait until it's done (about 5 seconds) */
 const INTRO_MS=5200;
 (function intro(){const box=document.getElementById('intro');let done=false;
