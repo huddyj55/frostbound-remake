@@ -181,7 +181,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
   <button type="button" class="mbtn" data-go="servers" id="mpbtn">Multiplayer</button>
-  <div class="half" id="optrow"><button type="button" class="mbtn" data-go="options" id="optbtn">Options...</button><button type="button" class="mbtn" data-go="controls">Controls</button></div>
+  <div class="half" id="optrow"><button type="button" class="mbtn" data-go="options" id="optbtn">Options...</button><button type="button" class="mbtn" data-go="controls">Controls</button><button type="button" class="mbtn" id="acctbtn">Account</button></div>
   <button type="button" class="mbtn" id="invitebtn" data-go="invite">Invite Friends</button>
   <button type="button" class="mbtn" id="quit">Save and Quit to Title</button>
  </div>
@@ -247,14 +247,41 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <!-- options -->
  <div class="scr" data-scr="options">
   <h2>Options</h2>
-  <div class="form">
-   <label class="lbl" for="uname">Username</label>
-   <div class="row"><input id="uname" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your name"></div>
-  </div>
+  <input id="uname" type="hidden">
+  <p class="sub" id="acctLine">Logged in</p>
   <button type="button" class="mbtn" id="musicOpt">Music: On</button>
   <button type="button" class="mbtn" id="sfxOpt">Sound effects: On</button>
   <button type="button" class="mbtn" id="infoOpt">Info screen (F3): Off</button>
   <button type="button" class="mbtn" id="infoMode">Info shows: Everything</button>
+  <button type="button" class="mbtn" id="logout">Log Out</button>
+  <button type="button" class="mbtn" data-go="main">Done</button>
+ </div>
+ <!-- account: log in or make one -->
+ <div class="scr" data-scr="account">
+  <h2>Frostbound Account</h2>
+  <form class="form" id="aform" autocomplete="on">
+   <label class="lbl" for="auser">Username</label>
+   <div class="row"><input id="auser" name="username" maxlength="16" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="3-16 letters, numbers or _"></div>
+   <label class="lbl" for="apass">Password</label>
+   <div class="row"><input id="apass" name="password" type="password" maxlength="64" autocomplete="current-password" placeholder="At least 6 characters"></div>
+   <p class="sub" id="amsg" aria-live="polite">Log in, make a new account, or just play. Your worlds stay on this device.</p>
+  </form>
+  <div class="half"><button type="button" class="mbtn go" id="alogin">Log In</button><button type="button" class="mbtn" id="asignup">Create Account</button></div>
+  <button type="button" class="mbtn" id="aguest">Play Without an Account</button>
+  <button type="button" class="mbtn" data-go="main" id="aback">Back</button>
+ </div>
+ <!-- account: when you're logged in -->
+ <div class="scr" data-scr="acctinfo">
+  <h2>Account</h2>
+  <p class="sub" id="aiName">Logged in</p>
+  <form class="form" id="pwform" autocomplete="on">
+   <label class="lbl" for="pwold">Change password</label>
+   <div class="row"><input id="pwold" type="password" maxlength="64" autocomplete="current-password" placeholder="Old password"></div>
+   <div class="row"><input id="pwnew" type="password" maxlength="64" autocomplete="new-password" placeholder="New password (at least 6 characters)"></div>
+   <p class="sub" id="pwmsg" aria-live="polite"></p>
+  </form>
+  <button type="button" class="mbtn" id="pwgo">Change Password</button>
+  <button type="button" class="mbtn" id="ailogout">Log Out</button>
   <button type="button" class="mbtn" data-go="main">Done</button>
  </div>
  <!-- controls -->
@@ -276,7 +303,8 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Blue bar</b><span>Heat. You get cold outside, faster at night and in blizzards. Warm up under a roof or by a campfire.</span>
    <b>Green bar</b><span>Health. You lose it when you are freezing. Eat food to get it back.</span>
    <b>Penguins</b><span>Click a penguin 3 times to get raw meat. Pick the meat in your hotbar and right click to eat it.</span>
-   <b>Clay and bricks</b><span>Clay (orange) runs in veins through the stone underground. Next to a campfire or furnace, click clay in your bag to bake it into a brick.</span>
+   <b>Clay and bricks</b><span>Clay (orange) runs in veins through the stone underground. Next to a campfire or furnace, click clay in your bag to bake it into a brick. Bricks are also a building block: pick them in your hotbar and right click to build.</span>
+   <b>Pickaxes</b><span>Hold one in your hotbar to break blocks faster. Wooden: 5 wood (1.6x faster). Stone: click stone, 3 stone + 2 wood (2.2x). Mervanum: click ingots, 3 ingots + 2 wood (3.2x).</span>
    <b>Furnace</b><span>In your bag, click your bricks: 8 bricks make a furnace. Pick it in your hotbar and right click the ground. Stand next to it and click raw mervanum in your bag to melt it into an ingot (a campfire isn't hot enough). Left click it to pick it back up.</span>
    <b>Ice fishing</b><span>Make a fishing rod: in your bag, click your wood (2 wood). Break a hole in frozen water, pick the rod in your hotbar and right click the hole. When it says a bite, right click fast.</span>
    <b>Ice</b><span>You slide on ice. Break it to get ice blocks.</span>
@@ -358,16 +386,18 @@ let mats=new Map();
    The solid block's two sides are the same picture, shaded here: left 90%, right 78%, like every other block */
 const MVSRC={rawT:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAtElEQVR42pWTuxECIRCGv2OgDoq4DkjIrYeQwMhSzE3ogCKsw0AD7xhAXu4MEezyv3bz19ubRrnnCwCvFaMS3eYYIIY0qFeye7ObJVTNAUPYMeAw6Y3g39rNl16OIHE+YPcQeK1w90dBT9acZ6r7i/11wWtVwKqFO8/QhXpyLRwA2q7lYNXWcQ5yS7WdBylxPNxoiXm6ldMVxU+Zld14V/diFJJZiAC23jaubqicNmScW7p8AC4OTuMNaDBrAAAAAElFTkSuQmCC",rawL:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAGCAYAAADKfB7nAAAAZ0lEQVR42mMsr2r4z4ADdL7nZGA4u4+BwdiJoVzwO1Y1TDCFnXuOY8qe3cdACDDBWcZOmLLGThCMZFDne06Iy6CAsbyq4X/nnuNwA3A5FcVLUFDuYgl1AdQWfJrRXVbuYolwAQMFAABq4iRGy/K6QgAAAABJRU5ErkJggg==",rawR:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAGCAYAAADKfB7nAAAAXUlEQVR42mNMz8r/z0ABYEHmzDxzg4HB2AnCObuPId1EA0XxzP9SDAwMDAzpjM+wGwDTyMDAADXoGVa5mQwMcMOZMAxAcgFWOZg8FDBh9RiaIhQXnN2HIs9IaSACAGMzGUSv2yssAAAAAElFTkSuQmCC",mvT:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAL0lEQVR42mNkiKv+z0ABYGFgYGBg4OYjT/fXTwxMDBSCUQNGDRg1ADk3fv1EtgEAWysF4ws1C2MAAAAASUVORK5CYII=",mvS:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAGCAYAAADKfB7nAAAAKElEQVR42mNkiKv+z0ABYGKgELAwMDAwMHDzkaf76ydqueDrp4ELAwBSUgXPwSsP5gAAAABJRU5ErkJggg=="};/* half size, so each art pixel is one game pixel */
 const MV={};for(const n in MVSRC){const im=new Image();im.onload=()=>{MV[n]=im;if(n==='mvS'){for(const [k,f] of [['mvL',.9],['mvR',.78]]){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,im.width,im.height);for(let q=0;q<d.data.length;q+=4){d.data[q]*=f;d.data[q+1]*=f;d.data[q+2]*=f}x.putImageData(d,0,0);MV[k]=c}}};im.src=MVSRC[n]}
-const MVTEX={mvraw:['rawT','rawL','rawR'],mv:['mvT','mvL','mvR']};
-const MVCOL={mvraw:{T:'rgb(132,136,142)',L:'rgb(119,122,128)',R:'rgb(103,106,111)'},mv:{T:'rgb(0,94,123)',L:'rgb(0,85,111)',R:'rgb(0,73,96)'}};
+/* brick block: Kenji's furnace top (32x32) on top, a strip of the furnace's brick side (32x6) on the sides, shaded 90% / 78% */
+for(const [n,src] of [['brT',"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAW0lEQVR42mMMZ2H/z4AElv7axRDN5saADrCJk6IWlzgTwwADxj//Dv4fUAeEs7D/p3ewI4uPRgHjaC4YzQWjUTCaC0ZzwWgUjOaC0VwwGgWjuWA0F4xGwYjPBQDWFuibXIUrlgAAAABJRU5ErkJggg=="],['brS',"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAGCAYAAACij5zfAAAANElEQVR42mMMZ2H/zwAFS3/tYohmc2NAB7QUZ2IYYMD459/B/wPpABYGBga6Bzuy+GgUAAB/kyeIjVVlkwAAAABJRU5ErkJggg=="]]){const im=new Image();im.onload=()=>{MV[n]=im;if(n==='brS')for(const [k,f] of [['brL',.9],['brR',.78]]){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,im.width,im.height);for(let q=0;q<d.data.length;q+=4){d.data[q]*=f;d.data[q+1]*=f;d.data[q+2]*=f}x.putImageData(d,0,0);MV[k]=c}};im.src=src}
+const MVTEX={mvraw:['rawT','rawL','rawR'],mv:['mvT','mvL','mvR'],brick:['brT','brL','brR']};
+const MVCOL={mvraw:{T:'rgb(132,136,142)',L:'rgb(119,122,128)',R:'rgb(103,106,111)'},mv:{T:'rgb(0,94,123)',L:'rgb(0,85,111)',R:'rgb(0,73,96)'},brick:{T:'rgb(83,0,0)',L:'rgb(75,0,0)',R:'rgb(65,0,0)'}};
 /* raw mervanum shows up in small clumps inside the stone, at least one layer under the top of the stone */
 /* clay: veins of Kenji's clay colour (208,134,70) running through the stone underground */
 const clayAt=(i,j,L,t)=>L<t.stone-1&&Math.abs(fbm(i*.07+L*.11,j*.07-L*.09,SEED+901)-.5)<.014;
 const CLAYC={T:'rgb(208,134,70)',L:'rgb(187,121,63)',R:'rgb(162,105,55)'};
-const oreAt=(i,j,L,t)=>L<t.stone&&hsh(i>>1,j>>1,SEED+777+(L>>1)*131)<.045&&/* 25% rarer than before (.06) */hsh(i,j,SEED+778+L*17)<.65;
+const oreAt=(i,j,L,t)=>L<t.stone&&hsh(i>>1,j>>1,SEED+777+(L>>1)*131)<.027&&/* rarer again: was .06, then .045 */hsh(i,j,SEED+778+L*17)<.65;
 const matOf=(i,j,L)=>{const m=mats.get(i+','+j+','+L);if(m)return m;const t=tile(i,j);if(t.g<2)return 'ice';return L<=t.stone?(oreAt(i,j,L,t)?'mvraw':clayAt(i,j,L,t)?'clay':'stone'):'snow'};
 const topMatOf=(i,j,L)=>{const m=mats.get(i+','+j+','+L);if(m)return m;const t=tile(i,j);if(t.g<2)return 'ice';return L+1<=t.stone?(oreAt(i,j,L,t)?'mvraw':clayAt(i,j,L,t)?'clay':'stone'):'snow'};
-function setMat(i,j,L,m){const k=i+','+j+','+L;if(m==='wood'||m==='stone'||m==='ice'||m==='mv'||m==='mvraw'||m==='clay'||(m==='snow'&&tile(i,j).g<2))mats.set(k,m);else mats.delete(k)}
+function setMat(i,j,L,m){const k=i+','+j+','+L;if(m==='wood'||m==='stone'||m==='ice'||m==='mv'||m==='mvraw'||m==='clay'||m==='brick'||(m==='snow'&&tile(i,j).g<2))mats.set(k,m);else mats.delete(k)}
 /* wood blocks: no wood block art yet, so they use the most common brown in Kenji's tree trunk, shaded like the snow sides */
 let WOOD=null;
 function woodSprites(){if(WOOD)return WOOD;if(!TEX.tree||!SPR)return null;
@@ -380,17 +410,12 @@ function woodSprites(){if(WOOD)return WOOD;if(!TEX.tree||!SPR)return null;
  WOOD={top:[top,top],R:mk(16,14,(xc,yc)=>{const v=yc-(8-xc/2);return v<0||v>=6?null:sh(.78)}),L:mk(16,14,(xc,yc)=>{const v=yc-xc/2;return v<0||v>=6?null:sh(.9)}),rgb:best};
  return WOOD}
 
-/* player sprite */
-const PAL={k:'#1a1c2c',h:'#7a3b2e',s:'#f4c09a',b:'#3b5dc9',p:'#29366f'};
-const UPPER={
- down:["...kkkk...","..khhhhk..",".khhhhhhk.",".khsssshk.",".kskssksk.",".kssssssk.","..kkkkkk..",".kbbbbbbk.","kbbbbbbbbk","ksbbbbbbsk",".kbbbbbbk."],
- up:["...kkkk...","..khhhhk..",".khhhhhhk.",".khhhhhhk.",".khhhhhhk.",".kshhhhsk.","..kkkkkk..",".kbbbbbbk.","kbbbbbbbbk","ksbbbbbbsk",".kbbbbbbk."],
- right:["...kkkk...","..khhhhk..",".khhhhhhk.",".khhhsssk.",".khhsksk..",".khsssssk.","..kkkkkk..","..kbbbbk..",".kbbbbbbk.",".kbbsbbbk.","..kbbbbk.."]};
-const LEGS={front:[["..kppppk..","..kp..pk..","..kk..kk.."],["..kppppk..","..kp..kk..","..kk......"],["..kppppk..","..kk..pk..","......kk.."]],
- side:[["..kppppk..","...kppk...","...kkkk..."],["..kppppk..",".kpk..kpk.",".kk....kk."],["..kppppk..","...kppk...","...kkkk..."]]};
+/* player sprite: Kenji's drawn player sheet (front, back, side; standing + 2 steps each). Left is the side view mirrored, the same as his left column */
+const PAL={k:'#000000',h:'#9d673d',s:'#ffe596',b:'#00b7ef',e:'#fadc83',o:'#ffad3b'};
+const UPPER={"down": [["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khsssshk.", ".kskssksk.", ".kssssssk.", "..kkkkkk..", ".kbbbbbbk.", "kbbbbbbbbk", "kebbbbbbek", ".kbbbbbbk.", "..kooook..", "..ko..ok..", "..kk..kk.."], ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khsssshk.", ".kskssksk.", ".kssssssk.", "..kkkkkk..", ".kbbbbbbk.", "kbbbbbbbbk", "kebbbbbbek", ".kbbbbbbk.", "..kooook..", "..ko..kk..", "..kk......"], ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khsssshk.", ".kskssksk.", ".kssssssk.", "..kkkkkk..", ".kbbbbbbk.", "kbbbbbbbbk", "kebbbbbbek", ".kbbbbbbk.", "..kooook..", "..kk..ok..", "......kk.."]], "up": [["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhhhhk.", ".khhhhhhk.", ".kshhhhsk.", "..kkkkkk..", ".kbbbbbbk.", "kbbbbbbbbk", "kebbbbbbek", ".kbbbbbbk.", "..kooook..", "..ko..ok..", "..kk..kk.."], ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhhhhk.", ".khhhhhhk.", ".kshhhhsk.", "..kkkkkk..", ".kbbbbbbk.", "kbbbbbbbbk", "kebbbbbbek", ".kbbbbbbk.", "..kooook..", "..ko..kk..", "..kk......"], ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhhhhk.", ".khhhhhhk.", ".kshhhhsk.", "..kkkkkk..", ".kbbbbbbk.", "kbbbbbbbbk", "kebbbbbbek", ".kbbbbbbk.", "..kooook..", "..kk..ok..", "......kk.."]], "right": [["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhsssk.", ".khhskskk.", ".kssssssk.", "..kbbbbk..", ".kbbbbbbk.", ".kbbbbbbk.", ".kbbbebbk.", "..kbbbbk..", "..kooook..", "...kook...", "...kkkk..."], ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhsssk.", ".khhskskk.", ".kssssssk.", "..kbbbbk..", ".kbbbbbbk.", ".kbbbbbbk.", ".kbbbebbk.", "..kbbbbk..", "..kooook..", ".kokkkkok.", ".kk....kk."], ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhsssk.", ".khhskskk.", ".kssssssk.", "..kbbbbk..", ".kbbbbbbk.", ".kbbbbbbk.", ".kbbbebbk.", "..kbbbbk..", "..kooook..", "...kook...", "...kkkk..."]]};
 const sc={};
 function sprite(dir,f){const key=dir+f;if(sc[key])return sc[key];
- const rows=UPPER[dir].concat((dir==='right'?LEGS.side:LEGS.front)[f]);
+ const rows=UPPER[dir][f];
  const c=document.createElement('canvas');c.width=10;c.height=14;const x=c.getContext('2d');
  rows.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch!=='.'){x.fillStyle=PAL[ch];x.fillRect(i,y,1,1)}}));return sc[key]=c}
 const CYCLE=[0,1,0,2];
@@ -482,11 +507,14 @@ const objAt=(i,j)=>broken.has(i+','+j)?0:tile(i,j).o;
 const REACH=4.5;/* how far (in tiles) you can chop from */
 let ptr={on:false,x:0,y:0},hov=null,lastOX=0,lastOY=0;
 let fires=new Set();/* campfires in this world, as "i,j" */
+let fireL=new Map();/* campfires under a roof: "i,j" -> the floor height they stand on (others stand on top of the ground) */
+const fireLayer=(i,j)=>{const k=i+','+j;return fireL.has(k)?fireL.get(k):tile(i,j).l};
 let furnaces=new Set();/* furnaces, as "i,j" */
+let furnDir=new Map();/* which way each furnace's front (door) faces: 0 = +i (down-right), 1 = +j (down-left), 2 = -i, 3 = -j */
 const furnAt=(i,j)=>furnaces.has(i+','+j);/* a furnace takes one square */
-const blocked=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),t=tile(i,j);if(pl.z<t.l-1.5)return false;/* trees and fires sit on the surface: underground they don't block you */const o=objAt(i,j);
+const blocked=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),t=tile(i,j);if(fires.has(i+','+j)&&Math.abs(fireLayer(i,j)-pl.z)<1.5)return true;if(pl.z<t.l-1.5)return false;/* trees and fires sit on the surface: underground they don't block you */const o=objAt(i,j);
  if(o===1||o===2)return Math.hypot(x-i-.5,y-j-.5)<.3;/* a tree only blocks you at its trunk, not the whole tile */
- return o===3||fires.has(i+','+j)||furnAt(i,j)};
+ return o===3||furnAt(i,j)};
 
 /* player */
 const K=6;/* pixels per hill level */
@@ -523,6 +551,8 @@ function update(dt){
  pl.x+=(pl.vx+wnd.x)*dt;if(hit(pl.x,pl.y)||lv(pl.x,pl.y)-l0>1){pl.x=ox;pl.vx=0}/* bumping into something stops a slide */
  pl.y+=(pl.vy+wnd.y)*dt;if(hit(pl.x,pl.y)||lv(pl.x,pl.y)-l0>1){pl.y=oy;pl.vy=0}
  if(pl.h<=0){const g=groundAt(Math.floor(pl.x),Math.floor(pl.y),pl.z);if(g<=pl.z+1.01)pl.z+=(g-pl.z)*Math.min(1,dt*12)}
+ {const i=Math.floor(pl.x),j=Math.floor(pl.y),zf=Math.round(pl.z);/* safety net: if you ever end up inside the ground, or far below the world, you're put back on top */
+  if(pl.h<=0&&Math.abs(pl.z-zf)<.2&&solid(i,j,zf)&&solid(i,j,zf+1)||pl.z<tile(i,j).base-DIG_DEPTH-4){pl.z=groundAt(i,j,99);pl.vz=0;toast('You were stuck, so you were put back on top')}}
  pl.vz-=GRAVITY*dt;pl.h+=pl.vz*dt;if(pl.h<=0){pl.h=0;pl.vz=0}
  const moved=Math.hypot(pl.x-ox,pl.y-oy)/dt;
  pl.moving=moved>.3&&!(onIce&&!len);/* gliding with no keys held: legs stay still */
@@ -538,7 +568,15 @@ cv.addEventListener('pointermove',e=>{const p=canvasXY(e);ptr.on=true;ptr.x=p.x;
 cv.addEventListener('pointerleave',()=>{ptr.on=false});
 /* ---- breaking blocks takes time: hold the button, cracks spread, then it breaks ---- */
 let mineHeld=false,mine=null;
-const MINE_T={clay:.5,snow:.4,ice:.6,wood:.8,stone:.85,tree:1,mvraw:1.1,mv:1.3};/* seconds to break each kind */
+/* pickaxe in your hand: held over your shoulder, and swung (wind up, strike) while you mine or chop */
+let swingP=-1;/* where you are in a swing, 0..1 (-1 = not swinging) */
+function toolUpdate(dt){if(mine||swingP>=0){swingP=(swingP<0?0:swingP)+dt*3.2;if(swingP>=1)swingP=mine?swingP%1:-1}}
+function drawTool(){const s=inv[HOT0+sel];if(!ok(s)||!PICK_SPEED[s.id])return;const im=PICKI[s.id];if(!im||!im.complete)return;
+ /* resting: tilted back a little. Swing: pull back, then a quick strike forward and down */
+ let a=-.35;if(swingP>=0){const q=swingP,e=x=>1-(1-x)*(1-x);
+  a=q<.35?-.35-1.05*e(q/.35):q<.6?-1.4+2.5*e((q-.35)/.25):1.1-1.45*((q-.6)/.4)}
+ ctx.save();ctx.translate(3,-6);ctx.rotate(a);ctx.drawImage(im,-3,-13);ctx.restore()}
+const MINE_T={brick:.9,clay:.5,snow:.4,ice:.6,wood:.8,stone:.85,tree:1,mvraw:1.1,mv:1.3};/* seconds to break each kind */
 const mineKey=h=>h.tree?'t'+h.i+','+h.j:h.i+','+h.j+','+h.L;
 const mineMat=h=>h.tree?'tree':matOf(h.i,h.j,h.L);
 function breakNow(h){if(TEST())return;if(!h.tree&&furnAt(h.i,h.j)&&h.L>=tile(h.i,h.j).l-1){toast('A furnace is standing there');return}const t=tile(h.i,h.j);sfx('break',h.tree?'tree':matOf(h.i,h.j,h.L));
@@ -546,13 +584,13 @@ function breakNow(h){if(TEST())return;if(!h.tree&&furnAt(h.i,h.j)&&h.L>=tile(h.i
  if(h.L>=t.l-1){if(breakableGround(h.i,h.j))dig(h.i,h.j);else toast('Too deep')}
  else cut(h.i,h.j,h.L)}/* a block lower down in a wall: cut a window */
 function mineBits(h,n){/* little chips fly off while you break it, in the block's own colour */
- const m=mineMat(h),c=m==='tree'?['#10782d','#9a5a3c']:m==='wood'&&WOOD?['rgb('+WOOD.rgb.join(',')+')']:m==='stone'?['#84888e','#6c7075']:m==='clay'?['#d08646','#a26937']:m==='mvraw'?['#84888e','#00698a','#003647']:m==='mv'?['#00698a','#005e7b']:m==='ice'&&SPR&&SPR.iceRGB?['rgb('+SPR.iceRGB.join(',')+')','#ffffff']:['#ffffff','#e4eef2'];
+ const m=mineMat(h),c=m==='tree'?['#10782d','#9a5a3c']:m==='wood'&&WOOD?['rgb('+WOOD.rgb.join(',')+')']:m==='stone'?['#84888e','#6c7075']:m==='clay'?['#d08646','#a26937']:m==='brick'?['#530000','#fffdc0']:m==='mvraw'?['#84888e','#00698a','#003647']:m==='mv'?['#00698a','#005e7b']:m==='ice'&&SPR&&SPR.iceRGB?['rgb('+SPR.iceRGB.join(',')+')','#ffffff']:['#ffffff','#e4eef2'];
  const P=scr(h.i+.5,h.j+.5),y=h.tree?P.y-tile(h.i,h.j).l*K-8:P.y-(h.L+.5)*K;
  for(let q=0;q<n;q++)parts.push({x:P.x+(Math.random()-.5)*14,y:y+(Math.random()-.5)*6,vx:(Math.random()-.5)*40,vy:-Math.random()*30,life:.35,c:c[q%c.length]})}
-function mineUpdate(dt){if(!mineHeld||menuOpen||invOpen||TEST()){mine=null;return}
+function mineUpdate(dt){toolUpdate(dt);if(!mineHeld||menuOpen||invOpen||TEST()){mine=null;return}
  const h=hov;if(!h||!inReach(h)||(h.radial&&h.open)){mine=null;return}
  if(!h.tree&&!(h.L<tile(h.i,h.j).l-1||breakableGround(h.i,h.j))){mine=null;return}
- const k=mineKey(h);if(!mine||mine.key!==k)mine={key:k,h,t:0,need:MINE_T[mineMat(h)]||.5,pt:0};
+ const k=mineKey(h);if(!mine||mine.key!==k){const s=inv[HOT0+sel],sp=!h.tree&&ok(s)&&PICK_SPEED[s.id]||1;mine={key:k,h,t:0,need:(MINE_T[mineMat(h)]||.5)/sp,pt:0}}/* a pickaxe in your hand breaks blocks faster */
  mine.t+=dt;mine.pt-=dt;if(mine.pt<=0){mine.pt=.12;mineBits(h,2);sfx('mine',mineMat(h))}
  if(mine.t>=mine.need){const hh=mine.h;mine=null;mineBits(hh,6);
   /* the block under your own feet: after it breaks you have to click again, so holding the button can't dig you straight down through the floor */
@@ -577,6 +615,7 @@ function radialPick(lx,ly,close){if(UG===null)return null;const P=scr(pl.x,pl.y)
  else{i=i0+best[1];j=j0+best[2];L=solid(i,j,z+1)?z+1:solid(i,j,z)?z:(solid(i,j,z+2)?z+2:z)}
  const X=(i-j)*16,Y=(i+j)*8;return{i,j,tree:false,X,Y,Yt:Y-tile(i,j).l*K,L,face:'top',near:true,radial:kind,open:!solid(i,j,L)}}
 function radialClick(h){/* right click around yourself underground */
+ if(!buildOK())return;
  if(h.radial==='up'){if(!h.open){toast('Dig the block above you first (left click)');return}placeUnder();return}
  if(h.radial==='down'){toast('Left click to dig down');return}
  const z=Math.round(pl.z),L=!solid(h.i,h.j,z)?z:!solid(h.i,h.j,z+1)?z+1:null;if(L===null){toast('No room there');return}
@@ -640,6 +679,7 @@ function worldPress(p,button){const e={button};
  if(e.button===0){/* left click: hold it down to break the block (or tree) you point at */
   mineHeld=true;mine=null;return}
  /* right click: put a block back, or add one */
+ if(!buildOK())return;
  if(h.face==='top'){if(h.L>=t.l-1){if(buildOff>0)addAt(h.i,h.j,t.l+buildOff);else place(h.i,h.j)}else fill(h.i,h.j,h.L+1);return}
  const ni=h.face==='R'?h.i+1:h.i,nj=h.face==='R'?h.j:h.j+1,nt=tile(ni,nj);
  addAt(ni,nj,h.L)}
@@ -696,7 +736,7 @@ function burst(i,j,y,n){editVer++;/* any dig or build: openings and visible laye
 const meIn=(i,j)=>Math.floor(pl.x)===i&&Math.floor(pl.y)===j;
 /* ---- every change to the world goes through applyEdit, so the same change can come from you or from a friend on a server ---- */
 function applyEdit(e){const i=e.i,j=e.j,k=i+','+j,t=tile(i,j);
- if(e.o==='d'){/* dig the top block */fires.delete(k);setMat(i,j,t.l-1,null);t.l-=1;
+ if(e.o==='d'){/* dig the top block */if(!fireL.has(k))fires.delete(k);setMat(i,j,t.l-1,null);t.l-=1;
   while(t.l>t.base-DIG_DEPTH&&cutAt(i,j,t.l-1))t.l-=1;/* an opening under it becomes open sky */
   const c=ucuts(i,j).filter(L=>L<t.l-1);if(c.length)cuts.set(k,c);else cuts.delete(k)}
  else if(e.o==='c'){/* cut one block out of a wall */const L=e.L;setMat(i,j,L,null);
@@ -707,10 +747,10 @@ function applyEdit(e){const i=e.i,j=e.j,k=i+','+j,t=tile(i,j);
   const gap=[];for(let g=t.l;g<L;g++)gap.push(g);if(gap.length)cuts.set(k,[...ucuts(i,j),...gap]);t.l=L+1;setMat(i,j,L,e.m)}
  else if(e.o==='p'){/* stack a block on top */const lift=meIn(i,j)&&pl.z>=t.l-.5;setMat(i,j,t.l,e.m);t.l+=1;if(lift){pl.z=t.l;pl.h=0;pl.vz=0}}
  else if(e.o==='t')broken.add(k);
- else if(e.o==='F')fires.add(k);
- else if(e.o==='x')fires.delete(k);
- else if(e.o==='U')furnaces.add(k);
- else if(e.o==='u')furnaces.delete(k);
+ else if(e.o==='F'){fires.add(k);if(Number.isInteger(e.L))fireL.set(k,e.L);else fireL.delete(k)}
+ else if(e.o==='x'){fires.delete(k);fireL.delete(k)}
+ else if(e.o==='U'){furnaces.add(k);if(Number.isInteger(e.d))furnDir.set(k,e.d);else furnDir.delete(k)}
+ else if(e.o==='u'){furnaces.delete(k);furnDir.delete(k)}
  if(e.o==='d'||e.o==='a'||e.o==='p'){if(t.l!==t.base)dug.set(k,t.l-t.base);else dug.delete(k)}
  editVer++;lastMini=''}
 function doEdit(e){applyEdit(e);netEdit(e)}/* netEdit sends it to the server when you're on one */
@@ -741,7 +781,7 @@ function addAt(i,j,L){if(TEST()){toast('You can\'t build in the test world');ret
  burst(i,j,-(L+.5)*K,12);toast('Block placed');sfx('place');saveProgress()}
 /* the spot a right click on h would build in (same rules as the right click itself), or null */
 function buildTarget(h){if(!h||h.tree||h.near||TEST()||mineHeld||!inReach(h))return null;
- const s=inv[HOT0+sel];if(ok(s)&&!(s.id==='snow'||s.id==='stone'||s.id==='ice'||s.id==='wood'||s.id==='mvraw'||s.id==='mv'||s.id==='clay'))return null;/* holding food, a fire...: right click does something else */
+ const s=inv[HOT0+sel];if(ok(s)&&!(s.id==='snow'||s.id==='stone'||s.id==='ice'||s.id==='wood'||s.id==='mvraw'||s.id==='mv'||s.id==='clay'||s.id==='brick'))return null;/* holding food, a fire...: right click does something else */
  const t=tile(h.i,h.j);
  if(h.face==='top'){if(h.L>=t.l-1){if(objAt(h.i,h.j)||fires.has(h.i+','+h.j)||furnAt(h.i,h.j))return null;const L=buildOff>0?t.l+buildOff:t.l;return L>=BUILD_TOP?null:{i:h.i,j:h.j,L,g:t.l}}
   return meIn(h.i,h.j)&&h.L+1>=pl.z-.5&&h.L+1<pl.z+2.5?null:{i:h.i,j:h.j,L:h.L+1,g:h.L+1}}
@@ -755,7 +795,7 @@ function ghostBlock(b){const X=(b.i-b.j)*16,Y=(b.i+b.j)*8,Yv=Y-(b.L+1)*K;
  ctx.moveTo(X-15.5,Yv+8.5);ctx.lineTo(X+.5,Yv+16.5);ctx.lineTo(X+16.5,Yv+8.5);ctx.moveTo(X+.5,Yv+16.5);ctx.lineTo(X+.5,Yv+16.5+K);
  if(b.L>b.g){const Yg=Y-b.g*K;ctx.moveTo(X+.5,Yv+16.5+K);ctx.lineTo(X+.5,Yg+8.5)}/* floating: a line down to what's under it */
  ctx.stroke()}
-function placeUnder(){if(TEST()){toast('You can\'t build in the test world');return}
+function placeUnder(){if(TEST()){toast('You can\'t build in the test world');return}if(!buildOK())return;
  const i=Math.floor(pl.x),j=Math.floor(pl.y),t=tile(i,j),L=Math.round(pl.z);
  if(L>=t.l&&(fires.has(i+','+j)||objAt(i,j))){toast('Something is in the way');return}/* a tree or fire up on the surface doesn't matter in a tunnel */
  if(L>=BUILD_TOP){toast('Too high to build');return}
@@ -815,9 +855,9 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
   const C=blockCols(),cm=m==='clay'?CLAYC:C[wd?'wood':m==='ice'?'ice':st?'stone':'snow']||C.snow;
   const mt=MVTEX[m];
   if(mt){/* mervanum: your pixel art mapped onto the block faces */const cc=MVCOL[m],tx=MV[mt[0]],lx=MV[mt[1]],rx=MV[mt[2]];
-   if(r){shape(cc.R,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);if(rx)artFace(rx,1,-.5,0,1,X,Yv+16)}
-   if(d){shape(cc.L,[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);if(lx)artFace(lx,1,.5,0,1,X-16,Yv+8)}
-   if(top){shape(cc.T,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8]);if(tx)artFace(tx,1,.5,-1,.5,X,Yv)}}
+   if(r){shape(cc.R,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);if(rx){const u=16/rx.width;artFace(rx,u,-u/2,0,K/rx.height,X,Yv+16)}}
+   if(d){shape(cc.L,[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);if(lx){const u=16/lx.width;artFace(lx,u,u/2,0,K/lx.height,X-16,Yv+8)}}
+   if(top){shape(cc.T,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8]);if(tx){const u=16/tx.width;artFace(tx,u,u/2,-u,u/2,X,Yv)}}}/* the picture is fitted to the face, whatever its size */
   else{
   if(r)shape(cm.R,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);
   if(d)shape(cm.L,[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);
@@ -842,7 +882,8 @@ function shadow(X,Y,w){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellip
 /* UG = the first layer above your head when you're underground (in a cave or tunnel with ground over you), else null */
 let UG=null;
 function undergroundCut(){const i=Math.floor(pl.x),j=Math.floor(pl.y),t=tile(i,j),z=Math.round(pl.z);
- for(let L=z+2;L<t.l;L++)if(solid(i,j,L))return z+2;return null}
+ /* only the real ground counts (below the natural surface): a roof or bridge you built over your head doesn't switch to the underground view */
+ for(let L=z+2;L<Math.min(t.l,t.base);L++)if(solid(i,j,L))return z+2;return null}
 const ghost=L=>UG!==null&&L>=UG;/* is this layer above your head while you're underground? */
 /* underground you can still dig the 2 layers just above your head when they're in reach, so you can dig your way up and out */
 /* underground, clicks only reach the layers around you: the floor under your feet, your feet, your head and one above (to dig up and out).
@@ -857,15 +898,16 @@ function treePix(x,y){if(!TEX.tree)return true;if(!TMASK){const c=document.creat
 function drawObj(o,i,j,X,Y){if(o===1||o===2){const a0=ctx.globalAlpha;if(ghost(tile(i,j).l))ctx.globalAlpha=a0*.12;shadow(X,Y,7);if(TEX.tree)ctx.drawImage(TEX.tree,X-16,Y-21);ctx.globalAlpha=a0}
 }
 /* Which tree or tile is under local point (lx,ly)? Checks nearest-to-camera first so a tree in front wins. */
+let pickCap=1e9;
 function pickAt(lx,ly){
  {const r=radialPick(lx,ly,true);if(r)return r}/* underground: right on/around yourself, pick by direction */
  const ci=Math.floor(pl.x),cj=Math.floor(pl.y),c=[];
  for(let j=cj-22;j<=cj+22;j++)for(let i=ci-22;i<=ci+22;i++)c.push([i,j]);
  c.sort((a,b)=>(b[0]+b[1])-(a[0]+a[1]));
- for(const [i,j] of c){if(fadeKeys.has(i+','+j))continue;/* see-through blocks in front of you: click straight through them */
+ for(const [i,j] of c){const faded=fadeKeys.has(i+','+j);pickCap=faded?Math.round(pl.z)+1:1e9;/* see-through blocks in front of you: click straight through the part above your feet (a roof), but you can still click the floor under it */
   const X=(i-j)*16,Y=(i+j)*8,t=tile(i,j),Yt=Y-t.l*K;
   const o=objAt(i,j);
-  if((o===1||o===2)&&!ghost(t.l)&&lx>=X-16&&lx<X+16&&ly>=Yt-21&&ly<Yt+11&&treePix(Math.floor(lx-(X-16)),Math.floor(ly-(Yt-21))))return{i,j,tree:true,X,Y,Yt};/* only on the tree's own pixels */
+  if(!faded&&(o===1||o===2)&&!ghost(t.l)&&lx>=X-16&&lx<X+16&&ly>=Yt-21&&ly<Yt+11&&treePix(Math.floor(lx-(X-16)),Math.floor(ly-(Yt-21))))return{i,j,tree:true,X,Y,Yt};/* only on the tree's own pixels */
   const v=voxelHit(i,j,X,Y,lx,ly);if(v)return{i,j,tree:false,X,Y,Yt,L:v.L,face:v.face}}
  {const r=radialPick(lx,ly,false);if(r)return r}/* nothing you can see there, but close to you: the block next to you that way */
  return null}
@@ -873,7 +915,7 @@ function pickAt(lx,ly){
    because higher blocks are drawn over lower ones. Holes are skipped, so you can point through a window. */
 function voxelHit(i,j,X,Y,lx,ly){if(lx<X-16||lx>X+16)return null;const t=tile(i,j);
  const vl=layersAt(i,j),lo=vl.length?vl[0]:t.l-1;if(ly<Y-t.l*K||ly>Y-lo*K+16)return null;
- for(let q=vl.length-1;q>=0;q--){const L=vl[q];if(cutAt(i,j,L)||ghostLocked(L,i,j))continue;/* can't click the surface from underground */const Yv=Y-(L+1)*K;
+ for(let q=vl.length-1;q>=0;q--){const L=vl[q];if(cutAt(i,j,L)||ghostLocked(L,i,j)||L>=pickCap)continue;/* can't click the surface from underground */const Yv=Y-(L+1)*K;
   if((!solid(i,j,L+1)||cutTop(i,j,L))&&Math.abs(lx-X)/16+Math.abs(ly-(Yv+8))/8<=1)return{L,face:'top'};
   if(lx>=X&&!solid(i+1,j,L)){const y0=Yv+16-(lx-X)/2;if(ly>=y0&&ly<y0+K)return{L,face:'R'}}
   if(lx<=X&&!solid(i,j+1,L)){const y0=Yv+8+(lx-X+16)/2;if(ly>=y0&&ly<y0+K)return{L,face:'L'}}}
@@ -916,12 +958,17 @@ function findCover(items,pIdx,P,pz){
    const top=Y-t.l*K-(it[1]===1?22:0),bot=Y-lo*K+16+K;if(X+16<ax0||X-16>ax1||bot<ay0||top>ay1)continue}
   front.push(it)}
  /* only when something actually hides part of you */
- let hidden=false;
- for(const it of front){for(const q of body)if(itemCovers(it,q[0],q[1])){hidden=true;break}if(hidden)break}
- if(!hidden)return new Set();
- const touching=new Set();
- for(const it of front)for(const q of area)if(itemCovers(it,q[0],q[1])){touching.add(it);break}
+ /* only when a real part of your head is hidden (at least a third of it): a hill edge clipping a pixel or two of hair doesn't count */
+ let cov=0;
+ for(const q of body)if(front.some(it=>itemCovers(it,q[0],q[1])))cov++;
+ if(cov<body.length/3)return new Set();
+ /* what fades: things covering your body, plus things clearly in front of you near you. Ground beside or behind you never fades */
+ const pk=items[pIdx][0],touching=new Set();
+ for(const it of front){if(body.some(q=>itemCovers(it,q[0],q[1]))){touching.add(it);continue}
+  if(it[0]<pk+1)continue;
+  for(const q of area)if(itemCovers(it,q[0],q[1])){touching.add(it);break}}
  return touching}
+let coverT=0;/* how long you've been hidden: the fade waits a moment so it doesn't flicker as you walk past edges */
 function draw(){
  ctx.setTransform(RS,0,0,RS,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#99d9ea';ctx.fillRect(0,0,W,H);
  const P=scr(pl.x,pl.y),pz=pl.z*K;let ox=Math.round(W/2-P.x),oy=Math.round(H/2+10-(P.y-pz));
@@ -934,14 +981,14 @@ function draw(){
  const ci=Math.floor(pl.x),cj=Math.floor(pl.y),R=30,items=[];fireLights=[];
  for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++){const X=(i-j)*16,Y=(i+j)*8;if(X+ox<-24||X+ox>W+24||Y+oy<-(DIG_DEPTH+4)*K-20||Y+oy>H+(BUILD_TOP+2)*K+20)continue;/* room for tall towers and deep pits */
   items.push([i+j,0,i,j,X,Y]);const o=objAt(i,j);if(o)items.push([i+j+.999,1,i,j,X,Y,o]);
-  if(fires.has(i+','+j)){items.push([i+j+.998,5,i,j,X,Y]);fireLights.push([X+ox,Y-tile(i,j).l*K+oy+4])}
+  if(fires.has(i+','+j)){items.push([i+j+.998,5,i,j,X,Y]);fireLights.push([X+ox,Y-fireLayer(i,j)*K+oy+4])}
   if(furnaces.has(i+','+j)){items.push([i+j+.997,7,i,j,X,Y]);fireLights.push([X-8+ox,Y-tile(i,j).l*K+4+oy])}}
  items.push([pl.x+pl.y-.501,3],[pl.x+pl.y-.5,2]);/* -.5: blocks right next to you in front (like tunnel walls) count as in front */
  for(const p of pens)items.push([p.x+p.y-.5,4,p]);
  for(const o of others.values())items.push([o.x+o.y-.5,6,o]);
  items.sort((a,b)=>a[0]-b[0]);
  curBT=hov?buildTarget(hov):null;
- const pIdx=items.findIndex(it=>it[1]===2),fadeSet=pIdx>=0&&UG===null?findCover(items,pIdx,P,pz+pl.h):new Set();fadeCount=fadeSet.size;
+ const pIdx=items.findIndex(it=>it[1]===2),fadeSet0=pIdx>=0&&UG===null&&!menuOpen?findCover(items,pIdx,P,pz+pl.h):new Set();coverT=fadeSet0.size?coverT+1/60:0;const fadeSet=coverT>=.15?fadeSet0:new Set();fadeCount=fadeSet.size;
  fadeKeys=new Set();for(const it of fadeSet)if(it[1]===0||it[1]===1)fadeKeys.add(it[2]+','+it[3]);
  for(const it of items){
   ctx.globalAlpha=fadeSet.has(it)?.35:1;
@@ -954,10 +1001,10 @@ function draw(){
   else if(it[1]===3){parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life*2.2);ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),2,2)});ctx.globalAlpha=1}
   else{const sy=P.y-pz,py=sy-pl.h;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(P.x,sy,5,2.5,0,0,7);ctx.fill();
    const bob=pl.moving?-Math.abs(Math.sin(pl.anim*Math.PI/2))*1.2:0,img=sprite(pl.dir==='left'?'right':pl.dir,pl.moving?CYCLE[Math.floor(pl.anim)%4]:0);
-   ctx.save();ctx.translate(Math.round(P.x),Math.round(py+bob));if(pl.dir==='left')ctx.scale(-1,1);ctx.drawImage(img,-5,-14);ctx.restore()}}
+   ctx.save();ctx.translate(Math.round(P.x),Math.round(py+bob));if(pl.dir==='left')ctx.scale(-1,1);ctx.drawImage(img,-5,-14);drawTool();ctx.restore()}}
  ctx.globalAlpha=1;
  if(UG!==null){const sy=P.y-pz,py=sy-pl.h,bob=pl.moving?-Math.abs(Math.sin(pl.anim*Math.PI/2))*1.2:0,img=sprite(pl.dir==='left'?'right':pl.dir,pl.moving?CYCLE[Math.floor(pl.anim)%4]:0);
-  ctx.globalAlpha=.5;ctx.save();ctx.translate(Math.round(P.x),Math.round(py+bob));if(pl.dir==='left')ctx.scale(-1,1);ctx.drawImage(img,-5,-14);ctx.restore();ctx.globalAlpha=1}/* underground: you show through the wall in front */
+  ctx.globalAlpha=.5;ctx.save();ctx.translate(Math.round(P.x),Math.round(py+bob));if(pl.dir==='left')ctx.scale(-1,1);ctx.drawImage(img,-5,-14);drawTool();ctx.restore();ctx.globalAlpha=1}/* underground: you show through the wall in front */
  drawFishing(P,pz);
  if(mine&&mine.h.tree)drawCracks();
  drawRadial();
@@ -996,7 +1043,7 @@ const INVIMG=new Image();INVIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEU
 const SLOTS=[];for(let r=0;r<10;r++)for(let c=0;c<7;c++)SLOTS.push([6+c*18,6+r*18]);
 for(let r=0;r<10;r++)for(let c=0;c<3;c++)SLOTS.push([142+c*18,6+r*18]);
 const STACK=32;
-const ITEMS={snow:'Snow block',stone:'Stone block',ice:'Ice block',wood:'Wood',mvraw:'Mervanum ore',rod:'Fishing rod',furnace:'Furnace',clay:'Clay',brick:'Brick',mvchunk:'Raw mervanum',ingot:'Mervanum ingot',mv:'Mervanum block',meat:'Raw meat',fish:'Raw fish',fire:'Campfire'};
+const ITEMS={snow:'Snow block',stone:'Stone block',ice:'Ice block',wood:'Wood',mvraw:'Mervanum ore',rod:'Fishing rod',furnace:'Furnace',pick_wood:'Wooden pickaxe',pick_stone:'Stone pickaxe',pick_mv:'Mervanum pickaxe',clay:'Clay',brick:'Brick',mvchunk:'Raw mervanum',ingot:'Mervanum ingot',mv:'Mervanum block',meat:'Raw meat',fish:'Raw fish',fire:'Campfire'};
 const LOG=new Image();LOG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAGCAYAAADKfB7nAAAAXUlEQVR4XmNkgID/UJpUwMgI0hykKsSgKCZAUHPv0XsMT1dVMWzfcIjBM8COQTqsjYEFpuv+qw8EDYABkGaQISDARLQuHADuAmK8wHD7HdgYmBcYlh1hAIUBRYEIAL9sGED0b4XqAAAAAElFTkSuQmCC";/* Kenji's log art, cut to the log and shrunk to 16x6 */
 /* Kenji's raw meat art (6x6), drawn 2x in the slots */
 const MEAT=new Image();MEAT.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGCAYAAADgzO9IAAAAPklEQVR4XmNkYGBg6Aqw+w+iQaBswyFGEM0IErR/8AsmznBQgQ0syQQXQQMYEiDdIFOYQNpA2tEB2CJsDgAA07YWClJ03eAAAAAASUVORK5CYII=";
@@ -1019,9 +1066,16 @@ function toHotbar(id){let q=-1;for(let k=0;k<HOTN;k++)if(ok(inv[HOT0+k])&&inv[HO
 const count=id=>inv.reduce((a,s)=>a+(ok(s)&&s.id===id?s.n:0),0);
 function take(id){for(let q=inv.length-1;q>=0;q--){const s=inv[q];if(ok(s)&&s.id===id){if(--s.n<=0)inv[q]=null;return true}}return false}
 /* placing or filling uses a snow block, or a stone one if you have no snow */
-function useBlock(){/* uses the block picked in your hotbar (snow, stone or wood); otherwise snow, then stone, from the bag; building works even with an empty bag */
- const s=inv[HOT0+sel];if(ok(s)&&(s.id==='snow'||s.id==='stone'||s.id==='ice'||s.id==='wood'||s.id==='mvraw'||s.id==='mv'||s.id==='clay')){const m=s.id;if(--s.n<=0)inv[HOT0+sel]=null;if(invOpen)drawInv();return m}
- if(take('snow'))return 'snow';if(take('stone'))return 'stone';return 'snow'}
+const BLOCK_IDS=['snow','stone','ice','wood','mvraw','mv','clay','brick'];
+/* can you build right now? You need a block picked in your hotbar, or an empty hand and some snow or stone in your bag.
+   Holding anything else (a furnace, a pickaxe, food...) never puts down a snow block */
+function buildOK(){const s=inv[HOT0+sel];if(ok(s))return BLOCK_IDS.includes(s.id)||(toast(ITEMS[s.id]?'You can\'t build with '+ITEMS[s.id].toLowerCase()+'. Pick a block in your hotbar':'Pick a block in your hotbar'),false);
+ if(count('snow')||count('stone'))return true;
+ const q=[...Array(HOTN).keys()].find(k=>ok(inv[HOT0+k])&&(inv[HOT0+k].id==='furnace'||inv[HOT0+k].id==='fire'));
+ toast(q!=null?'To put down your '+ITEMS[inv[HOT0+q].id].toLowerCase()+', pick it in your hotbar (press '+(q+1)+')':'You have no blocks. Dig some snow first');return false}
+function useBlock(){/* uses the block picked in your hotbar; with an empty hand, snow then stone from the bag */
+ const s=inv[HOT0+sel];if(ok(s)&&(s.id==='snow'||s.id==='stone'||s.id==='ice'||s.id==='wood'||s.id==='mvraw'||s.id==='mv'||s.id==='clay'||s.id==='brick')){const m=s.id;if(--s.n<=0)inv[HOT0+sel]=null;if(invOpen)drawInv();return m}
+ if(take('snow'))return 'snow';if(take('stone'))return 'stone';return null}
 /* block icons (snow, stone, ice): a little block built from the game's own top and side pictures, made once and shrunk to 16x16 */
 const BICON={};
 function blockIcon(id){if(BICON[id])return BICON[id];if(!SPR)return null;
@@ -1046,6 +1100,7 @@ function icon(id,x,y,c=ictx){/* item pictures come from your own art, scaled dow
  if((id==='mvraw'||id==='mv')&&mvIcon(id)){c.drawImage(BICON[id],x,y,16,16);return}
  if(id==='snow'&&blockIcon('snow'))c.drawImage(BICON.snow,x,y,16,16);
  else if(id==='wood'&&LOG.complete)c.drawImage(LOG,x,y+5);
+ else if(PICKI[id]){if(PICKI[id].complete)c.drawImage(PICKI[id],x,y)}
  else if(id==='clay'){if(!BICON.clay){const cc=document.createElement('canvas');cc.width=cc.height=16;const g=cc.getContext('2d');const P=(col,pts)=>{g.fillStyle=col;g.beginPath();g.moveTo(pts[0],pts[1]);for(let k=2;k<pts.length;k+=2)g.lineTo(pts[k],pts[k+1]);g.closePath();g.fill()};P(CLAYC.T,[8,1,15,4.5,8,8,1,4.5]);P(CLAYC.L,[1,4.5,8,8,8,15,1,11.5]);P(CLAYC.R,[8,8,15,4.5,15,11.5,8,15]);BICON.clay=cc}c.drawImage(BICON.clay,x,y)}
  else if(id==='brick'&&BRICKI.complete)c.drawImage(BRICKI,x,y)
  else if(id==='furnace'&&furnIcon()){c.drawImage(BICON.furnace,x,y,16,16)}
@@ -1081,7 +1136,8 @@ icv.addEventListener('pointerdown',e=>{e.preventDefault();invMouse=invXY(e);cons
  if(q>=0&&e.button===0&&!held_&&ok(inv[q])&&recipesOf(inv[q].id).length){openCraft(q,e.clientX,e.clientY);return}
  closeCraft();if(q>=0)slotClick(q,e.button===2);drawInv()});
 /* what you can make: click the item in your bag */
-const RECIPE={wood:[{out:'fire',n:3,what:'wood',msg:'Made a campfire'},{out:'rod',n:2,what:'wood',msg:'Made a fishing rod'}],clay:{out:'brick',n:1,what:'clay',msg:'Baked a brick',heat:true},brick:{out:'furnace',n:8,what:'bricks',msg:'Made a furnace'},mvchunk:{out:'ingot',n:1,what:'raw mervanum',msg:'Smelted a mervanum ingot',furnace:true},ingot:{out:'mv',n:3,what:'mervanum ingots',msg:'Made a mervanum block'}};
+const RECIPE={wood:[{out:'fire',n:3,what:'wood',msg:'Made a campfire'},{out:'rod',n:2,what:'wood',msg:'Made a fishing rod'},{out:'pick_wood',n:5,what:'wood',msg:'Made a wooden pickaxe'}],
+ stone:{out:'pick_stone',n:3,what:'stone',also:[{id:'wood',n:2}],msg:'Made a stone pickaxe'},clay:{out:'brick',n:1,what:'clay',msg:'Baked a brick',heat:true},brick:{out:'furnace',n:8,what:'bricks',msg:'Made a furnace'},mvchunk:{out:'ingot',n:1,what:'raw mervanum',msg:'Smelted a mervanum ingot',furnace:true},ingot:[{out:'mv',n:3,what:'mervanum ingots',msg:'Made a mervanum block'},{out:'pick_mv',n:3,what:'mervanum ingots',also:[{id:'wood',n:2}],msg:'Made a mervanum pickaxe'}]};
 let craftSlot=-1;
 const recipesOf=id=>RECIPE[id]?[].concat(RECIPE[id]):[];
 function openCraft(q,cx,cy){craftSlot=q;invtip.style.display='none';const id=inv[q].id,RS_=recipesOf(id),box=document.getElementById('craft'),have=count(id);
@@ -1090,13 +1146,15 @@ function openCraft(q,cx,cy){craftSlot=q;invtip.style.display='none';const id=inv
  RS_.forEach(R=>{const fireOk=nearOk(R),row=document.createElement('div');row.className='crow';
   row.innerHTML='<canvas width="16" height="16"></canvas><span><b></b><span class="csub"></span></span><button type="button">Make</button>';
   const ic=row.querySelector('canvas').getContext('2d');ic.imageSmoothingEnabled=false;icon(R.out,0,0,ic);
-  row.querySelector('b').textContent=ITEMS[R.out];row.querySelector('.csub').textContent='needs '+R.n+' '+R.what+(R.fire?', next to a campfire':R.furnace?', next to a furnace':R.heat?', next to a campfire or furnace':'')+' (you have '+have+')'+(fireOk?'':R.furnace?'. Go stand by a furnace':R.heat?'. Go stand by a fire or furnace':'. Go stand by a fire');
-  const go=row.querySelector('button');go.disabled=have<R.n||!fireOk;go.addEventListener('click',()=>makeIt(id,R));rows.appendChild(row)});
+  row.querySelector('b').textContent=ITEMS[R.out];row.querySelector('.csub').textContent='needs '+R.n+' '+R.what+alsoTxt(R)+(R.fire?', next to a campfire':R.furnace?', next to a furnace':R.heat?', next to a campfire or furnace':'')+' (you have '+have+')'+(fireOk?'':R.furnace?'. Go stand by a furnace':R.heat?'. Go stand by a fire or furnace':'. Go stand by a fire');
+  const go=row.querySelector('button');go.disabled=!canMake(id,R);go.addEventListener('click',()=>makeIt(id,R));rows.appendChild(row)});
  document.getElementById('craftMove').textContent='Pick up '+(RS_[0]?RS_[0].what:ITEMS[id]);
  box.hidden=false;const w=box.offsetWidth,h=box.offsetHeight;box.style.left=Math.max(6,Math.min(innerWidth-w-6,cx+12))+'px';box.style.top=Math.max(6,Math.min(innerHeight-h-6,cy-20))+'px'}
 const nearOk=R=>(!R.fire||nearFire())&&(!R.furnace||nearFurnace())&&(!R.heat||nearFire()||nearFurnace());
-function makeIt(id,R){if(count(id)<R.n||!nearOk(R))return false;for(let n=0;n<R.n;n++)take(id);give(R.out,1);
- const hb=(R.out==='fire'||R.out==='furnace'||R.out==='rod')&&toHotbar(R.out);/* things you place or use go straight into your hotbar, picked */
+const canMake=(id,R)=>count(id)>=R.n&&(R.also||[]).every(a=>count(a.id)>=a.n)&&nearOk(R);
+const alsoTxt=R=>(R.also||[]).map(a=>' + '+a.n+' '+(ITEMS[a.id]||a.id).toLowerCase()).join('');
+function makeIt(id,R){if(!canMake(id,R))return false;for(let n=0;n<R.n;n++)take(id);for(const a of R.also||[])for(let n=0;n<a.n;n++)take(a.id);give(R.out,1);
+ const hb=(R.out==='fire'||R.out==='furnace'||R.out==='rod'||PICK_SPEED[R.out])&&toHotbar(R.out);/* things you place or use go straight into your hotbar, picked */
  toast(R.msg+(hb?' (picked in your hotbar)':''));sfx('craft');closeCraft();drawInv();saveProgress();return true}
 function closeCraft(){document.getElementById('craft').hidden=true;craftSlot=-1}
 document.getElementById('craftMove').addEventListener('click',()=>{const q=craftSlot;closeCraft();if(q>=0&&ok(inv[q])){slotClick(q,false);drawInv()}});
@@ -1211,17 +1269,22 @@ function eat(){if(hp>=9.99){toast('Health is already full');return}sfx('eat');co
    Made from 8 stone. Stand next to one to smelt raw mervanum into ingots (a campfire isn't hot enough) ---------- */
 const FURNSRC={top:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAATklEQVR42mMMZ2FngIGlv3ZFs7kxIAE0EYIKMEWYGGgMGP/8O0hbC8JZ2GkRMnCR4RFEo6loNBWNpqLRVDSaikZT0WgqGk1Fo6loOKQiACy707AbWGVFAAAAAElFTkSuQmCC",d1:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABcklEQVR42mMMZ2FngIGlv3ZFs7kxIAE0EYIKMEUYcVnwyiWQgRQgtmc9dgv+/DuIqdrVa/qLhxdJskBCXn/3tkxMccZwFnY0O1+5BJJqOtwOuD/gXmFioDFADyIyAgd/QLGgJRKquBrZTJoHEQumqyXk9Sk0FNlMLKmIujmO7qmI+hagFRWuXtMpNHH3tkzksGLBVEFhPiCciigHyGayRLO5oSQAEgtRPLmMzFQ0l42HhmURxPTkX19oUhbB3T6XjQePHWSWRaSGDGmpCG66VooYAwPDtTmv8HuCzFQEMR3CuDbnFdVSEcT5cNPhdhAZaIRT0Vw2HrjpvNLv4OKfnwpdm/MKLaBITkVwZyIbTVKNxoI/cCBuh5j+z0sVkfi23eaVfqeVIjZ3DgP+JIszFaG5Hdl0CJdp221c2QLZTCaId6LZ3CAIa7KBm87CvgBZAcQTmOEDN4pwKkIOeojpEBLufHJSEeUVDr4ajeqta5pX+gAcC+s5g5UYfgAAAABJRU5ErkJggg==",d2:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABa0lEQVR42mMMZ2FngIGlv3ZFs7kxIAE0EYIKMEUYcVnwyiWQgRQgtmc9dgv+/DuIqdrVa/qLhxdJskBCXn/3tkxMccZwFnY0O1+5BJJqOtwOuD/gXmFioDFADyIyAgd/QLGgJRKquBrZTJoHEQumqyXk9Sk0FNlMLKmIujmO7qmI+hagFRWuXtMpNHH3tkzksGLBVEFhPiCciigHyGayRLO5oSQAEgtRPLlskJVFc9l4IIzkX19oUhYl//oCsWMuGw9+O6hQFsF9Q2ZZhMdQrRSxa3NeEfQHyakIbjqchFhDnVSEbDqv9Dte6XcQLpEBBQ0iuKfwFBUQoyGMz0+FcAUUcvgs/bULXyqCuxHifAYGhn9eqgwMDEzbbvNKv4PEB1Y7SEtFWili8JBBtgbZYvJTEZrb0UIMV0Ahm8kE8U40mxsE4UnsLOwLWNgXEPQEslFEpSLkwIFYg0uK2LKI8goHX41G9dY1zYtrADbB8MuRzNE1AAAAAElFTkSuQmCC",side:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAUElEQVR42mMMZ2FnYGBgYGBY+mtXNJsbAxKgiggTA40B459/B2lqAQsDAwMtQgYuMvSDiHE0FY2motFUNJqKRlPRaCoaTUWjqWg0FQ2TVAQAd7HGGBRXKrYAAAAASUVORK5CYII="},FURN={};/* full 32x32: the furnace is 2 x 2 squares big, so one art pixel = one game pixel */
 for(const n in FURNSRC){const im=new Image();im.onload=()=>{FURN[n]=im;
- if(n!=='top'){/* shade the sides like every other block: the door side a little (90%), the other side more (78%) */const f=n==='side'?.78:.9,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
-  const d=x.getImageData(0,0,im.width,im.height);for(let q=0;q<d.data.length;q+=4){d.data[q]*=f;d.data[q+1]*=f;d.data[q+2]*=f}x.putImageData(d,0,0);FURN[n+'S']=c}};im.src=FURNSRC[n]}
+ if(n!=='top')for(const [sfx_,f] of [['L',.9],['R',.78]]){/* shade the sides like every other block: the down-left side a little (90%), the down-right side more (78%) */const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+  const d=x.getImageData(0,0,im.width,im.height);for(let q=0;q<d.data.length;q+=4){d.data[q]*=f;d.data[q+1]*=f;d.data[q+2]*=f}x.putImageData(d,0,0);FURN[n+sfx_]=c}};im.src=FURNSRC[n]}
 const FH=16;/* how tall the furnace stands: a cube on one square */
+/* pickaxes (16x16 art made for the game): hold one in your hotbar and blocks break faster. Trees aren't sped up */
+const PICKSRC={"pick_wood": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA0UlEQVR42mNgoBAwInOkZHT+41P87MkVRnQxFmTN01JU8NqWNYfhP7pBjMiabz14gVWjmoIEmkF34IbAXXDrwQuGCXu+MDx7coUR3SsFLhA5bC5kgjFgmmFOhGEGBgYGViYmuCUMDAwM01JU4OHFhKwBn/9L3fgYJuz5guFNJnyapGR0/pe68TEwMDAwdO/6xPDsyRVGmCEwVzCRohmbOiZSNSO7AqsBxNqMMyUSqxkWC4zk2oyREkvd+BhuPnrDsOkGG9GaUcKAHM0MpOREXAAA08+LZIWh4HwAAAAASUVORK5CYII=", "pick_stone": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA5UlEQVR42qWTvQ6CMBSFT5E4EgddCJsb4TlYHeRRYCOEGDd9FMLgwODsztI0mjiZppOLvECdStBCA3qTJm1zv3N/egv8aaR7cL1AmpwFp2RQwPUCmWaxMdp+d9SESBdmjPWCvu9rQkrEVpeMMZRFBcEp0UqJgLKo0JehpTYKVimqBQDr5tIGAYA0i9t+WV3AVH8SOiiLSitzZoJcL5BJ6AAADucGglPC+StfrhbYRhvU9T23psB9fvZUWHBKygIS0VcTp0YenMSxsHoF8mtkbRKT0MHt8cTpOh8Nf/TgFxhTfuKQvQG2PokVXTgLdgAAAABJRU5ErkJggg==", "pick_mv": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAzklEQVR42mNgoBAwInOkZHT+41P87MkVRpwGSMno/H9W0IHXNqkJFRgGMaJovnICu04dCwyDYIawwEWvnGCQ2rOB4dmTK4zoXnnGwACRw+JCJripUM0wJ8IwAwMDQz/TPrglDAwMDM8KOuDhxYSsAZ//S934GKT2bMDwJhPeQJPR+V/qxsfAwMDA0L3rE8R7UENgrmAiRTM2dSykaoa4guH/M1xeINZmnCmRWM2wWGAk12aMlFjqxsdw89Ebhk032IjWjBIG5GhmICUn4gIAHLmDL9p1+BwAAAAASUVORK5CYII="},PICKI={};for(const k in PICKSRC){const im=new Image();im.src=PICKSRC[k];PICKI[k]=im}
+const PICK_SPEED={pick_wood:1.6,pick_stone:2.2,pick_mv:3.2};
 const BRICKI=new Image();BRICKI.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAANklEQVR42mP88+8gAymAhYGBIZrNDVlo6a9deESYGEgEjKQ6iTGchZ0Yl8BFaO+k0VAaoqEEAEHgNezmlcB5AAAAAElFTkSuQmCC";/* brick item: a piece of the furnace's brick side */
-function furnFaces(g,X,Yt,fr){const T=FURN.top,D=FURN[(fr?'d2':'d1')+'S'],S=FURN.sideS;if(!T||!D||!S)return false;g.imageSmoothingEnabled=false;
+function furnFaces(g,X,Yt,fr,dir=1){const T=FURN.top,dn=fr?'d2':'d1';if(!T||!FURN[dn+'L']||!FURN.sideL)return false;g.imageSmoothingEnabled=false;
+ /* the door goes on the side the front faces; facing away from the camera, both sides you can see are plain */
+ const D=FURN[(dir===1?dn:'side')+'L'],S=FURN[(dir===0?dn:'side')+'R'];
  /* (X,Yt) = the top corner of the square it stands on; your 32x32 pictures are fitted onto the 16-wide sides */
  g.save();g.transform(.5,.25,0,FH/32,X-16,Yt+8-FH);g.drawImage(D,0,0);g.restore();/* front (door): the down-left side */
  g.save();g.transform(.5,-.25,0,FH/32,X,Yt+16-FH);g.drawImage(S,0,0);g.restore();/* right side: the down-right side */
  g.save();g.transform(.5,.25,-.5,.25,X,Yt-FH);g.drawImage(T,0,0);g.restore();return true}
 function drawFurnace(i,j,X,Y){const t=tile(i,j),Yt=Y-t.l*K,a0=ctx.globalAlpha;if(ghost(t.l))ctx.globalAlpha=a0*.12;
- ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X,Yt+9,17,7,0,0,7);ctx.fill();furnFaces(ctx,X,Yt,Math.floor(time*10/3+i*3+j)%2);ctx.globalAlpha=a0}
+ ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X,Yt+9,17,7,0,0,7);ctx.fill();furnFaces(ctx,X,Yt,Math.floor(time*10/3+i*3+j)%2,furnDir.has(i+','+j)?furnDir.get(i+','+j):1);ctx.globalAlpha=a0}
 function furnIcon(){if(BICON.furnace)return BICON.furnace;if(!FURN.d1)return null;const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(FURN.d1,0,0,16,16);return BICON.furnace=c}/* the door, half size to fit a slot *//* the furnace's door, flat and full size */
 function furnaceAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=null;
  for(let j=cj-9;j<=cj+8;j++)for(let i=ci-9;i<=ci+8;i++){if(!furnaces.has(i+','+j)||ghost(tile(i,j).l))continue;const X=(i-j)*16,Yt=(i+j)*8-tile(i,j).l*K;
@@ -1235,7 +1298,8 @@ function placeFurnace(h){if(TEST()){toast('You can\'t build in the test world');
  if(objAt(h.i,h.j)||fires.has(k)||furnAt(h.i,h.j)){toast('Something is in the way');return}
  if(meIn(h.i,h.j)){toast('Not on yourself');return}
  {const s=inv[HOT0+sel];if(ok(s)&&s.id==='furnace'){if(--s.n<=0)inv[HOT0+sel]=null}else if(!take('furnace'))return}
- doEdit({o:'U',i:h.i,j:h.j});toast('Furnace placed');sfx('place');saveProgress()}
+ const dx=pl.x-(h.i+.5),dy=pl.y-(h.j+.5),d=Math.abs(dx)>=Math.abs(dy)?(dx>=0?0:2):(dy>=0?1:3);/* the front faces you */
+ doEdit({o:'U',i:h.i,j:h.j,d});toast('Furnace placed');sfx('place');saveProgress()}
 function pickFurnace(f){if(TEST())return;if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}
  doEdit({o:'u',i:f[0],j:f[1]});give('furnace',1);toHotbar('furnace');sfx('break','stone');toast('Picked up the furnace');saveProgress()}
 function nearFurnace(){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);for(let j=cj-4;j<=cj+3;j++)for(let i=ci-4;i<=ci+3;i++)if(furnaces.has(i+','+j)&&Math.hypot(i+.5-pl.x,j+.5-pl.y)<=2.6&&Math.abs(tile(i,j).l-pl.z)<=2)return true;return false}
@@ -1243,31 +1307,42 @@ function nearFurnace(){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);for(let j=c
 let fireLights=[];
 /* Kenji's new campfire: 5 frames (19x26, from his fire.gif), 150 ms each, drawn full size */
 const FIRE2=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABEklEQVR42u2TMQ4BQRSG/1kbWYVSIXROoZGNRk32FC4hTqCQOMVYN9hMNE6hkBAHUNiINQqezIwdS2JU/mrem/+9+fL2LfDXp2JFhl2pLdW4ka2sNd5PyEwiU3mEbslMomB81O7TUcVK6IasiMhUHuFXyXwzYRKVmgctzrZVzacSuiWzEZl5InS2Zw+yy/CszSAYv54Z+agOU1d7Fg0iCQCTxgbezNdfBbBY19Fv7W+zud/PezUsgzIAgMecMWoUdkOIRKCTnl6+TsXkWwZlUK1PjUyzTeQViSj+mmQOu2Hu2daYx/z2O4lEQCTCWpBHoYrHnAGAx2POKPhURPS0Z/ekVI0qqVIoVZq3FQ0iSSvzjq7693zVWBnmmgAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABLUlEQVR42u1TPWrDMBh9Uv6mbIFChsy9QqGDCT2B0dBD+AgZc4P4EKUIH8FoMBh6gs6FFDp3SoqjDvIXFEeyYnAgQ94kye89Pd4nA3d0BQsRvtmTtvdzXXo1vM9kt2vGQh0BwHj9BwDYr0ZnBnaH10nWTERpfGimnOuS9Zps6OvndEoVAOCAQWuPPDzuyrnu/DRc4jZD3sUo9O3YGU+qkw7Ga7eQeiMe6bDp+Z0dkyXbBQAgTb5wSAfYr0b1rea+t88HvD7+mHSpSff+MkOxndQOH+bRiljoaBlB5QrPv7vW24upEROvmE5A2iEZNck+EFflKjxNIkfLyLn2GctMmt9J5QoqV16BK4UNmUkGAFxmktGmKyjR2TTrQ20T7aSWUNtpLoaIhRax0Jfy/wE3NXiw1WXSFQAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABNklEQVR42sWTP07DMBTGv+dEVRg6MlSBiTMwZKmiLsxEOQUSZ0CcgAGJU5hwg8jq0qFn6FCVigMwNEIEM8BDbrDzp0rbb7Kfvvf883s2cGitvUivvUg3+USbQrb1TsWOds1eRW16ZVNYzqixWNfrmEX9OmNwv7HGi7sTa9zflaiaF5YzEi4iF1Udsejz+ZCJajvRO3vf2pevQ2cPe/0BzmlWiapxG6HYyw9Y3V5qABBP/tbEXD3jPn3dfAIAzh/ntB+yNEk1ADyEyz86PhUAXhYjXF+8waR/vjrFNBgAAGQmibhQPImhcoVx8VF7OiezbxoMwLk+F6qaXWKvylXzNNkcT2Lr2lVYZvJnACpXULlyJtgoTMlMEgAImUniTVcx0b8f8BvUptEkNRK1SdNaaZJqfjJt9A20yo0R/QTZAAAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABOUlEQVR42s2TMU7DMBSG/+dEURgYGVCrTr0CQxYUVRwARTkEE0fowAE6dOohTMQJIqtLB67AAqLiAAxEEZUZ6ENuaidulUr8k/303u/P79mAh9ZRotdRorvyhI+RbX2UWe/yveb/Ffk03qZBvaJOs0N7Y5qGbYnx9Msarx7OrPHwWKJm3aBekXARuajaiEWfb5FMVNuJwfBzZ795P3f2sNfv5Jxmk6gZtxGKk/yAt/srDQDBItyZmKtn3KfN3TcAYDR/ptOQ5VmuAWA2fP2j41MB4OnlErfjD5j0jzcXWMYRAEAWkoiN0kkKVSpcV3Xr6VzMecs4AteGbNRMdolzVam6p8nJ6SS1rl3GspC/A1ClgiqVs8BGYUoWkgBAyEISbw4VE+39gG1Qm4kmqVGoTRpv5Vmu+cn46AcNk40jp4NAqQAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABVklEQVR42s2VvUoDQRSFvx03BB8gXSSClbUpAjbL9gEJ+wqpfYW0lta+wrAI9ss0gm+QSlBYsLCxWxYjYxFvmGxmfyIqnmr2zj3nnrl3hoW/Rj6a2Hw0sW15qouQb723WJU8mJeNgmGb0GBeeveGzw/BXs58Qr5Yo1iXZvtyVJfj9aZLetPljruqoOrap7rjuoLqO0J1gqqtue7x3LWP0zhNH9kXE3eqbjJ1pKY99ZNv+P+Kbd7X4+W5BejffmxNqdqf97tTAF5v+gCUFwcAnFzfB7/jLJklFuDq6GXjTqoCFHnJ4XDtRvbfxisW9hgAneogFKEojjCZochLirFcntVW5SIv1+QzWARPm3gURwA2FCGBVKqD5C4y0z5NSY7iyLv25ZrMoFO9HoDJDCYztQTjceFCpzoAUDrVgXzsC3G08w/4Clo30XXqEK3rpjOSWWLlynTBJ47bqSF+vXjBAAAAAElFTkSuQmCC"].map(src=>{const im=new Image();im.src=src;return im});
-function drawFire(i,j,X,Y){const Yt=Y-tile(i,j).l*K,f=((Math.floor(time*1000/150+i*7+j*3)%5)+5)%5,im=FIRE2[f];if(!im.complete)return;
- const a0=ctx.globalAlpha;if(ghost(tile(i,j).l))ctx.globalAlpha=a0*.12;ctx.drawImage(im,X-9,Yt+12-26);ctx.globalAlpha=a0}
+function drawFire(i,j,X,Y){const Yt=Y-fireLayer(i,j)*K,f=((Math.floor(time*1000/150+i*7+j*3)%5)+5)%5,im=FIRE2[f];if(!im.complete)return;
+ const a0=ctx.globalAlpha;if(ghost(fireLayer(i,j)))ctx.globalAlpha=a0*.12;ctx.drawImage(im,X-9,Yt+12-26);ctx.globalAlpha=a0}
 function fireAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=null;
- for(let j=cj-8;j<=cj+8;j++)for(let i=ci-8;i<=ci+8;i++){if(!fires.has(i+','+j))continue;const X=(i-j)*16,Yt=(i+j)*8-tile(i,j).l*K;
-  if(!ghost(tile(i,j).l)&&lx>=X-9&&lx<=X+10&&ly>=Yt-14&&ly<=Yt+12&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best}
+ for(let j=cj-8;j<=cj+8;j++)for(let i=ci-8;i<=ci+8;i++){if(!fires.has(i+','+j))continue;const X=(i-j)*16,Yt=(i+j)*8-fireLayer(i,j)*K;
+  if(!ghost(fireLayer(i,j))&&lx>=X-9&&lx<=X+10&&ly>=Yt-14&&ly<=Yt+12&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best}
 function buildFire(h){
  if(!h||h.tree){toast('Point at the ground');return}
  const t=tile(h.i,h.j),k=h.i+','+h.j;
- if(t.g<2||h.face!=='top'||h.L<t.l-1){toast('Point at the top of the ground');return}
+ const under=h.face==='top'&&h.L<t.l-1;/* under a roof: a floor with open air above it */
+ if(h.face!=='top'||(!under&&t.g<2)||(under&&(solid(h.i,h.j,h.L+1)||solid(h.i,h.j,h.L+2)))){toast(under?'There\'s no room for a fire there':'Point at the top of the ground');return}
  if(!inReach(h)){toast('Too far away');return}
- if(objAt(h.i,h.j)||fires.has(k)){toast('Something is in the way');return}
+ if((!under&&objAt(h.i,h.j))||fires.has(k)||furnAt(h.i,h.j)){toast('Something is in the way');return}
  if(meIn(h.i,h.j)){toast('Not on yourself');return}
  if(count('fire')<1){toast('Make a campfire from wood: open your bag (E) and click the wood');return}
  {const s=inv[HOT0+sel];if(ok(s)&&s.id==='fire'){if(--s.n<=0)inv[HOT0+sel]=null}else take('fire')}
- doEdit({o:'F',i:h.i,j:h.j});toast('Campfire built');sfx('fire');saveProgress()}
+ doEdit(under?{o:'F',i:h.i,j:h.j,L:h.L+1}:{o:'F',i:h.i,j:h.j});toast('Campfire built');sfx('fire');saveProgress()}
 function putOut(f){if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}
- doEdit({o:'x',i:f[0],j:f[1]});give('fire',1);/* you pick the campfire back up */const P=scr(f[0]+.5,f[1]+.5),y=P.y-tile(f[0],f[1]).l*K;
+ doEdit({o:'x',i:f[0],j:f[1]});give('fire',1);/* you pick the campfire back up */const P=scr(f[0]+.5,f[1]+.5),y=P.y-fireLayer(f[0],f[1])*K;
  for(let n=0;n<10;n++)parts.push({x:P.x+(Math.random()-.5)*10,y:y-4,vx:(Math.random()-.5)*30,vy:-20-Math.random()*30,life:.6,c:['#c93038','#ffad3b','#fcf960'][n%3]});
  toast('Campfire put out');saveProgress()}
 /* ---------- blizzards: every few minutes the wind picks up, snow blows across the screen, you can't see as far,
    the wind pushes you around and you get cold much faster unless you're under a roof or by a fire ---------- */
 let blizOn=false,bliz=0,blizT=90+Math.random()*90,windDir=1,flakes=[];
-function weather(dt){if(TEST()){blizOn=false;bliz=0;return}blizT-=dt;
+/* in servers and friends' worlds everyone gets the same weather: the storms follow the real clock and a key the
+   players share (the server, or the invite code), so every player works out the same blizzard at the same moment */
+function weatherKey(){if(!cur)return null;if(cur.srv)return 'srv:'+cur.srv;if(share&&share.code)return 'share:'+share.code;return null}
+function wHash(str){let h=2166136261;for(let q=0;q<str.length;q++){h^=str.charCodeAt(q);h=Math.imul(h,16777619)}return (h>>>0)/4294967296}
+function sharedStorm(key){/* 5-minute blocks: each has one blizzard 40-80 s long, starting somewhere in the block */
+ const t=Date.now()/1000,n=Math.floor(t/300),off=t-n*300,r1=wHash(key+':'+n+'a'),r2=wHash(key+':'+n+'b'),r3=wHash(key+':'+n+'c');
+ const len=40+r2*40,start=r1*(300-len);return{on:off>=start&&off<start+len,dir:r3<.5?-1:1}}
+function weather(dt){if(TEST()){blizOn=false;bliz=0;return}
+ const wk=weatherKey();
+ if(wk){const st=sharedStorm(wk);if(st.on!==blizOn){blizOn=st.on;if(blizOn){windDir=st.dir;toast('A blizzard is coming!')}else toast('The blizzard has passed')}if(blizOn)windDir=st.dir}
+ else{blizT-=dt;
  if(blizT<=0){blizOn=!blizOn;blizT=blizOn?40+Math.random()*40:150+Math.random()*180;
-  if(blizOn){windDir=Math.random()<.5?-1:1;toast('A blizzard is coming!')}else toast('The blizzard has passed')}
+  if(blizOn){windDir=Math.random()<.5?-1:1;toast('A blizzard is coming!')}else toast('The blizzard has passed')}}
  bliz+=((blizOn?1:0)-bliz)*Math.min(1,dt*.4)}
 /* wind in world units per second (blows sideways across the screen, a little downward) */
 function windWorld(){const sx=windDir*24*bliz,sy=8*bliz;/* about a third of walking speed: you can still walk against it */return{x:(sx/16+sy/8)/2,y:(sy/8-sx/16)/2}}
@@ -1313,22 +1388,22 @@ const cleanName=s=>s.replace(/[^\p{L}\p{N} _.\-]/gu,'').replace(/\s+/g,' ').trim
 function seedInt(str){let h=2166136261;for(const ch of str){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return(h>>>0)%6000000}
 const randSeed=()=>String(1+Math.floor(Math.random()*999999999));/* seeds are numbers only */
 
-let user=cleanName(store.get('frostbound:user')||''),data={worlds:[],last:null},cur=null;
+let acctToken=store.get('frostbound:token')||'',user=acctToken?cleanName(store.get('frostbound:user')||''):store.get('frostbound:guest')==='1'?'Guest':'',data={worlds:[],last:null},cur=null;/* you play as your account */
 const ukey=n=>'frostbound:worlds:'+n.toLowerCase();
 function loadData(){data={worlds:[],last:null};if(!user)return;try{const d=JSON.parse(store.get(ukey(user))||'null');if(d&&Array.isArray(d.worlds))data=d}catch(e){}}
 const saveData=()=>{if(user)store.set(ukey(user),JSON.stringify(data))};
 function saveProgress(){if(!cur)return;cur.x=pl.x;cur.y=pl.y;cur.z=pl.z;cur.dayT=dayT;
- if(!cur.srv){cur.broken=[...broken];cur.dug=[...dug];cur.cuts=[...cuts];cur.fires=[...fires];cur.furn=[...furnaces];cur.mats=[...mats];cur.fills=[...fills]}cur.inv=inv;cur.hp=hp;cur.th=th;saveData()}
+ if(!cur.srv){cur.broken=[...broken];cur.dug=[...dug];cur.cuts=[...cuts];cur.fires=[...fires];cur.fireL=[...fireL];cur.furn=[...furnaces];cur.furnD=[...furnDir];cur.mats=[...mats];cur.fills=[...fills]}cur.inv=inv;cur.hp=hp;cur.th=th;saveData()}
 const updateWho=()=>{who.textContent=(user||'Guest')+(cur?' \u00b7 '+cur.name+(cur.srv?' (server)':''):'')};
 
-function loadWorld(w){netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cuts=[];w.fires=[];w.furn=[];w.mats=[];w.fills=[]}/* a server's world comes from the server */cur=w;TESTW=String(w.seed)==='1';GEN=w.gen||1;fires=new Set(Array.isArray(w.fires)?w.fires:[]);if(TESTW&&fires.delete('8,-3'))fires.add('11,-3');furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);if(TESTW)furnaces.add('13,-3');/* the test world shows a furnace at the end of its row */fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tiles.clear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
+function loadWorld(w){netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cuts=[];w.fires=[];w.fireL=[];w.furn=[];w.furnD=[];w.mats=[];w.fills=[]}/* a server's world comes from the server */cur=w;TESTW=String(w.seed)==='1';GEN=w.gen||1;fires=new Set(Array.isArray(w.fires)?w.fires:[]);fireL=new Map(Array.isArray(w.fireL)?w.fireL:[]);if(TESTW&&fires.delete('8,-3'))fires.add('11,-3');furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);furnDir=new Map(Array.isArray(w.furnD)?w.furnD:[]);if(TESTW)furnaces.add('13,-3');/* the test world shows a furnace at the end of its row */fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tiles.clear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
   /* older saves kept the hotbar separately (slots 100-108): move those items into the right side */
   w.inv.slice(SLOTS.length).forEach((x,k)=>{if(ok(x)){if(!ok(inv[HOT0+k]))inv[HOT0+k]=x;else give(x.id,x.n)}})}held_=null;hp=typeof w.hp==='number'?w.hp:10;th=typeof w.th==='number'?w.th:10;pl.vx=pl.vy=0;pl.h=0;pl.vz=0;
  if(typeof w.x==='number'&&typeof w.y==='number'){pl.x=w.x;pl.y=w.y;if(hit(pl.x,pl.y))spawn()}else spawn();
  pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),typeof w.z==='number'?w.z:99);if(typeof w.z==='number'&&pl.z>w.z+1.01)pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),99);/* saved spot got filled in: stand on top */dayT=typeof w.dayT==='number'?w.dayT:.3;lastMini='';
  data.last=w.srv||w.guest?null:w.id;w.played=Date.now();saveData();updateWho();if(w.srv)netJoin(w)}
 function setUser(n){saveProgress();user=n;store.set('frostbound:user',user);loadData();cur=null;updateWho();renderMenu()}
-function commitUser(){const n=cleanName(uname.value)||user||'Player';if(n!==user)setUser(n);uname.value=user}
+function commitUser(){}/* your name is your account name now */
 
 function renderMenu(){
  uname.value=user;
@@ -1337,16 +1412,16 @@ function renderMenu(){
  wnameI.placeholder='World '+(data.worlds.length+1);
  $('resume').style.display=cur?'':'none';$('spbtn').style.display=cur?'none':'';$('mpbtn').style.display=cur?'none':'';$('optbtn').style.display=cur?'':'none';$('optrow').classList.toggle('one',!cur);/* Options only while in a game *//* in a game: no Singleplayer / Multiplayer, just Back to Game, Save and Quit... */$('quit').style.display=cur?'':'none';$('invitebtn').style.display=cur&&!cur.srv&&!cur.guest?'':'none';
  $('invitebtn').textContent=share&&share.role==='host'?'Invite Friends (code '+share.code+')':'Invite Friends';
- $('who2').textContent=user?'Playing as '+user+(cur?' / '+cur.name:''):'';
+ $('who2').textContent=user?'Playing as '+user+(cur?' / '+cur.name:''):'';$('acctLine').textContent=acctToken&&user?'Logged in as '+user:'Playing without an account';$('logout').textContent=acctToken?'Log Out':'Log In or Make an Account';$('acctbtn').textContent=acctToken?'Account':'Log In';
  $('nosave').style.display=canStore?'none':'';
 }
 function openMenu(){closeInv();saveProgress();menuOpen=true;for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;
  menu.classList.add('open');document.body.classList.add('inmenu');renderMenu();renderServers();
- showScr(user?'main':'options');if(!user)uname.focus()}
+ showScr(user?'main':'account');if(!user)setTimeout(()=>$('auser').focus(),50)}
 /* Minecraft-style screens: title, Singleplayer, Create New World, Multiplayer, Create Server, Options, Controls */
 const SPLASHES=['Now with penguins!','Mind the blizzard!','Ice is slippery!','Dig deeper!','Cut some windows!','Play with friends!','Warm up by the fire!','Caves below!','Gone fishing!','Build up, dig down!','Brrr!','Snow way!'];
 let curScr='main';
-function showScr(n){curScr=n;menu.querySelectorAll('.scr').forEach(el=>el.classList.toggle('on',el.dataset.scr===n));
+function showScr(n){curScr=n;if(n==='account')$('aback').style.display=user?'':'none';menu.querySelectorAll('.scr').forEach(el=>el.classList.toggle('on',el.dataset.scr===n));
  if(n==='main'){$('splash').textContent=SPLASHES[Math.floor(Math.random()*SPLASHES.length)];renderMenu()}
  if(n==='servers'){renderServers();refreshServers()}
  if(n==='worlds')renderMenu();
@@ -1488,27 +1563,33 @@ let share=null;
 const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from({length:5},()=>CODE_ABC[Math.floor(Math.random()*CODE_ABC.length)]).join('');
 function onPos(q){if(!q||q.u===uid)return;let o=others.get(q.u);if(!o){o={x:q.x,y:q.y,z:q.z,anim:0};others.set(q.u,o)}Object.assign(o,{tx:q.x,ty:q.y,tz:q.z,h:q.h||0,d:q.d,m:q.m,n:String(q.n||'').slice(0,16),last:performance.now()})}
-function worldSnap(){return JSON.stringify({name:cur.name,seed:cur.seed,gen:cur.gen||1,dayT,broken:[...broken],dug:[...dug],cuts:[...cuts],fills:[...fills],mats:[...mats],fires:[...fires],furn:[...furnaces]})}
+function worldSnap(acct){const me=acct&&cur.guests?cur.guests[acct]:null;/* a friend who's been here before gets their bag and spot back */
+ return JSON.stringify({me:me||null,wid:cur.id,name:cur.name,seed:cur.seed,gen:cur.gen||1,dayT,broken:[...broken],dug:[...dug],cuts:[...cuts],fills:[...fills],mats:[...mats],fires:[...fires],fireL:[...fireL],furn:[...furnaces],furnD:[...furnDir]})}
 async function shareStart(){if(!cur||cur.srv||cur.guest)return;if(share&&share.role==='host'){renderInvite();return}
  $('invmsg').textContent='Opening your world...';
- try{const c=await sbc();const code=newCode(),sh={role:'host',code,seen:new Set(),n:0,sendT:0,chan:null};
+ try{const c=await sbc();const code=newCode(),sh={role:'host',code,seen:new Set(),n:0,sendT:0,chan:null,who:new Map()};
   sh.chan=c.channel('frostbound-room-'+code,{config:{broadcast:{self:false}}})
    .on('broadcast',{event:'pos'},({payload:q})=>{if(share===sh)onPos(q)})
-   .on('broadcast',{event:'hello'},({payload:q})=>{if(share!==sh||!q)return;sendSnap(sh,q.u);toast((String(q.n||'A friend')).slice(0,16)+' joined your world')})
+   .on('broadcast',{event:'hello'},({payload:q})=>{if(share!==sh||!q)return;const a=String(q.a||'').toLowerCase().slice(0,16);if(a)sh.who.set(q.u,a);sendSnap(sh,q.u,a);toast((String(q.n||'A friend')).slice(0,16)+' joined your world')})
    .on('broadcast',{event:'gedit'},({payload:q})=>{if(share!==sh||!q||sh.seen.has(q.id))return;sh.seen.add(q.id);if(validEdit(q.e)){applyEdit(q.e);sh.chan.send({type:'broadcast',event:'edit',payload:q})}})
+   .on('broadcast',{event:'gsave'},({payload:q})=>{if(share!==sh||!q||!cur)return;const a=sh.who.get(q.u);if(!a||!q.s||!Array.isArray(q.s.inv)||q.s.inv.length>SLOTS.length)return;
+     const g=q.s,num=v=>typeof v==='number'&&isFinite(v)?v:undefined;
+     cur.guests=cur.guests||{};cur.guests[a]={inv:g.inv.map(x=>x&&typeof x.id==='string'&&ITEMS[x.id]&&Number.isInteger(x.n)&&x.n>0?{id:x.id,n:Math.min(x.n,STACK)}:null),x:num(g.x),y:num(g.y),z:num(g.z),hp:num(g.hp),th:num(g.th)};saveData()})/* keep each friend's bag and spot in your world, by account */
    .on('broadcast',{event:'bye'},({payload:q})=>{if(q)others.delete(q.u)})
    .subscribe();
   share=sh;renderInvite();toast('World open to friends: code '+code)}
  catch(e){$('invmsg').textContent='Could not open your world: '+(e.message||e)}}
-function sendSnap(sh,to){/* your world's changes, in pieces small enough to send */
- const str=worldSnap(),SZ=60000,n=Math.max(1,Math.ceil(str.length/SZ));
+function sendSnap(sh,to,acct){/* your world's changes, in pieces small enough to send */
+ const str=worldSnap(acct),SZ=60000,n=Math.max(1,Math.ceil(str.length/SZ));
  for(let k=0;k<n;k++)sh.chan.send({type:'broadcast',event:'snap',payload:{to,k,n,part:str.slice(k*SZ,(k+1)*SZ)}})}
 function validEdit(e){return e&&typeof e.o==='string'&&Number.isInteger(e.i)&&Number.isInteger(e.j)}
 function shareEdit(e){const sh=share;if(!sh||!sh.chan)return;const id=uid+':'+(++sh.n);sh.seen.add(id);
  sh.chan.send({type:'broadcast',event:sh.role==='host'?'edit':'gedit',payload:{id,e}})}
 function shareTick(dt){const sh=share;if(!sh||!sh.chan)return;
+ if(sh.role==='guest'){sh.saveT=(sh.saveT||0)-dt;if(sh.saveT<=0){sh.saveT=3;guestSave(sh)}}/* every few seconds, your friend's world keeps your bag and spot */
  sh.sendT-=dt;if(sh.sendT<=0){sh.sendT=.1;sh.chan.send({type:'broadcast',event:'pos',payload:{u:uid,n:user||'Player',x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),h:Math.round(pl.h),d:pl.dir,m:pl.moving}})}}
-function shareStop(){const sh=share;if(!sh)return;share=null;others.clear();
+function guestSave(sh){try{sh.chan.send({type:'broadcast',event:'gsave',payload:{u:uid,s:{inv,x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),hp:+hp.toFixed(2),th:+th.toFixed(2)}}})}catch(e){}}
+function shareStop(){const sh=share;if(!sh)return;if(sh.role==='guest'&&sh.chan)guestSave(sh);share=null;others.clear();
  try{sh.chan&&sh.chan.send({type:'broadcast',event:sh.role==='host'?'hostbye':'bye',payload:{u:uid}});sh.chan&&sb.removeChannel(sh.chan)}catch(e){}
  if(sh.role==='host')toast('Stopped sharing your world')}
 addEventListener('pagehide',shareStop);
@@ -1517,21 +1598,59 @@ function renderInvite(){const on=share&&share.role==='host';$('invcode').textCon
  $('invmsg').textContent=on?'Friends can join now. Tell them this code.':''}
 $('invstart').addEventListener('click',shareStart);
 $('invstop').addEventListener('click',()=>{shareStop();renderInvite()});
+/* ---------- accounts: a username and password, kept on the Frostbound server (Supabase).
+   The password never leaves this device as typed: it's scrambled (SHA-256) first, and the server scrambles it again (bcrypt).
+   Your worlds are still saved on this device, under your account name ---------- */
+async function acctHash(u,pw){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('frostbound-acct:'+u.toLowerCase()+':'+pw));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+const amsg=t=>{$('amsg').textContent=t};
+async function acctGo(kind){const u=$('auser').value.trim(),pw=$('apass').value;
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(u)){amsg('Usernames are 3-16 letters, numbers or _ (no spaces)');$('auser').focus();return}
+ if(pw.length<6){amsg('Passwords need at least 6 characters');$('apass').focus();return}
+ amsg(kind==='signup'?'Making your account...':'Logging in...');$('alogin').disabled=$('asignup').disabled=true;
+ try{const c=await sbc(),{data,error}=await c.rpc(kind==='signup'?'fb_signup':'fb_login',{p_user:u,p_hash:await acctHash(u,pw)});if(error)throw error;
+  acctToken=data.token;store.set('frostbound:token',acctToken);store.set('frostbound:guest','');$('apass').value='';setUser(cleanName(data.name));showScr('main');toast((kind==='signup'?'Welcome, ':'Welcome back, ')+data.name)}
+ catch(e){amsg(String((e&&e.message)||e).replace(/^.*?:\s*(?=[A-Z])/,'')||'Could not reach the account server')}
+ finally{$('alogin').disabled=$('asignup').disabled=false}}
+$('aform').addEventListener('submit',e=>{e.preventDefault();acctGo('login')});
+$('alogin').addEventListener('click',()=>acctGo('login'));
+$('asignup').addEventListener('click',()=>acctGo('signup'));
+$('apass').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();acctGo('login')}});
+$('auser').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('apass').focus()}});
+async function logout(){const t=acctToken;saveProgress();netLeave();shareStop();acctToken='';store.set('frostbound:token','');store.set('frostbound:guest','');setUser('');cur=null;updateWho();
+ showScr('account');amsg(t?'Logged out.':'Log in, or make a new account. Your worlds stay on this device.');if(!t)return;try{const c=await sbc();await c.rpc('fb_logout',{p_token:t})}catch(e){}}
+$('logout').addEventListener('click',logout);
+/* the Account button on the menu: your account (change password, log out), or the log-in screen if you're playing without one */
+function openAccount(){if(acctToken&&user){$('aiName').textContent='Logged in as '+user;$('pwmsg').textContent='';$('pwold').value=$('pwnew').value='';showScr('acctinfo')}
+ else{showScr('account');amsg('Log in or make an account to keep your things in friends\' worlds. Your worlds stay on this device.')}}
+$('acctbtn').addEventListener('click',openAccount);
+$('ailogout').addEventListener('click',logout);
+async function changePw(){const o=$('pwold').value,n=$('pwnew').value,m=t=>{$('pwmsg').textContent=t};
+ if(n.length<6){m('New passwords need at least 6 characters');return}
+ m('Changing...');try{const c=await sbc(),{error}=await c.rpc('fb_change_pw',{p_token:acctToken,p_old:await acctHash(user,o),p_new:await acctHash(user,n)});if(error)throw error;
+  $('pwold').value=$('pwnew').value='';m('Password changed')}catch(e){m(String((e&&e.message)||e)||'Could not reach the account server')}}
+$('pwgo').addEventListener('click',changePw);
+$('pwform').addEventListener('submit',e=>{e.preventDefault();changePw()});
+/* play without an account: your worlds are saved on this device as "Guest". Joining a friend's world needs an account */
+$('aguest').addEventListener('click',()=>{acctToken='';store.set('frostbound:token','');store.set('frostbound:guest','1');setUser('Guest');showScr('main');toast('Playing without an account')});
+/* still logged in? (if the server can't be reached you keep playing; if the login was ended somewhere else, you're asked to log in again) */
+(async()=>{if(!acctToken)return;try{const c=await sbc(),{data,error}=await c.rpc('fb_whoami',{p_token:acctToken});if(error)return;
+ if(!data){acctToken='';store.set('frostbound:token','');if(!cur){setUser('');if(menuOpen)showScr('account');amsg('Please log in again.')}}else if(cleanName(data)!==user&&!cur)setUser(cleanName(data))}catch(e){}})();
 /* join a friend's world */
-async function joinCode(){commitUser();const code=$('jcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);$('jcode').value=code;
+async function joinCode(){commitUser();if(!user||!acctToken){showScr('account');amsg('Log in to join a friend\'s world, so your things are kept there.');return}const code=$('jcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);$('jcode').value=code;
  if(code.length!==5){$('jmsg').textContent='Type the 5-letter code your friend gives you';return}
  $('jmsg').textContent='Looking for '+code+'...';
  try{const c=await sbc();const sh={role:'guest',code,seen:new Set(),n:0,sendT:0,chan:null};const parts=[];let got=false,timer=null;
   sh.chan=c.channel('frostbound-room-'+code,{config:{broadcast:{self:false}}})
    .on('broadcast',{event:'snap'},({payload:q})=>{if(got||!q||q.to!==uid)return;parts[q.k]=q.part;
      if(parts.filter(x=>x!=null).length===q.n){got=true;clearTimeout(timer);let st;try{st=JSON.parse(parts.join(''))}catch(e){$('jmsg').textContent='Something went wrong, try again';return}
-      const w={guest:true,id:'guest-'+code,name:st.name+' (friend)',seed:String(st.seed),gen:st.gen,broken:st.broken,dug:st.dug,cuts:st.cuts,fills:st.fills,mats:st.mats,fires:st.fires,furn:st.furn,dayT:st.dayT,hp:10,th:10,created:Date.now()};
-      loadWorld(w);share=sh;$('jmsg').textContent='';closeMenu();toast('Joined '+st.name)}})
+      const me=st.me||{};
+      const w={guest:true,inv:Array.isArray(me.inv)?me.inv:undefined,x:me.x,y:me.y,z:me.z,id:'guest-'+code,name:st.name+' (friend)',seed:String(st.seed),gen:st.gen,broken:st.broken,dug:st.dug,cuts:st.cuts,fills:st.fills,mats:st.mats,fires:st.fires,fireL:st.fireL,furn:st.furn,furnD:st.furnD,dayT:st.dayT,hp:typeof me.hp==='number'?me.hp:10,th:typeof me.th==='number'?me.th:10,created:Date.now()};
+      loadWorld(w);share=sh;$('jmsg').textContent='';closeMenu();toast(st.me?'Back in '+st.name+' with your things':'Joined '+st.name)}})
    .on('broadcast',{event:'pos'},({payload:q})=>{if(share===sh)onPos(q)})
    .on('broadcast',{event:'edit'},({payload:q})=>{if(share!==sh||!q||sh.seen.has(q.id))return;sh.seen.add(q.id);if(validEdit(q.e))applyEdit(q.e)})
    .on('broadcast',{event:'bye'},({payload:q})=>{if(q)others.delete(q.u)})
    .on('broadcast',{event:'hostbye'},()=>{if(share!==sh)return;share=null;others.clear();try{sb.removeChannel(sh.chan)}catch(e){}cur=null;updateWho();openMenu();toast('Your friend closed their world')})
-   .subscribe(st=>{if(st==='SUBSCRIBED')sh.chan.send({type:'broadcast',event:'hello',payload:{u:uid,n:user||'Player'}})});
+   .subscribe(st=>{if(st==='SUBSCRIBED')sh.chan.send({type:'broadcast',event:'hello',payload:{u:uid,n:user||'Player',a:(user||'').toLowerCase()}})});
   timer=setTimeout(()=>{if(!got){try{sb.removeChannel(sh.chan)}catch(e){}$('jmsg').textContent='No open world with code '+code+'. Check the code, and that your friend has it open.'}},9000)}
  catch(e){$('jmsg').textContent='Could not connect: '+(e.message||e)}}
 $('jgo').addEventListener('click',joinCode);
@@ -1598,7 +1717,7 @@ function noiseHit(t,dur,freq,q,vol,type){const src=AC.createBufferSource(),f=AC.
  src.connect(f);f.connect(g);g.connect(sfxBus);src.start(t,Math.random()*.5);src.stop(t+dur+.02)}
 function blip(f0,f1,t,dur,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+dur+.02)}
-const MAT_SND={clay:[700,.8,.09],snow:[1500,.9,.09],ice:[3200,6,.07],stone:[2400,3,.06],wood:[700,2.5,.08],tree:[700,2.5,.08],mvraw:[2600,4,.06],mv:[1900,5,.07]};
+const MAT_SND={brick:[2200,3,.06],clay:[700,.8,.09],snow:[1500,.9,.09],ice:[3200,6,.07],stone:[2400,3,.06],wood:[700,2.5,.08],tree:[700,2.5,.08],mvraw:[2600,4,.06],mv:[1900,5,.07]};
 function sfx(name,mat){if(!AC||!sfxOn||AC.state!=='running')return;const t=AC.currentTime+.005,m=MAT_SND[mat]||MAT_SND.snow,r=1+(Math.random()-.5)*.15;
  switch(name){
   case 'mine':noiseHit(t,m[2],m[0]*r,m[1],.35);if(mat==='ice')blip(2600*r,2400,t,.06,'sine',.06);if(mat==='stone'||mat==='mvraw'||mat==='mv')blip(900*r,700,t,.04,'triangle',.08);if(mat==='wood'||mat==='tree')blip(200*r,150,t,.06,'sine',.2);break;
@@ -1658,7 +1777,7 @@ function padInv(gp){const sx=gp.axes[0]||0,sy=gp.axes[1]||0;
  const [x,y]=SLOTS[invSel];invMouse={x:x+8,y:y+8};
  if(edge('ia',btn(gp,0))){closeCraft();slotClick(invSel,false)}
  if(edge('ix',btn(gp,2))){const s=inv[invSel],RS_=ok(s)?recipesOf(s.id):[];/* X makes the first thing you can */
-  if(!RS_.length)toast('Nothing to make from that');else{const R=RS_.find(R=>count(s.id)>=R.n&&nearOk(R));if(R)makeIt(s.id,R);else toast('Needs '+RS_[0].n+' '+RS_[0].what+(RS_[0].fire?' next to a campfire':RS_[0].furnace?' next to a furnace':RS_[0].heat?' next to a campfire or furnace':''))}}
+  if(!RS_.length)toast('Nothing to make from that');else{const R=RS_.find(R=>canMake(s.id,R));if(R)makeIt(s.id,R);else toast('Needs '+RS_[0].n+' '+RS_[0].what+(RS_[0].fire?' next to a campfire':RS_[0].furnace?' next to a furnace':RS_[0].heat?' next to a campfire or furnace':''))}}
  drawInv()}
 /* crosshair for the controller's aim */
 function drawAim(){if(lastInput!=='pad'||!ptr.on||!cur||menuOpen||invOpen)return;const x=Math.round(ptr.x-lastOX)+.5,y=Math.round(ptr.y-lastOY)+.5;
@@ -1708,7 +1827,7 @@ function biomeAt(i,j){if(TESTW)return 'Test world';const t=tile(i,j);
  let trees=0;for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const o=tile(i+a,j+b).o;if(o===1||o===2)trees++}
  return trees>=6?'Snowy forest':t.base>=2?'Snowy hills':'Snowy plains'}
 const fmtTime=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return(h?h+'h ':'')+(h||m?m+'m ':'')+x+'s'};
-const MAT_NAME={clay:'Clay',snow:'Snow',stone:'Stone',ice:'Ice',wood:'Wood',mvraw:'Mervanum ore',mv:'Mervanum block'};
+const MAT_NAME={brick:'Brick',clay:'Clay',snow:'Snow',stone:'Stone',ice:'Ice',wood:'Wood',mvraw:'Mervanum ore',mv:'Mervanum block'};
 /* Options: the info screen can stay on (remembered), and can show everything or just the basics */
 let infoOn=store.get('frostbound:info')==='on',infoBasic=store.get('frostbound:infomode')==='basic',fpsN=0,fpsT=0,fps=0,infoT=0;
 function infoUI(){document.getElementById('infoOpt').textContent='Info screen (F3): '+(infoOn?'On':'Off');document.getElementById('infoMode').textContent='Info shows: '+(infoBasic?'Basics':'Everything')}
@@ -1735,7 +1854,10 @@ addEventListener('keydown',e=>{if(e.key==='F3'||(e.key.toLowerCase()==='i'&&!e.r
 document.getElementById('infobtn').addEventListener('click',()=>{setInfo(!infoOn);cv.focus()});
 document.getElementById('info').hidden=!infoOn;infoUI();
 function infoTick(dt){fpsN++;fpsT+=dt;if(fpsT>=1){fps=Math.round(fpsN/fpsT);fpsN=0;fpsT=0}infoT-=dt;if(infoT<=0){infoT=.25;updInfo()}}
-function loop(t){infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur){stats(dt)}if(!menuOpen&&!invOpen){update(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();requestAnimationFrame(loop)}
+let heldShown=null;
+function heldTick(){if(!cur||menuOpen)return;const s=inv[HOT0+sel],id=ok(s)?s.id:'';const k=sel+':'+id;if(heldShown===null){heldShown=k;return}
+ if(k!==heldShown){const same=heldShown.split(':')[0]===String(sel);heldShown=k;if(!(same&&!id))toast(id?ITEMS[id]||id:'Empty hand')}}/* (not when the thing you held just ran out) *//* when you pick another hotbar slot, its name shows */
+function loop(t){heldTick();infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur){stats(dt)}if(!menuOpen&&!invOpen){update(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 }
 </script>
