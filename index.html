@@ -65,10 +65,14 @@ canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:10
 #joy.down #knob{background:rgba(168,220,238,.85)}
 #tui .tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;border:3px solid #f2f7fa;color:#f2f7fa;font-family:Silkscreen,monospace;padding:0;display:grid;place-items:center;box-shadow:none;opacity:.8;-webkit-user-select:none;user-select:none;border-image:none}
 #tui .tb.down{opacity:1;filter:brightness(1.25)}
-#tui .hit{width:calc(var(--R)*2);height:calc(var(--R)*2);right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(var(--hb) + 20px + env(safe-area-inset-bottom,0px));background:#b3202a;font-size:calc(var(--R)*.42)}
-#tui .use{width:calc(var(--R)*1.64);height:calc(var(--R)*1.64);right:calc(14px + var(--R)*2.45 + env(safe-area-inset-right,0px));bottom:calc(var(--hb) + 12px + env(safe-area-inset-bottom,0px));background:#1d5c8a;font-size:calc(var(--R)*.36)}
-#tui .jump{width:calc(var(--R)*1.6);height:calc(var(--R)*1.6);right:calc(14px + var(--R)*.2 + env(safe-area-inset-right,0px));bottom:calc(var(--hb) + 20px + var(--R)*2.35 + env(safe-area-inset-bottom,0px));background:#2f7a2f;font-size:calc(var(--R)*.34)}
-#tui .bag{width:calc(var(--R)*1.2);height:calc(var(--R)*1.2);right:calc(14px + var(--R)*2.6 + env(safe-area-inset-right,0px));bottom:calc(var(--hb) + 20px + var(--R)*2.1 + env(safe-area-inset-bottom,0px));background:#0b1726;font-size:calc(var(--R)*.28)}
+#tui .stick{overflow:visible}
+#tui .stick .sk{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:rgba(242,247,250,.35);border:2px solid rgba(242,247,250,.8);pointer-events:none}
+#tui .stick .sl{position:relative;pointer-events:none}
+#tui .stick.down .sk{background:rgba(242,247,250,.6)}
+#tui .hit{width:calc(var(--R)*2.3);height:calc(var(--R)*2.3);right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(var(--hb) + 20px + env(safe-area-inset-bottom,0px));background:#b3202a;font-size:calc(var(--R)*.42)}
+#tui .use{width:calc(var(--R)*2.1);height:calc(var(--R)*2.1);right:calc(14px + var(--R)*2.75 + env(safe-area-inset-right,0px));bottom:calc(var(--hb) + 12px + env(safe-area-inset-bottom,0px));background:#1d5c8a;font-size:calc(var(--R)*.36)}
+#tui .jump{width:calc(var(--R)*1.6);height:calc(var(--R)*1.6);right:calc(14px + var(--R)*.35 + env(safe-area-inset-right,0px));bottom:calc(var(--hb) + 20px + var(--R)*2.7 + env(safe-area-inset-bottom,0px));background:#2f7a2f;font-size:calc(var(--R)*.34)}
+#tui .bag{width:calc(var(--R)*1.2);height:calc(var(--R)*1.2);right:calc(14px + var(--R)*3.2 + env(safe-area-inset-right,0px));bottom:calc(var(--hb) + 20px + var(--R)*2.45 + env(safe-area-inset-bottom,0px));background:#0b1726;font-size:calc(var(--R)*.28)}
 
 /* icons (pixel art, scaled 3x) */
 .ico{display:inline-block;flex:none;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated}
@@ -141,6 +145,8 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
 .menu button:hover{filter:brightness(1.1)}
 .menu button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .menu button:focus-visible{outline:3px solid var(--snow);outline-offset:2px}
+.menu.padnav button:focus,.menu.padnav input:focus{outline:3px solid var(--snow);outline-offset:2px}
+.menu.padnav .mbtn:focus{background:#1d3f60;color:var(--frost)}
 #dice{flex:none;padding:8px 10px}
 #slist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 #slist button{flex:1;min-width:0;justify-content:flex-start;text-align:left;font-size:16px;line-height:24px}
@@ -330,7 +336,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
 <span class="chip" id="invtip"></span>
 <canvas id="hot" width="166" height="32" aria-label="Hotbar, heat and health"></canvas>
 <div id="tui" aria-label="Touch controls"><div id="joy"><div id="knob"></div></div>
- <button type="button" class="tb hit" data-t="hit">HIT</button><button type="button" class="tb use" data-t="use">USE</button>
+ <button type="button" class="tb hit stick" data-t="hit" aria-label="Break: drag to pick the block"><span class="sk"></span><span class="sl">BREAK</span></button><button type="button" class="tb use stick" data-t="use" aria-label="Place: drag to pick the spot, let go to place"><span class="sk"></span><span class="sl">PLACE</span></button>
  <button type="button" class="tb jump" data-t="jump">JUMP</button><button type="button" class="tb bag" data-t="bag">BAG</button></div>
 <script>
 /* if anything fails, show the message on screen instead of a black page */
@@ -1472,8 +1478,16 @@ function padFrame(){const gp=getPad();if(!gp)return;
  if(invOpen&&edge('bi',btn(gp,1))){closeInv();return}
  if(!menuOpen)return;
  const sy=gp.axes[1]||0,up=edge('up',btn(gp,12)||sy<-.6),dn=edge('dn',btn(gp,13)||sy>.6);
- if(up||dn){const bs=[...menu.querySelectorAll('button')].filter(b=>b.offsetParent!==null);let i=bs.indexOf(document.activeElement);i=up?Math.max(0,i-1):Math.min(bs.length-1,i+1);if(bs[i])bs[i].focus()}
- if(edge('a',btn(gp,0))){const a=document.activeElement;if(a&&a.tagName==='BUTTON')a.click()}
+ const sx=gp.axes[0]||0,lf=edge('lf',btn(gp,14)||sx<-.6),rt=edge('rtm',btn(gp,15)||sx>.6);
+ const items=[...menu.querySelectorAll('button,input:not([type=hidden])')].filter(b=>b.offsetParent!==null&&!b.disabled);
+ let a=document.activeElement;if(!items.includes(a))a=null;
+ if(up||dn||lf||rt){menu.classList.add('padnav');
+  if(!a){a=items[0]}else{const dir=up?[0,-1]:dn?[0,1]:lf?[-1,0]:[1,0],r0=a.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height/2;let best=null,bd=1e9;
+   for(const b of items){if(b===a)continue;const r=b.getBoundingClientRect(),dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy,along=dx*dir[0]+dy*dir[1];if(along<=4)continue;if(dir[0]&&Math.abs(dy)>r0.height*.6)continue;/* left/right stays on the same row */
+    const d=along+Math.abs(dx*dir[1]-dy*dir[0])*(dir[0]?3:1.5);if(d<bd){bd=d;best=b}}
+   if(best)a=best}
+  if(a){a.focus({preventScroll:true});a.scrollIntoView({block:'nearest'})}}
+ if(edge('a',btn(gp,0))){if(!a&&items[0]){items[0].focus();menu.classList.add('padnav')}else if(a&&a.tagName==='BUTTON')a.click();else if(a&&a.tagName==='INPUT')a.select()}
  if(edge('b',btn(gp,1)))menuBack()}
 
 /* ---------- servers: play with friends (Supabase project "vr") ----------
@@ -1780,7 +1794,7 @@ function padInv(gp){const sx=gp.axes[0]||0,sy=gp.axes[1]||0;
   if(!RS_.length)toast('Nothing to make from that');else{const R=RS_.find(R=>canMake(s.id,R));if(R)makeIt(s.id,R);else toast('Needs '+RS_[0].n+' '+RS_[0].what+(RS_[0].fire?' next to a campfire':RS_[0].furnace?' next to a furnace':RS_[0].heat?' next to a campfire or furnace':''))}}
  drawInv()}
 /* crosshair for the controller's aim */
-function drawAim(){if(lastInput!=='pad'||!ptr.on||!cur||menuOpen||invOpen)return;const x=Math.round(ptr.x-lastOX)+.5,y=Math.round(ptr.y-lastOY)+.5;
+function drawAim(){if((lastInput!=='pad'&&STK.id===null)||!ptr.on||!cur||menuOpen||invOpen)return;const x=Math.round(ptr.x-lastOX)+.5,y=Math.round(ptr.y-lastOY)+.5;
  ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x+5,y);ctx.moveTo(x,y-5);ctx.lineTo(x,y+5);ctx.stroke();
  ctx.strokeStyle='#ffcf3f';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x+5,y);ctx.moveTo(x,y-5);ctx.lineTo(x,y+5);ctx.stroke()}
 /* ---------- phone controls (like the original Frostbound) ----------
@@ -1793,12 +1807,22 @@ function joyMove(e){const r=joy.getBoundingClientRect(),R=r.width/2,dx=e.clientX
 joy.addEventListener('pointerdown',e=>{e.preventDefault();JOY.id=e.pointerId;joy.setPointerCapture(e.pointerId);joy.classList.add('down');joyMove(e)});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===JOY.id)joyMove(e)});
 ['pointerup','pointercancel'].forEach(ev=>joy.addEventListener(ev,e=>{if(e.pointerId!==JOY.id)return;JOY.id=null;JOY.mx=JOY.my=0;JOY.sprint=false;joy.classList.remove('down');knob.style.transform=''}));
+/* BREAK and PLACE are little joysticks: press and drag to move the selection around you (no drag = the block in front of you).
+   BREAK breaks while you hold it; PLACE places where the selection is when you let go */
+const STK={id:null,t:null,b:null,fx:0,fy:0};
+function stickMove(e){const b=STK.b,r=b.getBoundingClientRect(),R_=r.width/2;let fx=(e.clientX-(r.left+R_))/R_,fy=(e.clientY-(r.top+R_))/R_;const d=Math.hypot(fx,fy);if(d>1){fx/=d;fy/=d}
+ STK.fx=fx;STK.fy=fy;b.querySelector('.sk').style.transform='translate('+(fx*R_*.55)+'px,'+(fy*R_*.55)+'px)'}
+function stickAim(){if(STK.id===null||!cur)return;if(Math.hypot(STK.fx,STK.fy)<.2){aimFront();return}
+ const P=scr(pl.x,pl.y);ptr.on=true;ptr.x=P.x+lastOX+STK.fx*80;ptr.y=P.y-pl.z*K-pl.h-7+lastOY+STK.fy*64}
 tui.querySelectorAll('.tb').forEach(b=>{const t=b.dataset.t;
- b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('down');b.setPointerCapture(e.pointerId);audioStart();
+ b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('down');b.setPointerCapture(e.pointerId);audioStart();lastInput='touch';
   if(t==='jump')touch.jump=true;
   else if(t==='bag')openInv();
-  else{if(!ptr.on)aimFront();worldPress({x:ptr.x,y:ptr.y},t==='hit'?0:2)}});
- ['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{b.classList.remove('down');if(t==='jump')touch.jump=false;if(t==='hit')mineStop()}))});
+  else{if(STK.id!==null)return;STK.id=e.pointerId;STK.t=t;STK.b=b;STK.fx=STK.fy=0;stickMove(e);stickAim();if(t==='hit')worldPress({x:ptr.x,y:ptr.y},0)}});
+ b.addEventListener('pointermove',e=>{if(e.pointerId===STK.id){stickMove(e);stickAim()}});
+ ['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,e=>{b.classList.remove('down');if(t==='jump')touch.jump=false;
+  if(e.pointerId===STK.id&&STK.b===b){stickAim();if(t==='hit')mineStop();else if(ev==='pointerup')worldPress({x:ptr.x,y:ptr.y},2);
+   STK.id=null;STK.b=null;b.querySelector('.sk').style.transform=''}}))});
 /* touching the world: tap = use, hold = break (the spot under your finger, which follows your finger) */
 let wt=null;
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||menuOpen||invOpen||wt)return;e.preventDefault();const p=canvasXY(e);
@@ -1809,7 +1833,7 @@ cv.addEventListener('pointermove',e=>{const w=wt;if(!w||e.pointerId!==w.id)retur
 ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,e=>{const w=wt;if(!w||e.pointerId!==w.id)return;wt=null;clearTimeout(w.timer);
  if(ev==='pointerup'&&!w.long&&!w.moved){const pg=penAt(w.p.x-lastOX,w.p.y-lastOY);if(pg)hitPen(pg);else worldPress(w.p,2)}mineStop()}));
 let tuiOn=null,hbH=0;
-function touchTick(){const on=!!(cur&&!menuOpen&&!invOpen);if(on!==tuiOn){tuiOn=on;tui.classList.toggle('on',on)}
+function touchTick(){stickAim();const on=!!(cur&&!menuOpen&&!invOpen&&!getPad());/* a controller is plugged in: no touch buttons */if(on!==tuiOn){tuiOn=on;tui.classList.toggle('on',on)}
  const h=Math.round(hcv.getBoundingClientRect().height);if(h!==hbH){hbH=h;tui.style.setProperty('--hb',(h+14)+'px')}}
 /* ---------- info screen ---------- */
 const DAY_SECS=150;
