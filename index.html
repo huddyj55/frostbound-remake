@@ -122,6 +122,10 @@ canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:10
 .menu .mbtn.go{background:var(--frost);color:var(--ink)}
 .half{display:flex;gap:10px;width:100%}.half .mbtn{flex:1}
 .scr[data-scr=controls]{width:min(900px,100%)}
+.skslots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
+.menu .skslots button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px;min-width:56px;background:var(--deep);color:var(--snow);border:3px solid var(--ink);font-size:10px;line-height:12px}
+.menu .skslots button.on{background:var(--frost);color:var(--ink)}
+.skslots canvas{width:20px;height:28px;image-rendering:pixelated}
 .skrow{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 .skcol{display:flex;flex-direction:column;align-items:center;gap:4px}
 #skdef,#skprev,#skedit{image-rendering:pixelated;background:repeating-conic-gradient(#2a3a4a 0 25%,#203040 0 50%) 0 0/16px 16px;border:3px solid var(--ink)}
@@ -307,6 +311,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <!-- paint your own skin -->
  <div class="scr" data-scr="skin">
   <h2>Customize Skin</h2>
+  <div class="skslots" id="skslots" aria-label="Your skins"></div>
   <div class="form skinbox">
    <div class="skrow">
     <div class="skcol"><span class="lbl">Default</span><canvas id="skdef" width="10" height="14"></canvas></div>
@@ -320,7 +325,8 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <p class="sub" id="skmsg" aria-live="polite">Click or drag on your skin to paint it. The black outline stays.</p>
   </div>
   <div class="half"><button type="button" class="mbtn" id="skcopy">Copy Default Colours</button><button type="button" class="mbtn" id="skclear">Clear</button></div>
-  <div class="half"><button type="button" class="mbtn go" id="skequip">Equip</button><button type="button" class="mbtn" id="skdefault">Use Default Skin</button></div>
+  <div class="half"><button type="button" class="mbtn go" id="skequip">Save and Equip</button><button type="button" class="mbtn" id="sksave">Save</button></div>
+  <div class="half"><button type="button" class="mbtn" id="skdel">Delete This Skin</button><button type="button" class="mbtn" id="skdefault">Use Default Skin</button></div>
   <button type="button" class="mbtn" data-go="main">Back</button>
  </div>
  <div class="scr" data-scr="controls">
@@ -472,7 +478,22 @@ function validSkin(sk){try{if(!sk||!Array.isArray(sk.c)||sk.c.length>36||!sk.c.e
   /* the outline always comes from the game, so nobody can change the shape */
   let o='';for(let q=0;q<140;q++){const def=UPPER[v][0][Math.floor(q/10)][q%10];o+=def==='.'?'.':def==='k'?'k':(t[q]==='.'||t[q]==='k'?'0':t[q])}d[v]=o}
  return {c:sk.c.slice(),d}}catch(e){return null}}
-let mySkin=null;try{mySkin=validSkin(JSON.parse(localStorage.getItem('frostbound:skin')||'null'))}catch(e){}
+/* your skins: up to 8 painted skins and which one you wear (-1 = the default). Kept with your account when you're logged in
+   (and on this device too, so they load fast); without an account they stay on this device */
+const SKIN_MAX=8;let SKS={list:[],eq:-1},mySkin=null;
+function skinsClean(o){const list=(o&&Array.isArray(o.list)?o.list:[]).slice(0,SKIN_MAX).map((x,q)=>({name:String(x&&x.name||'Skin '+(q+1)).slice(0,16),sk:validSkin(x&&x.sk)})).filter(x=>x.sk);
+ let eq=o&&Number.isInteger(o.eq)?o.eq:-1;if(eq>=list.length)eq=-1;return{list,eq}}
+function skinsKey(){return 'frostbound:skins:'+(acctToken&&user?user.toLowerCase():'guest')}
+function skinsApply(){mySkin=SKS.eq>=0&&SKS.list[SKS.eq]?SKS.list[SKS.eq].sk:null;if(typeof net!=='undefined'&&net)net.skinT=0;if(typeof share!=='undefined'&&share)share.skinT=0}
+function skinsLoad(){let o=null;try{o=JSON.parse(localStorage.getItem(skinsKey())||'null')}catch(e){}
+ if(!o){/* the one skin from before there were several */try{const old=validSkin(JSON.parse(localStorage.getItem('frostbound:skin')||'null'));if(old)o={list:[{name:'Skin 1',sk:old}],eq:0}}catch(e){}}
+ SKS=skinsClean(o);skinsApply()}
+let skinSaveT=null;
+function skinsSave(){try{localStorage.setItem(skinsKey(),JSON.stringify(SKS))}catch(e){}skinsApply();
+ if(acctToken){clearTimeout(skinSaveT);const t=acctToken,body=JSON.parse(JSON.stringify(SKS));skinSaveT=setTimeout(async()=>{try{const c=await sbc();const {error}=await c.rpc('fb_save_skins',{p_token:t,p_skins:body});if(error)toast('Could not save skins to your account: '+error.message)}catch(e){toast('Skins saved on this device; they go to your account when you are back online')}},600)}}
+async function skinsSync(){if(!acctToken)return;const t=acctToken;try{const c=await sbc();const {data,error}=await c.rpc('fb_get_skins',{p_token:t});if(error||t!==acctToken)return;
+ if(data&&Array.isArray(data.list)){SKS=skinsClean(data);try{localStorage.setItem(skinsKey(),JSON.stringify(SKS))}catch(e){}skinsApply();if(typeof curScr!=='undefined'&&curScr==='skin'&&menuOpen)skOpen()}
+ else if(SKS.list.length)skinsSave()/* first time: put the skins from this device on the account */}catch(e){}}
 function sprite(dir,f){return skinSprite(mySkin,dir,f)}
 const CYCLE=[0,1,0,2];
 
@@ -1461,7 +1482,7 @@ function loadWorld(w){netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cu
  if(typeof w.x==='number'&&typeof w.y==='number'){pl.x=w.x;pl.y=w.y;if(hit(pl.x,pl.y))spawn()}else spawn();
  pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),typeof w.z==='number'?w.z:99);if(typeof w.z==='number'&&pl.z>w.z+1.01)pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),99);/* saved spot got filled in: stand on top */dayT=typeof w.dayT==='number'?w.dayT:.3;lastMini='';
  data.last=w.srv||w.guest?null:w.id;w.played=Date.now();saveData();updateWho();if(w.srv)netJoin(w)}
-function setUser(n){saveProgress();user=n;store.set('frostbound:user',user);loadData();cur=null;updateWho();renderMenu()}
+function setUser(n){saveProgress();user=n;store.set('frostbound:user',user);loadData();cur=null;skinsLoad();skinsSync();updateWho();renderMenu()}
 function commitUser(){}/* your name is your account name now */
 
 function renderMenu(){
@@ -1492,7 +1513,7 @@ function showScr(n){curScr=n;if(n==='skin')skOpen();if(n==='account')$('aback').
 /* Esc / B: back one screen, or out of the menu from the title */
 /* ---------- skin editor ---------- */
 const SKPAL=[/* rainbow order, then browns and greys */'#b3202a','#ff5a5a','#ffad3b','#ffcf3f','#fadc83','#ffe596','#8ee04a','#2f7a2f','#2fb3a0','#99d9ea','#00b7ef','#1d5c8a','#3b3fc4','#7d3fc4','#ff7fb6','#9d673d','#530000','#ffffff','#6c7075','#000000'];
-const SK={view:'down',color:'#00b7ef',work:null};
+const SK={view:'down',color:'#00b7ef',work:null,slot:-1};
 function skBlank(){const d={};for(const v of VIEWS)d[v]=UPPER[v][0].join('').replace(/[^.k]/g,'0');return{c:['#ffffff'],d}}
 function skFromDefault(){const c=[],d={};for(const v of VIEWS){let o='';for(const ch of UPPER[v][0].join('')){if(ch==='.'||ch==='k'){o+=ch;continue}let n=c.indexOf(PAL[ch]);if(n<0){n=c.length;c.push(PAL[ch])}o+=n.toString(36)}d[v]=o}return{c,d}}
 function skDraw(){const sk=SK.work;
@@ -1501,9 +1522,14 @@ function skDraw(){const sk=SK.work;
  const pv=$('skprev').getContext('2d');pv.clearRect(0,0,10,14);pv.drawImage(skinSprite(sk,SK.view,Math.floor(performance.now()/150)%4===1?1:Math.floor(performance.now()/150)%4===3?2:0),0,0);
  document.querySelectorAll('.sktabs .mbtn').forEach(b=>b.classList.toggle('on',b.dataset.view===SK.view));
  $('skpal').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===SK.color))}
-function skOpen(){SK.work=JSON.parse(JSON.stringify(mySkin||skBlank()));SK.work=validSkin(SK.work)||skBlank();
- $('skpal').innerHTML=SKPAL.map(c=>'<button type="button" data-c="'+c+'" style="background:'+c+'" aria-label="Colour '+c+'"></button>').join('');
- $('skmsg').textContent=mySkin?'This is the skin you have on. Paint it, then press Equip.':'Click or drag on your skin to paint it. The black outline stays.';skDraw()}
+function skSlots(){const el=$('skslots');
+ el.innerHTML=SKS.list.map((x,q)=>'<button type="button" data-slot="'+q+'" class="'+(q===SK.slot?'on':'')+'"><canvas width="10" height="14"></canvas>'+esc(x.name)+(q===SKS.eq?' (on)':'')+'</button>').join('')
+  +(SKS.list.length<SKIN_MAX?'<button type="button" data-slot="new" class="'+(SK.slot===-1?'on':'')+'"><span style="font-size:20px;line-height:28px">+</span>New Skin</button>':'');
+ el.querySelectorAll('button[data-slot]').forEach(b=>{const q=b.dataset.slot;if(q==='new')return;const c=b.querySelector('canvas').getContext('2d');c.drawImage(skinSprite(SKS.list[+q].sk,'down',0),0,0)})}
+function skPick(q){SK.slot=q;SK.work=q>=0&&SKS.list[q]?validSkin(JSON.parse(JSON.stringify(SKS.list[q].sk))):skBlank();skSlots();skDraw();
+ $('skdel').style.display=q>=0?'':'none';$('skmsg').textContent=q>=0?(q===SKS.eq?'You are wearing this skin. ':'')+'Paint it, then Save.':'A new skin: paint it, then Save.'}
+function skOpen(){$('skpal').innerHTML=SKPAL.map(c=>'<button type="button" data-c="'+c+'" style="background:'+c+'" aria-label="Colour '+c+'"></button>').join('');
+ if(!SKS.list.length)skPick(-1);else skPick(SKS.eq>=0?SKS.eq:0)}
 function skColorIndex(c){const sk=SK.work;let n=sk.c.indexOf(c);if(n<0){if(sk.c.length>=36){/* too many colours: drop the unused ones */const used=new Set(VIEWS.flatMap(v=>[...sk.d[v]]));const keep=[],map={};sk.c.forEach((cc,q)=>{if(used.has(q.toString(36))){map[q.toString(36)]=keep.length.toString(36);keep.push(cc)}});for(const v of VIEWS)sk.d[v]=[...sk.d[v]].map(ch=>map[ch]||ch).join('');sk.c=keep}
   if(sk.c.length>=36)return 0;n=sk.c.length;sk.c.push(c)}return n}
 function skPaint(e){const r=$('skedit').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*10),y=Math.floor((e.clientY-r.top)/r.height*14);if(x<0||x>9||y<0||y>13)return;
@@ -1519,9 +1545,16 @@ document.querySelectorAll('.sktabs .mbtn').forEach(b=>b.addEventListener('click'
 $('skfill').addEventListener('click',()=>{const n=skColorIndex(SK.color).toString(36);SK.work.d[SK.view]=SK.work.d[SK.view].replace(/[^.k]/g,n);SK.work={c:SK.work.c,d:Object.assign({},SK.work.d)};skDraw()});
 $('skcopy').addEventListener('click',()=>{SK.work=skFromDefault();skDraw();$('skmsg').textContent='Started from the default colours'});
 $('skclear').addEventListener('click',()=>{SK.work=skBlank();skDraw();$('skmsg').textContent='Back to a plain outline'});
-function skSet(sk){mySkin=sk;try{localStorage.setItem('frostbound:skin',JSON.stringify(sk))}catch(e){}if(net)net.skinT=0;if(share)share.skinT=0}
-$('skequip').addEventListener('click',()=>{const sk=validSkin(SK.work);if(!sk)return;skSet(sk);$('skmsg').textContent='Equipped! Your player now wears this skin.';toast('Skin equipped')});
-$('skdefault').addEventListener('click',()=>{skSet(null);SK.work=skFromDefault();skDraw();$('skmsg').textContent='You are wearing the default skin again.';toast('Default skin')});
+function skStore(){const sk=validSkin(SK.work);if(!sk)return -1;
+ if(SK.slot>=0&&SKS.list[SK.slot])SKS.list[SK.slot].sk=sk;else{if(SKS.list.length>=SKIN_MAX){toast('You can have '+SKIN_MAX+' skins: delete one first');return -1}
+  const used=new Set(SKS.list.map(x=>x.name));let k=1;while(used.has('Skin '+k))k++;SKS.list.push({name:'Skin '+k,sk});SK.slot=SKS.list.length-1}
+ return SK.slot}
+$('skslots').addEventListener('click',e=>{const b=e.target.closest('button[data-slot]');if(!b)return;skPick(b.dataset.slot==='new'?-1:+b.dataset.slot)});
+$('sksave').addEventListener('click',()=>{const q=skStore();if(q<0)return;skinsSave();skSlots();$('skdel').style.display='';$('skmsg').textContent=SKS.list[q].name+' saved'+(acctToken?' to your account':' on this device')+'.'});
+$('skequip').addEventListener('click',()=>{const q=skStore();if(q<0)return;SKS.eq=q;skinsSave();skSlots();$('skdel').style.display='';$('skmsg').textContent='Equipped! Your player now wears '+SKS.list[q].name+'.';toast('Skin equipped')});
+$('skdel').addEventListener('click',()=>{const q=SK.slot;if(q<0||!SKS.list[q])return;const nm=SKS.list[q].name;SKS.list.splice(q,1);if(SKS.eq===q)SKS.eq=-1;else if(SKS.eq>q)SKS.eq--;skinsSave();
+ skPick(SKS.list.length?Math.min(q,SKS.list.length-1):-1);$('skmsg').textContent=nm+' deleted.'});
+$('skdefault').addEventListener('click',()=>{SKS.eq=-1;skinsSave();skSlots();$('skmsg').textContent='You are wearing the default skin again. Your skins are still saved.';toast('Default skin')});
 setInterval(()=>{if(menuOpen&&curScr==='skin'&&SK.work)skDraw()},150);/* animate the little preview */
 function menuBack(){const up={worlds:'main',servers:'main',options:'main',controls:'main',skin:'main',create:'worlds',addsrv:'servers'}[curScr];if(up){if(curScr==='options')commitUser();showScr(up)}else closeMenu()}
 menu.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-go]');if(!b)return;if(curScr==='options')commitUser();showScr(b.dataset.go)});
@@ -1782,7 +1815,8 @@ $('pwform').addEventListener('submit',e=>{e.preventDefault();changePw()});
 $('aguest').addEventListener('click',()=>{acctToken='';store.set('frostbound:token','');store.set('frostbound:guest','1');setUser('Guest');showScr('main');toast('Playing without an account')});
 /* still logged in? (if the server can't be reached you keep playing; if the login was ended somewhere else, you're asked to log in again) */
 (async()=>{if(!acctToken)return;try{const c=await sbc(),{data,error}=await c.rpc('fb_whoami',{p_token:acctToken});if(error)return;
- if(!data){acctToken='';store.set('frostbound:token','');if(!cur){setUser('');if(menuOpen)showScr('account');amsg('Please log in again.')}}else if(cleanName(data)!==user&&!cur)setUser(cleanName(data))}catch(e){}})();
+ if(!data){acctToken='';store.set('frostbound:token','');if(!cur){setUser('');if(menuOpen)showScr('account');amsg('Please log in again.')}}else if(cleanName(data)!==user&&!cur)setUser(cleanName(data));else skinsSync()}catch(e){}})();
+skinsLoad();
 /* join a friend's world */
 async function joinCode(){commitUser();if(!user||!acctToken){showScr('account');amsg('Log in to join a friend\'s world, so your things are kept there.');return}const code=$('jcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);$('jcode').value=code;
  if(code.length!==5){$('jmsg').textContent='Type the 5-letter code your friend gives you';return}
