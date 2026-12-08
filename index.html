@@ -122,6 +122,16 @@ canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:10
 .menu .mbtn.go{background:var(--frost);color:var(--ink)}
 .half{display:flex;gap:10px;width:100%}.half .mbtn{flex:1}
 .scr[data-scr=controls]{width:min(900px,100%)}
+.skrow{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.skcol{display:flex;flex-direction:column;align-items:center;gap:4px}
+#skdef,#skprev,#skedit{image-rendering:pixelated;background:repeating-conic-gradient(#2a3a4a 0 25%,#203040 0 50%) 0 0/16px 16px;border:3px solid var(--ink)}
+#skdef{width:80px;height:112px}#skprev{width:40px;height:56px}#skedit{width:180px;height:252px;cursor:crosshair;touch-action:none}
+.skarrow{font-size:34px;color:var(--frost)}
+.skpal{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.skpal button{width:28px;height:28px;padding:0;border:3px solid var(--ink);box-shadow:none}
+.skpal button.on{outline:3px solid var(--snow);outline-offset:1px}
+.sktabs .mbtn.on{background:var(--frost);color:var(--ink)}
+.skpick{display:flex;align-items:center;gap:8px;flex:1}.skpick input{width:44px;height:32px;padding:0;border:3px solid var(--ink);background:none}
 .scr[data-scr=controls] .listbox{max-height:min(74vh,760px);padding:18px 20px}
 .listbox{width:100%;max-height:min(56vh,480px);overflow:auto;background:rgba(7,13,20,.95);border:3px solid var(--ink);box-shadow:inset 0 0 0 3px var(--deep);padding:10px}
 .form{width:100%;background:rgba(7,13,20,.95);border:3px solid var(--ink);box-shadow:inset 0 0 0 3px var(--deep);padding:12px;display:flex;flex-direction:column;gap:4px}
@@ -189,6 +199,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
   <button type="button" class="mbtn" data-go="servers" id="mpbtn">Multiplayer</button>
   <div class="half" id="optrow"><button type="button" class="mbtn" data-go="options" id="optbtn">Options...</button><button type="button" class="mbtn" data-go="controls">Controls</button><button type="button" class="mbtn" id="acctbtn">Account</button></div>
   <button type="button" class="mbtn" id="invitebtn" data-go="invite">Invite Friends</button>
+  <button type="button" class="mbtn" data-go="skin" id="skinbtn">Customize Skin</button>
   <button type="button" class="mbtn" id="ffbtn" style="display:none">Friendly Fire: Off</button>
   <p class="sub" id="ownerline" style="display:none"></p>
   <button type="button" class="mbtn" id="quit">Save and Quit to Title</button>
@@ -293,6 +304,25 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
   <button type="button" class="mbtn" data-go="main">Done</button>
  </div>
  <!-- controls -->
+ <!-- paint your own skin -->
+ <div class="scr" data-scr="skin">
+  <h2>Customize Skin</h2>
+  <div class="form skinbox">
+   <div class="skrow">
+    <div class="skcol"><span class="lbl">Default</span><canvas id="skdef" width="10" height="14"></canvas></div>
+    <div class="skarrow" aria-hidden="true">&#10148;</div>
+    <div class="skcol"><span class="lbl">Your skin</span><canvas id="skedit" width="10" height="14" aria-label="Paint your skin: click or drag on a square"></canvas></div>
+    <div class="skcol"><span class="lbl">In game</span><canvas id="skprev" width="10" height="14"></canvas></div>
+   </div>
+   <div class="half sktabs"><button type="button" class="mbtn" data-view="down">Front</button><button type="button" class="mbtn" data-view="up">Back</button><button type="button" class="mbtn" data-view="right">Side</button></div>
+   <div class="skpal" id="skpal"></div>
+   <div class="half"><label class="lbl skpick">More colours <input type="color" id="skcolor" value="#ff0000"></label><button type="button" class="mbtn" id="skfill">Fill All</button></div>
+   <p class="sub" id="skmsg" aria-live="polite">Click or drag on your skin to paint it. The black outline stays.</p>
+  </div>
+  <div class="half"><button type="button" class="mbtn" id="skcopy">Copy Default Colours</button><button type="button" class="mbtn" id="skclear">Clear</button></div>
+  <div class="half"><button type="button" class="mbtn go" id="skequip">Equip</button><button type="button" class="mbtn" id="skdefault">Use Default Skin</button></div>
+  <button type="button" class="mbtn" data-go="main">Back</button>
+ </div>
  <div class="scr" data-scr="controls">
   <h2>Controls</h2>
   <div class="listbox">
@@ -422,10 +452,28 @@ function woodSprites(){if(WOOD)return WOOD;if(!TEX.tree||!SPR)return null;
 const PAL={k:'#000000',h:'#9d673d',s:'#ffe596',b:'#00b7ef',e:'#fadc83',o:'#ffad3b'};
 const UPPER={"down": [["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khsssshk.", ".kskssksk.", ".kssssssk.", "..kkkkkk..", ".kbbbbbbk.", "kbbbbbbbbk", "kebbbbbbek", ".kbbbbbbk.", "..kooook..", "..ko..ok..", "..kk..kk.."], ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khsssshk.", ".kskssksk.", ".kssssssk.", "..kkkkkk..", ".kbbbbbbk.", "kbbbbbbbbk", "kebbbbbbek", ".kbbbbbbk.", "..kooook..", "..ko..kk..", "..kk......"], ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khsssshk.", ".kskssksk.", ".kssssssk.", "..kkkkkk..", ".kbbbbbbk.", "kbbbbbbbbk", "kebbbbbbek", ".kbbbbbbk.", "..kooook..", "..kk..ok..", "......kk.."]], "up": [["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhhhhk.", ".khhhhhhk.", ".kshhhhsk.", "..kkkkkk..", ".kbbbbbbk.", "kbbbbbbbbk", "kebbbbbbek", ".kbbbbbbk.", "..kooook..", "..ko..ok..", "..kk..kk.."], ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhhhhk.", ".khhhhhhk.", ".kshhhhsk.", "..kkkkkk..", ".kbbbbbbk.", "kbbbbbbbbk", "kebbbbbbek", ".kbbbbbbk.", "..kooook..", "..ko..kk..", "..kk......"], ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhhhhk.", ".khhhhhhk.", ".kshhhhsk.", "..kkkkkk..", ".kbbbbbbk.", "kbbbbbbbbk", "kebbbbbbek", ".kbbbbbbk.", "..kooook..", "..kk..ok..", "......kk.."]], "right": [["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhsssk.", ".khhskskk.", ".kssssssk.", "..kbbbbk..", ".kbbbbbbk.", ".kbbbbbbk.", ".kbbbebbk.", "..kbbbbk..", "..kooook..", "...kook...", "...kkkk..."], ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhsssk.", ".khhskskk.", ".kssssssk.", "..kbbbbk..", ".kbbbbbbk.", ".kbbbbbbk.", ".kbbbebbk.", "..kbbbbk..", "..kooook..", ".kokkkkok.", ".kk....kk."], ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhsssk.", ".khhskskk.", ".kssssssk.", "..kbbbbk..", ".kbbbbbbk.", ".kbbbbbbk.", ".kbbbebbk.", "..kbbbbk..", "..kooook..", "...kook...", "...kkkk..."]]};
 const sc={};
-function sprite(dir,f){const key=dir+f;if(sc[key])return sc[key];
+/* ---------- skins: you paint the inside of the player's outline (front, back and side); the black outline stays.
+   A skin is {c:[colours], d:{down,up,right}} where each view is 140 characters (10x14): '.' empty, 'k' outline, '0'-'9','a'-'z' = colour number.
+   The walking frames are made from the standing picture: only the legs move, and they keep the colours you painted there */
+const VIEWS=['down','up','right'];
+function skinColorAt(sk,dir,x,y){const ch=sk.d[dir][y*10+x];const n=parseInt(ch,36);return Number.isInteger(n)&&sk.c[n]?sk.c[n]:'#ffffff'}
+function legColor(sk,dir,x,y){/* a leg pixel that moves while walking: use the colour you painted at that spot, or the nearest painted leg pixel */
+ const st=UPPER[dir][0];for(const [dx,dy] of [[0,0],[0,-1],[1,0],[-1,0],[1,-1],[-1,-1],[2,0],[-2,0],[2,-1],[-2,-1]]){const X=x+dx,Y=y+dy;if(X<0||X>9||Y<0)continue;const ch=st[Y][X];if(ch!=='.'&&ch!=='k')return skinColorAt(sk,dir,X,Y)}return '#ffffff'}
+const skinCache=new WeakMap();
+function skinSprite(sk,dir,f){if(!sk)return sprite0(dir,f);let m=skinCache.get(sk);if(!m){m={};skinCache.set(sk,m)}const key=dir+f;if(m[key])return m[key];
+ const rows=UPPER[dir][f],c=document.createElement('canvas');c.width=10;c.height=14;const x=c.getContext('2d');
+ rows.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch==='.')return;x.fillStyle=ch==='k'?PAL.k:(UPPER[dir][0][y][i]===ch?skinColorAt(sk,dir,i,y):legColor(sk,dir,i,y));x.fillRect(i,y,1,1)}));return m[key]=c}
+function sprite0(dir,f){const key=dir+f;if(sc[key])return sc[key];
  const rows=UPPER[dir][f];
  const c=document.createElement('canvas');c.width=10;c.height=14;const x=c.getContext('2d');
  rows.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch!=='.'){x.fillStyle=PAL[ch];x.fillRect(i,y,1,1)}}));return sc[key]=c}
+function validSkin(sk){try{if(!sk||!Array.isArray(sk.c)||sk.c.length>36||!sk.c.every(c=>/^#[0-9a-f]{6}$/i.test(c))||!sk.d)return null;
+ const d={};for(const v of VIEWS){const t=String(sk.d[v]||'');if(t.length!==140||!/^[.k0-9a-z]+$/.test(t))return null;
+  /* the outline always comes from the game, so nobody can change the shape */
+  let o='';for(let q=0;q<140;q++){const def=UPPER[v][0][Math.floor(q/10)][q%10];o+=def==='.'?'.':def==='k'?'k':(t[q]==='.'||t[q]==='k'?'0':t[q])}d[v]=o}
+ return {c:sk.c.slice(),d}}catch(e){return null}}
+let mySkin=null;try{mySkin=validSkin(JSON.parse(localStorage.getItem('frostbound:skin')||'null'))}catch(e){}
+function sprite(dir,f){return skinSprite(mySkin,dir,f)}
 const CYCLE=[0,1,0,2];
 
 /* input */
@@ -1220,7 +1268,7 @@ function sheltered(){const i=Math.floor(pl.x),j=Math.floor(pl.y),t=tile(i,j);for
  return false}
 let wasWarm=false;
 function stats(dt){if(TEST()){hp=10;th=10;return}const night=Math.max(0,-Math.cos(dayT*Math.PI*2)),fire=nearFire(),warm=fire||sheltered();
- if(warm)th=Math.min(10,th+dt/4);else th=Math.max(0,th-dt*(1+night*2)*(1+bliz*2.5)/18);/* you get cold faster (was /30) *//* a blizzard makes you cold much faster */
+ if(warm)th=Math.min(10,th+dt/4);else th=Math.max(0,th-dt*(1+night*2)*(1+bliz*2.5)/30);/* a blizzard makes you cold much faster */
  if(warm&&!wasWarm&&th<9.5)toast(fire?'Warming up by the fire':'Warming up under the roof');wasWarm=warm;
  if(th<=0)hp-=dt/6;else if(th>5&&hp<10)hp=Math.min(10,hp+dt/20);
  if(hp<=0){hp=10;th=10;spawn();pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),99);pl.h=0;pl.vz=0;toast('You froze and passed out');saveProgress()}}
@@ -1434,7 +1482,7 @@ function openMenu(){closeInv();saveProgress();menuOpen=true;for(const k in keys)
 /* Minecraft-style screens: title, Singleplayer, Create New World, Multiplayer, Create Server, Options, Controls */
 const SPLASHES=['Now with penguins!','Mind the blizzard!','Ice is slippery!','Dig deeper!','Cut some windows!','Play with friends!','Warm up by the fire!','Caves below!','Gone fishing!','Build up, dig down!','Brrr!','Snow way!'];
 let curScr='main';
-function showScr(n){curScr=n;if(n==='account')$('aback').style.display=user?'':'none';menu.querySelectorAll('.scr').forEach(el=>el.classList.toggle('on',el.dataset.scr===n));
+function showScr(n){curScr=n;if(n==='skin')skOpen();if(n==='account')$('aback').style.display=user?'':'none';menu.querySelectorAll('.scr').forEach(el=>el.classList.toggle('on',el.dataset.scr===n));
  if(n==='main'){$('splash').textContent=SPLASHES[Math.floor(Math.random()*SPLASHES.length)];renderMenu()}
  if(n==='servers'){renderServers();refreshServers()}
  if(n==='worlds')renderMenu();
@@ -1442,7 +1490,40 @@ function showScr(n){curScr=n;if(n==='account')$('aback').style.display=user?'':'
  if(n==='create'){wnameI.placeholder='World '+(data.worlds.filter(w=>!w.srv).length+1)}
  const f=menu.querySelector('.scr.on input,.scr.on button');f&&f.focus({preventScroll:true})}
 /* Esc / B: back one screen, or out of the menu from the title */
-function menuBack(){const up={worlds:'main',servers:'main',options:'main',controls:'main',create:'worlds',addsrv:'servers'}[curScr];if(up){if(curScr==='options')commitUser();showScr(up)}else closeMenu()}
+/* ---------- skin editor ---------- */
+const SKPAL=[/* rainbow order, then browns and greys */'#b3202a','#ff5a5a','#ffad3b','#ffcf3f','#fadc83','#ffe596','#8ee04a','#2f7a2f','#2fb3a0','#99d9ea','#00b7ef','#1d5c8a','#3b3fc4','#7d3fc4','#ff7fb6','#9d673d','#530000','#ffffff','#6c7075','#000000'];
+const SK={view:'down',color:'#00b7ef',work:null};
+function skBlank(){const d={};for(const v of VIEWS)d[v]=UPPER[v][0].join('').replace(/[^.k]/g,'0');return{c:['#ffffff'],d}}
+function skFromDefault(){const c=[],d={};for(const v of VIEWS){let o='';for(const ch of UPPER[v][0].join('')){if(ch==='.'||ch==='k'){o+=ch;continue}let n=c.indexOf(PAL[ch]);if(n<0){n=c.length;c.push(PAL[ch])}o+=n.toString(36)}d[v]=o}return{c,d}}
+function skDraw(){const sk=SK.work;
+ const dd=$('skdef').getContext('2d');dd.clearRect(0,0,10,14);dd.drawImage(sprite0(SK.view,0),0,0);
+ const e=$('skedit').getContext('2d');e.clearRect(0,0,10,14);e.drawImage(skinSprite(sk,SK.view,0),0,0);
+ const pv=$('skprev').getContext('2d');pv.clearRect(0,0,10,14);pv.drawImage(skinSprite(sk,SK.view,Math.floor(performance.now()/150)%4===1?1:Math.floor(performance.now()/150)%4===3?2:0),0,0);
+ document.querySelectorAll('.sktabs .mbtn').forEach(b=>b.classList.toggle('on',b.dataset.view===SK.view));
+ $('skpal').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===SK.color))}
+function skOpen(){SK.work=JSON.parse(JSON.stringify(mySkin||skBlank()));SK.work=validSkin(SK.work)||skBlank();
+ $('skpal').innerHTML=SKPAL.map(c=>'<button type="button" data-c="'+c+'" style="background:'+c+'" aria-label="Colour '+c+'"></button>').join('');
+ $('skmsg').textContent=mySkin?'This is the skin you have on. Paint it, then press Equip.':'Click or drag on your skin to paint it. The black outline stays.';skDraw()}
+function skColorIndex(c){const sk=SK.work;let n=sk.c.indexOf(c);if(n<0){if(sk.c.length>=36){/* too many colours: drop the unused ones */const used=new Set(VIEWS.flatMap(v=>[...sk.d[v]]));const keep=[],map={};sk.c.forEach((cc,q)=>{if(used.has(q.toString(36))){map[q.toString(36)]=keep.length.toString(36);keep.push(cc)}});for(const v of VIEWS)sk.d[v]=[...sk.d[v]].map(ch=>map[ch]||ch).join('');sk.c=keep}
+  if(sk.c.length>=36)return 0;n=sk.c.length;sk.c.push(c)}return n}
+function skPaint(e){const r=$('skedit').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*10),y=Math.floor((e.clientY-r.top)/r.height*14);if(x<0||x>9||y<0||y>13)return;
+ const q=y*10+x,t=SK.work.d[SK.view];if(t[q]==='.'||t[q]==='k')return;const n=skColorIndex(SK.color).toString(36);if(t[q]===n)return;
+ SK.work.d[SK.view]=t.slice(0,q)+n+t.slice(q+1);SK.work={c:SK.work.c,d:Object.assign({},SK.work.d)};skDraw()}
+let skDown=false;
+$('skedit').addEventListener('pointerdown',e=>{e.preventDefault();skDown=true;$('skedit').setPointerCapture(e.pointerId);skPaint(e)});
+$('skedit').addEventListener('pointermove',e=>{if(skDown)skPaint(e)});
+['pointerup','pointercancel'].forEach(ev=>$('skedit').addEventListener(ev,()=>{skDown=false}));
+$('skpal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SK.color=b.dataset.c;$('skcolor').value=SK.color;skDraw()});
+$('skcolor').addEventListener('input',()=>{SK.color=$('skcolor').value.toLowerCase();skDraw()});
+document.querySelectorAll('.sktabs .mbtn').forEach(b=>b.addEventListener('click',()=>{SK.view=b.dataset.view;skDraw()}));
+$('skfill').addEventListener('click',()=>{const n=skColorIndex(SK.color).toString(36);SK.work.d[SK.view]=SK.work.d[SK.view].replace(/[^.k]/g,n);SK.work={c:SK.work.c,d:Object.assign({},SK.work.d)};skDraw()});
+$('skcopy').addEventListener('click',()=>{SK.work=skFromDefault();skDraw();$('skmsg').textContent='Started from the default colours'});
+$('skclear').addEventListener('click',()=>{SK.work=skBlank();skDraw();$('skmsg').textContent='Back to a plain outline'});
+function skSet(sk){mySkin=sk;try{localStorage.setItem('frostbound:skin',JSON.stringify(sk))}catch(e){}if(net)net.skinT=0;if(share)share.skinT=0}
+$('skequip').addEventListener('click',()=>{const sk=validSkin(SK.work);if(!sk)return;skSet(sk);$('skmsg').textContent='Equipped! Your player now wears this skin.';toast('Skin equipped')});
+$('skdefault').addEventListener('click',()=>{skSet(null);SK.work=skFromDefault();skDraw();$('skmsg').textContent='You are wearing the default skin again.';toast('Default skin')});
+setInterval(()=>{if(menuOpen&&curScr==='skin'&&SK.work)skDraw()},150);/* animate the little preview */
+function menuBack(){const up={worlds:'main',servers:'main',options:'main',controls:'main',skin:'main',create:'worlds',addsrv:'servers'}[curScr];if(up){if(curScr==='options')commitUser();showScr(up)}else closeMenu()}
 menu.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-go]');if(!b)return;if(curScr==='options')commitUser();showScr(b.dataset.go)});
 function closeMenu(){if(!cur)return;menuOpen=false;menu.classList.remove('open');document.body.classList.remove('inmenu');cv.focus()}
 
@@ -1558,7 +1639,7 @@ function netChan(n){if(net!==n)return;
  n.live=false;const ch=n.chan=sb.channel('frostbound-'+n.id,{config:{broadcast:{self:false}}})
   .on('broadcast',{event:'pos'},({payload:q})=>{if(net===n)onPos(q)})
   .on('broadcast',{event:'edit'},({payload:q})=>{if(net!==n||!q)return;if(!n.ready)n.queue.push(q);else netApply(q.s,q.e)})
-  .on('broadcast',{event:'bye'},({payload:q})=>{if(q)others.delete(q.u)})
+  .on('broadcast',{event:'bye'},({payload:q})=>{if(q)others.delete(q.u)}).on('broadcast',{event:'skin'},({payload:q})=>onSkin(q))
   .on('broadcast',{event:'ff'},()=>{if(net===n)netInfo(n,true)})
   .on('broadcast',{event:'hurt'},({payload:q})=>{if(net===n)gotHurt(n,q)})
   .subscribe(st=>{if(net!==n||n.chan!==ch)return;
@@ -1603,7 +1684,7 @@ function netLeave(){const n=net;if(!n)return;net=null;others.clear();clearTimeou
 addEventListener('pagehide',netLeave);
 function drawOther(o){const P=scr(o.x,o.y),sy=P.y-o.z*K,py=sy-(o.h||0);
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(P.x,sy,5,2.5,0,0,7);ctx.fill();
- const dir=o.d==='left'?'right':(UPPER[o.d]?o.d:'down'),bob=o.m?-Math.abs(Math.sin(o.anim*Math.PI/2))*1.2:0,img=sprite(dir,o.m?CYCLE[Math.floor(o.anim)%4]:0);
+ const dir=o.d==='left'?'right':(UPPER[o.d]?o.d:'down'),bob=o.m?-Math.abs(Math.sin(o.anim*Math.PI/2))*1.2:0,img=skinSprite(o.skin||null,dir,o.m?CYCLE[Math.floor(o.anim)%4]:0);
  ctx.save();ctx.translate(Math.round(P.x),Math.round(py+bob));if(o.d==='left')ctx.scale(-1,1);ctx.drawImage(img,-5,-14);ctx.restore();
  /* name over their head */
  ctx.font='8px Silkscreen';ctx.textAlign='center';ctx.textBaseline='alphabetic';const nx=Math.round(P.x),ny=Math.round(py-17);
@@ -1613,6 +1694,7 @@ function drawOther(o){const P=scr(o.x,o.y),sy=P.y-o.z*K,py=sy-(o.h||0);
 let share=null;
 const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from({length:5},()=>CODE_ABC[Math.floor(Math.random()*CODE_ABC.length)]).join('');
+function onSkin(q){if(!q||q.u===uid)return;const o=others.get(q.u);if(!o)return;const k=JSON.stringify(q.s||null);if(o.skinK===k)return;o.skinK=k;o.skin=validSkin(q.s)}
 function onPos(q){if(!q||q.u===uid||!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.z))return;const now=performance.now();let o=others.get(q.u);
  if(!o){o={x:q.x,y:q.y,z:q.z,anim:0,buf:[]};others.set(q.u,o)}
  const lb=o.buf[o.buf.length-1];if(lb&&Math.hypot(q.x-lb.x,q.y-lb.y)>4)o.buf=[];/* they teleported (respawn): jump straight there */
@@ -1624,7 +1706,8 @@ function smoothOther(o,dt){const b=o.buf;if(!b||!b.length)return;const rt=perfor
  let x,y,z;if(c&&c!==a&&rt>=a.t){const f=(rt-a.t)/(c.t-a.t);x=a.x+(c.x-a.x)*f;y=a.y+(c.y-a.y)*f;z=a.z+(c.z-a.z)*f}else{const l=c||b[b.length-1];x=l.x;y=l.y;z=l.z}
  if(Math.hypot(x-o.x,y-o.y)>4){o.x=x;o.y=y;o.z=z}else{const f=Math.min(1,dt*20);o.x+=(x-o.x)*f;o.y+=(y-o.y)*f;o.z+=(z-o.z)*f}}
 /* send where you are: 10 times a second while something changes, once a second while you stand still (fewer messages = less lag) */
-function sendPos(st,chan,dt){st.sendT-=dt;if(st.sendT>0)return;
+function sendPos(st,chan,dt){st.skinT=(st.skinT||0)-dt;if(st.skinT<=0){st.skinT=5;try{chan.send({type:'broadcast',event:'skin',payload:{u:uid,s:mySkin}})}catch(e){}}
+ st.sendT-=dt;if(st.sendT>0)return;
  const q={u:uid,n:user||'Player',x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),h:Math.round(pl.h),d:pl.dir,m:pl.moving},k=q.x+','+q.y+','+q.z+','+q.h+','+q.d+','+q.m;
  if(k===st.lastPos&&(st.keep-=.1)>0){st.sendT=.1;return}
  st.lastPos=k;st.keep=1;st.sendT=.1;try{chan.send({type:'broadcast',event:'pos',payload:q})}catch(e){}}
@@ -1640,7 +1723,7 @@ async function shareStart(){if(!cur||cur.srv||cur.guest)return;if(share&&share.r
    .on('broadcast',{event:'gsave'},({payload:q})=>{if(share!==sh||!q||!cur)return;const a=sh.who.get(q.u);if(!a||!q.s||!Array.isArray(q.s.inv)||q.s.inv.length>SLOTS.length)return;
      const g=q.s,num=v=>typeof v==='number'&&isFinite(v)?v:undefined;
      cur.guests=cur.guests||{};cur.guests[a]={inv:g.inv.map(x=>x&&typeof x.id==='string'&&ITEMS[x.id]&&Number.isInteger(x.n)&&x.n>0?{id:x.id,n:Math.min(x.n,STACK)}:null),x:num(g.x),y:num(g.y),z:num(g.z),hp:num(g.hp),th:num(g.th)};saveData()})/* keep each friend's bag and spot in your world, by account */
-   .on('broadcast',{event:'bye'},({payload:q})=>{if(q)others.delete(q.u)})
+   .on('broadcast',{event:'bye'},({payload:q})=>{if(q)others.delete(q.u)}).on('broadcast',{event:'skin'},({payload:q})=>onSkin(q))
    .subscribe();
   share=sh;renderInvite();toast('World open to friends: code '+code)}
  catch(e){$('invmsg').textContent='Could not open your world: '+(e.message||e)}}
@@ -1713,7 +1796,7 @@ async function joinCode(){commitUser();if(!user||!acctToken){showScr('account');
       loadWorld(w);share=sh;$('jmsg').textContent='';closeMenu();toast(st.me?'Back in '+st.name+' with your things':'Joined '+st.name)}})
    .on('broadcast',{event:'pos'},({payload:q})=>{if(share===sh)onPos(q)})
    .on('broadcast',{event:'edit'},({payload:q})=>{if(share!==sh||!q||sh.seen.has(q.id))return;sh.seen.add(q.id);if(validEdit(q.e))applyEdit(q.e)})
-   .on('broadcast',{event:'bye'},({payload:q})=>{if(q)others.delete(q.u)})
+   .on('broadcast',{event:'bye'},({payload:q})=>{if(q)others.delete(q.u)}).on('broadcast',{event:'skin'},({payload:q})=>onSkin(q))
    .on('broadcast',{event:'hostbye'},()=>{if(share!==sh)return;share=null;others.clear();try{sb.removeChannel(sh.chan)}catch(e){}cur=null;updateWho();openMenu();toast('Your friend closed their world')})
    .subscribe(st=>{if(st==='SUBSCRIBED')sh.chan.send({type:'broadcast',event:'hello',payload:{u:uid,n:user||'Player',a:(user||'').toLowerCase()}})});
   timer=setTimeout(()=>{if(!got){try{sb.removeChannel(sh.chan)}catch(e){}$('jmsg').textContent='No open world with code '+code+'. Check the code, and that your friend has it open.'}},9000)}
