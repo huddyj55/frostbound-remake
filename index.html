@@ -189,6 +189,8 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
   <button type="button" class="mbtn" data-go="servers" id="mpbtn">Multiplayer</button>
   <div class="half" id="optrow"><button type="button" class="mbtn" data-go="options" id="optbtn">Options...</button><button type="button" class="mbtn" data-go="controls">Controls</button><button type="button" class="mbtn" id="acctbtn">Account</button></div>
   <button type="button" class="mbtn" id="invitebtn" data-go="invite">Invite Friends</button>
+  <button type="button" class="mbtn" id="ffbtn" style="display:none">Friendly Fire: Off</button>
+  <p class="sub" id="ownerline" style="display:none"></p>
   <button type="button" class="mbtn" id="quit">Save and Quit to Title</button>
  </div>
  <!-- singleplayer: pick a world -->
@@ -670,6 +672,8 @@ function worldPress(p,button){const e={button};
  /* left click a campfire: put it out (you get 2 wood back) */
  if(e.button===0){const fu=furnaceAtPt(p.x-lastOX,p.y-lastOY);if(fu){pickFurnace(fu);return}}
  if(e.button===0){const f=fireAtPt(p.x-lastOX,p.y-lastOY);if(f){putOut(f);return}}
+ /* friendly fire on a server: left click another player to hit them */
+ if(e.button===0&&net){const oa=otherAt(p.x-lastOX,p.y-lastOY);if(oa){hitOther(oa[0],oa[1]);return}}
  /* left click a penguin: hit it */
  if(e.button===0){const pg=penAt(p.x-lastOX,p.y-lastOY);if(pg){hitPen(pg);return}}
  ptr.on=true;ptr.x=p.x;ptr.y=p.y;/* phones: where you touch is where you point */
@@ -1015,6 +1019,7 @@ function draw(){
  if(mine&&mine.h.tree)drawCracks();
  drawRadial();
  drawAim();
+ if(hurtFlash>0){hurtFlash=Math.max(0,hurtFlash-1/60);ctx.fillStyle='rgba(200,0,0,'+(hurtFlash*.6).toFixed(3)+')';ctx.fillRect(0,0,W,H)}
  /* outline the block face (or tree) under the pointer */
  if(hov&&hov.tree){const X=hov.X;let q;
   if(hov.tree){const Y=hov.Yt;q=[[X,Y],[X+16,Y+8],[X,Y+16],[X-16,Y+8]]}
@@ -1215,7 +1220,7 @@ function sheltered(){const i=Math.floor(pl.x),j=Math.floor(pl.y),t=tile(i,j);for
  return false}
 let wasWarm=false;
 function stats(dt){if(TEST()){hp=10;th=10;return}const night=Math.max(0,-Math.cos(dayT*Math.PI*2)),fire=nearFire(),warm=fire||sheltered();
- if(warm)th=Math.min(10,th+dt/4);else th=Math.max(0,th-dt*(1+night*2)*(1+bliz*2.5)/30);/* a blizzard makes you cold much faster */
+ if(warm)th=Math.min(10,th+dt/4);else th=Math.max(0,th-dt*(1+night*2)*(1+bliz*2.5)/18);/* you get cold faster (was /30) *//* a blizzard makes you cold much faster */
  if(warm&&!wasWarm&&th<9.5)toast(fire?'Warming up by the fire':'Warming up under the roof');wasWarm=warm;
  if(th<=0)hp-=dt/6;else if(th>5&&hp<10)hp=Math.min(10,hp+dt/20);
  if(hp<=0){hp=10;th=10;spawn();pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),99);pl.h=0;pl.vz=0;toast('You froze and passed out');saveProgress()}}
@@ -1416,6 +1421,8 @@ function renderMenu(){
  const ws=data.worlds.filter(w=>!w.srv&&!w.guest).sort((a,b)=>(b.played||0)-(a.played||0));
  wlist.innerHTML=ws.length?ws.map(w=>{const on=cur&&cur.id===w.id;return '<li class="'+(on?'cur':'')+'"><button type="button" data-act="play" data-id="'+esc(w.id)+'"><span class="winfo"><b>'+(on?'Resume: ':'')+esc(w.name)+'</b><span>seed: '+esc(w.seed)+'</span></span></button><button type="button" class="del alt" data-act="del" data-id="'+esc(w.id)+'" aria-label="Delete '+esc(w.name)+'"><i class="ico x"></i></button></li>'}).join(''):'<li class="empty">No worlds yet. Make one below.</li>';
  wnameI.placeholder='World '+(data.worlds.length+1);
+ $('ffbtn').style.display=net&&net.isOwner?'':'none';$('ffbtn').textContent='Friendly Fire: '+(net&&net.ff?'On':'Off')+' (you own this server)';
+ $('ownerline').style.display=net&&net.owner&&!net.isOwner?'':'none';$('ownerline').textContent=net?'Server owner: '+net.owner+'. Friendly fire is '+(net.ff?'on':'off')+'.':'';
  $('resume').style.display=cur?'':'none';$('spbtn').style.display=cur?'none':'';$('mpbtn').style.display=cur?'none':'';$('optbtn').style.display=cur?'':'none';$('optrow').classList.toggle('one',!cur);/* Options only while in a game *//* in a game: no Singleplayer / Multiplayer, just Back to Game, Save and Quit... */$('quit').style.display=cur?'':'none';$('invitebtn').style.display=cur&&!cur.srv&&!cur.guest?'':'none';
  $('invitebtn').textContent=share&&share.role==='host'?'Invite Friends (code '+share.code+')':'Invite Friends';
  $('who2').textContent=user?'Playing as '+user+(cur?' / '+cur.name:''):'';$('acctLine').textContent=acctToken&&user?'Logged in as '+user:'Playing without an account';$('logout').textContent=acctToken?'Log Out':'Log In or Make an Account';$('acctbtn').textContent=acctToken?'Account':'Log In';
@@ -1527,41 +1534,71 @@ async function joinServer(sv,pwh){
  if(!w){w={srv:sv.id,id:'srv-'+sv.id,name:sv.name,seed:sv.seed,gen:sv.gen,hp:10,th:10,created:Date.now()};data.worlds.push(w)}
  w.pwh=pwh;w.name=sv.name;w.seed=sv.seed;w.gen=sv.gen;loadWorld(w);smsg('');closeMenu()}
 $('srefresh').addEventListener('click',refreshServers);
+$('ffbtn').addEventListener('click',async()=>{const n=net;if(!n||!n.isOwner)return;const on=!n.ff;
+ try{const {error}=await sb.rpc('fb_set_ff',{p_id:n.id,p_token:acctToken||'',p_on:on});if(error)throw error;n.ff=on;renderMenu();
+  try{n.chan.send({type:'broadcast',event:'ff',payload:{}})}catch(e){}toast('Friendly fire is now '+(on?'ON: players can hit each other':'OFF'))}
+ catch(err){toast('Could not change it: '+(err.message||err))}});
 $('sseed').addEventListener('input',()=>{const v=$('sseed').value.replace(/\D/g,'');if(v!==$('sseed').value)$('sseed').value=v});
 $('screate').addEventListener('click',async()=>{commitUser();
  const name=$('sname').value.trim().slice(0,24)||((user||'Player')+"'s server"),seed=$('sseed').value.replace(/\D/g,'').slice(0,10)||randSeed(),pwh=await hashPw($('snewpw').value);
  smsg('Creating '+name+'...');
- try{const c=await sbc();const {data:id,error}=await c.rpc('fb_create_server',{p_name:name,p_seed:seed,p_gen:5,p_owner:user||'',p_pw_hash:pwh});if(error)throw error;
+ try{const c=await sbc();const {data:id,error}=await c.rpc('fb_create_server2',{p_name:name,p_seed:seed,p_gen:5,p_token:acctToken||'',p_pw_hash:pwh});if(error)throw error;
   $('sname').value='';$('sseed').value='';$('snewpw').value='';
   const w={srv:id,id:'srv-'+id,name,seed,gen:5,hp:10,th:10,pwh,created:Date.now()};data.worlds.push(w);loadWorld(w);smsg('');closeMenu();toast('Server made: friends can join it from the menu')}
  catch(err){smsg('Could not create the server: '+(err.message||err))}});
 async function netJoin(w){
- const n={id:w.srv,pwh:w.pwh||'',seen:new Set(),pulled:0,ready:false,queue:[],chan:null,sendT:0,pollT:0};net=n;others.clear();
- try{const c=await sbc();
-  n.chan=c.channel('frostbound-'+n.id,{config:{broadcast:{self:false}}})
-   .on('broadcast',{event:'pos'},({payload:q})=>{if(net!==n||!q||q.u===uid)return;let o=others.get(q.u);if(!o){o={x:q.x,y:q.y,z:q.z,anim:0};others.set(q.u,o)}Object.assign(o,{tx:q.x,ty:q.y,tz:q.z,h:q.h||0,d:q.d,m:q.m,n:String(q.n||'').slice(0,16),last:performance.now()})})
-   .on('broadcast',{event:'edit'},({payload:q})=>{if(net!==n||!q)return;if(!n.ready)n.queue.push(q);else netApply(q.s,q.e)})
-   .on('broadcast',{event:'bye'},({payload:q})=>{if(q)others.delete(q.u)})
-   .subscribe();
+ const n={id:w.srv,pwh:w.pwh||'',seen:new Set(),pulled:0,ready:false,queue:[],chan:null,sendT:0,pollT:0,live:false,owner:'',ff:false,isOwner:false,hurtT:new Map()};net=n;others.clear();
+ try{await sbc();netChan(n);netInfo(n);
   await netPull(n);n.ready=true;for(const q of n.queue)netApply(q.s,q.e);n.queue=[];
   toast('Joined '+w.name)}
  catch(e){toast('Server problem: '+(e.message||e))}}
+/* the live connection to the server; if it drops (bad wifi, phone asleep) it reconnects by itself and catches up on missed edits */
+function netChan(n){if(net!==n)return;
+ if(n.chan){try{sb.removeChannel(n.chan)}catch(e){}}
+ n.live=false;const ch=n.chan=sb.channel('frostbound-'+n.id,{config:{broadcast:{self:false}}})
+  .on('broadcast',{event:'pos'},({payload:q})=>{if(net===n)onPos(q)})
+  .on('broadcast',{event:'edit'},({payload:q})=>{if(net!==n||!q)return;if(!n.ready)n.queue.push(q);else netApply(q.s,q.e)})
+  .on('broadcast',{event:'bye'},({payload:q})=>{if(q)others.delete(q.u)})
+  .on('broadcast',{event:'ff'},()=>{if(net===n)netInfo(n,true)})
+  .on('broadcast',{event:'hurt'},({payload:q})=>{if(net===n)gotHurt(n,q)})
+  .subscribe(st=>{if(net!==n||n.chan!==ch)return;
+   if(st==='SUBSCRIBED'){const again=n.wasLive;n.live=true;n.wasLive=true;n.lastPos='';if(again){netPull(n).catch(()=>{});toast('Reconnected')}}
+   else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){n.live=false;clearTimeout(n.retry);n.retry=setTimeout(()=>netChan(n),2000)}})}
+/* who owns this server, and is friendly fire on (only the owner can change it) */
+async function netInfo(n,say){try{const {data,error}=await sb.rpc('fb_server_info',{p_id:n.id,p_token:acctToken||''});if(error||net!==n||!data||!data[0])return;
+ const was=n.ff;n.owner=data[0].owner||'';n.isOwner=!!data[0].is_owner;n.ff=!!data[0].friendly_fire;
+ if(say&&was!==n.ff)toast('Friendly fire is now '+(n.ff?'ON: players can hit each other':'OFF'));if(menuOpen)renderMenu()}catch(e){}}
+/* friendly fire: hit another player */
+let pvpT=0;
+function otherAt(lx,ly){let best=null;for(const [k,o] of others){const P=scr(o.x,o.y),sy=P.y-o.z*K-(o.h||0);
+ if(lx>=P.x-6&&lx<=P.x+6&&ly>=sy-15&&ly<=sy+2&&(!best||o.x+o.y>best[1].x+best[1].y))best=[k,o]}return best}
+function hitOther(k,o){const n=net;if(!n)return;
+ if(!n.ff){toast('Friendly fire is off'+(n.isOwner?' (turn it on in the menu)':''));return}
+ if(Math.hypot(o.x-pl.x,o.y-pl.y)>REACH){toast('Too far away');return}
+ if(performance.now()-pvpT<400)return;pvpT=performance.now();swingP=0;sfx('hit');
+ const s=inv[HOT0+sel],d=ok(s)&&PICK_SPEED[s.id]?1.5:1,dx=o.x-pl.x,dy=o.y-pl.y,L=Math.hypot(dx,dy)||1;
+ try{n.chan.send({type:'broadcast',event:'hurt',payload:{to:k,from:uid,n:user||'Player',d,kx:+(dx/L).toFixed(2),ky:+(dy/L).toFixed(2)}})}catch(e){}}
+function gotHurt(n,q){if(!q||q.to!==uid||!n.ff||!cur||TEST())return;const now=performance.now();if(now-(n.hurtT.get(q.from)||0)<300)return;n.hurtT.set(q.from,now);
+ const d=Math.min(1.5,Math.max(0,+q.d||0)),who=String(q.n||'Someone').slice(0,16);hp-=d;sfx('hit');hurtFlash=.35;
+ const kx=Math.max(-1,Math.min(1,+q.kx||0))*.5,ky=Math.max(-1,Math.min(1,+q.ky||0))*.5;if(!blocked(pl.x+kx,pl.y+ky))pl.x+=kx,pl.y+=ky;
+ if(hp<=0){hp=10;th=10;spawn();pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),99);pl.h=0;pl.vz=0;toast(who+' knocked you out');saveProgress()}else toast(who+' hit you')}
+let hurtFlash=0;
 async function netPull(n){/* fetch every edit made since we last looked, oldest first */
  for(let k=0;k<50;k++){const {data,error}=await sb.rpc('fb_get_edits',{p_id:n.id,p_pw_hash:n.pwh,p_after:n.pulled});if(error)throw error;
   if(net!==n)return;for(const r of data){netApply(r.seq,r.edit);if(r.seq>n.pulled)n.pulled=r.seq}if(!data||data.length<5000)break}}
 function netApply(seq,e){if(!net||net.seen.has(seq))return;net.seen.add(seq);
  if(e&&typeof e.o==='string'&&Number.isInteger(e.i)&&Number.isInteger(e.j))try{applyEdit(e)}catch(err){}}
 function netEdit(e){if(share)shareEdit(e);const n=net;if(!n)return;
- sb.rpc('fb_add_edit',{p_id:n.id,p_pw_hash:n.pwh,p_edit:e}).then(({data:seq,error})=>{if(error){toast('Server: '+error.message);return}
+ sb.rpc('fb_add_edit',{p_id:n.id,p_pw_hash:n.pwh,p_edit:e}).then(({data:seq,error})=>{if(error){toast('Server: '+error.message);if(net===n)netPull(n).catch(()=>{});return}
   if(net!==n)return;n.seen.add(seq);
   n.chan&&n.chan.send({type:'broadcast',event:'edit',payload:{s:seq,e}})})}
 function netTick(dt){shareTick(dt);const n=net;
- for(const [k,o] of others){if(performance.now()-o.last>6000){others.delete(k);continue}
-  const f=Math.min(1,dt*10);o.x+=(o.tx-o.x)*f;o.y+=(o.ty-o.y)*f;o.z+=(o.tz-o.z)*f;o.anim=o.m?o.anim+dt*8:0}
- if(!n||!n.chan)return;
- n.sendT-=dt;if(n.sendT<=0){n.sendT=.1;n.chan.send({type:'broadcast',event:'pos',payload:{u:uid,n:user||'Player',x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),h:Math.round(pl.h),d:pl.dir,m:pl.moving}})}
- n.pollT-=dt;if(n.pollT<=0&&n.ready){n.pollT=12;netPull(n).catch(()=>{})}}/* catch any edits we missed */
-function netLeave(){const n=net;if(!n)return;net=null;others.clear();
+ for(const [k,o] of others){if(performance.now()-o.last>15000){others.delete(k);continue}/* (they send at least once a second; a hidden tab can pause for a while) */
+  smoothOther(o,dt);o.anim=o.m?o.anim+dt*8:0}
+ if(!n||!n.chan||!n.live)return;
+ sendPos(n,n.chan,dt);
+ n.pollT-=dt;if(n.pollT<=0&&n.ready){n.pollT=10;netPull(n).catch(()=>{});netInfo(n)}}/* catch any edits we missed, and the server's settings */
+function netLeave(){const n=net;if(!n)return;net=null;others.clear();clearTimeout(n.retry);
  try{n.chan&&n.chan.send({type:'broadcast',event:'bye',payload:{u:uid}});n.chan&&sb.removeChannel(n.chan)}catch(e){}}
 addEventListener('pagehide',netLeave);
 function drawOther(o){const P=scr(o.x,o.y),sy=P.y-o.z*K,py=sy-(o.h||0);
@@ -1576,7 +1613,21 @@ function drawOther(o){const P=scr(o.x,o.y),sy=P.y-o.z*K,py=sy-(o.h||0);
 let share=null;
 const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from({length:5},()=>CODE_ABC[Math.floor(Math.random()*CODE_ABC.length)]).join('');
-function onPos(q){if(!q||q.u===uid)return;let o=others.get(q.u);if(!o){o={x:q.x,y:q.y,z:q.z,anim:0};others.set(q.u,o)}Object.assign(o,{tx:q.x,ty:q.y,tz:q.z,h:q.h||0,d:q.d,m:q.m,n:String(q.n||'').slice(0,16),last:performance.now()})}
+function onPos(q){if(!q||q.u===uid||!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.z))return;const now=performance.now();let o=others.get(q.u);
+ if(!o){o={x:q.x,y:q.y,z:q.z,anim:0,buf:[]};others.set(q.u,o)}
+ const lb=o.buf[o.buf.length-1];if(lb&&Math.hypot(q.x-lb.x,q.y-lb.y)>4)o.buf=[];/* they teleported (respawn): jump straight there */
+ o.buf.push({t:now,x:q.x,y:q.y,z:q.z});if(o.buf.length>12)o.buf.shift();
+ Object.assign(o,{h:q.h||0,d:q.d,m:q.m,n:String(q.n||'').slice(0,16),last:now})}
+const LAG_MS=160;/* draw other players this far in the past, so there are always two positions to slide between */
+function smoothOther(o,dt){const b=o.buf;if(!b||!b.length)return;const rt=performance.now()-LAG_MS;let a=b[0],c=null;
+ for(let k=0;k<b.length;k++){if(b[k].t<=rt)a=b[k];else{c=b[k];break}}
+ let x,y,z;if(c&&c!==a&&rt>=a.t){const f=(rt-a.t)/(c.t-a.t);x=a.x+(c.x-a.x)*f;y=a.y+(c.y-a.y)*f;z=a.z+(c.z-a.z)*f}else{const l=c||b[b.length-1];x=l.x;y=l.y;z=l.z}
+ if(Math.hypot(x-o.x,y-o.y)>4){o.x=x;o.y=y;o.z=z}else{const f=Math.min(1,dt*20);o.x+=(x-o.x)*f;o.y+=(y-o.y)*f;o.z+=(z-o.z)*f}}
+/* send where you are: 10 times a second while something changes, once a second while you stand still (fewer messages = less lag) */
+function sendPos(st,chan,dt){st.sendT-=dt;if(st.sendT>0)return;
+ const q={u:uid,n:user||'Player',x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),h:Math.round(pl.h),d:pl.dir,m:pl.moving},k=q.x+','+q.y+','+q.z+','+q.h+','+q.d+','+q.m;
+ if(k===st.lastPos&&(st.keep-=.1)>0){st.sendT=.1;return}
+ st.lastPos=k;st.keep=1;st.sendT=.1;try{chan.send({type:'broadcast',event:'pos',payload:q})}catch(e){}}
 function worldSnap(acct){const me=acct&&cur.guests?cur.guests[acct]:null;/* a friend who's been here before gets their bag and spot back */
  return JSON.stringify({me:me||null,wid:cur.id,name:cur.name,seed:cur.seed,gen:cur.gen||1,dayT,broken:[...broken],dug:[...dug],cuts:[...cuts],fills:[...fills],mats:[...mats],fires:[...fires],fireL:[...fireL],furn:[...furnaces],furnD:[...furnDir]})}
 async function shareStart(){if(!cur||cur.srv||cur.guest)return;if(share&&share.role==='host'){renderInvite();return}
@@ -1601,7 +1652,7 @@ function shareEdit(e){const sh=share;if(!sh||!sh.chan)return;const id=uid+':'+(+
  sh.chan.send({type:'broadcast',event:sh.role==='host'?'edit':'gedit',payload:{id,e}})}
 function shareTick(dt){const sh=share;if(!sh||!sh.chan)return;
  if(sh.role==='guest'){sh.saveT=(sh.saveT||0)-dt;if(sh.saveT<=0){sh.saveT=3;guestSave(sh)}}/* every few seconds, your friend's world keeps your bag and spot */
- sh.sendT-=dt;if(sh.sendT<=0){sh.sendT=.1;sh.chan.send({type:'broadcast',event:'pos',payload:{u:uid,n:user||'Player',x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),h:Math.round(pl.h),d:pl.dir,m:pl.moving}})}}
+ sendPos(sh,sh.chan,dt)}
 function guestSave(sh){try{sh.chan.send({type:'broadcast',event:'gsave',payload:{u:uid,s:{inv,x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),hp:+hp.toFixed(2),th:+th.toFixed(2)}}})}catch(e){}}
 function shareStop(){const sh=share;if(!sh)return;if(sh.role==='guest'&&sh.chan)guestSave(sh);share=null;others.clear();
  try{sh.chan&&sh.chan.send({type:'broadcast',event:sh.role==='host'?'hostbye':'bye',payload:{u:uid}});sh.chan&&sb.removeChannel(sh.chan)}catch(e){}
