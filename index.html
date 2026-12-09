@@ -1049,8 +1049,8 @@ function itemCovers(it,x,y){
    touches the body is drawn at 50% opacity. */
 function findCover(items,pIdx,P,pz){
  const bx=P.x-5,by=P.y-pz-14,body=[],area=[];
- /* only the head counts: rows 0-6 of the sprite (hair and face) */
- for(let y=0;y<7;y++)for(let x=1;x<9;x++)body.push([bx+x+.5,by+y+.5]);
+ /* your whole body counts (not just your head), so standing in a hole or behind a low wall shows you through it */
+ for(let y=0;y<13;y++)for(let x=1;x<9;x++)body.push([bx+x+.5,by+y+.5]);
  /* a bigger window around you: everything in front inside it goes see-through, not just what touches you */
  for(let y=-22;y<=24;y+=2)for(let x=-26;x<=26;x+=2){if((x*x)/(26*26)+((y-1)*(y-1))/(24*24)<=1)area.push([P.x+x+.5,by+8+y+.5])}
  let ax0=1e9,ax1=-1e9,ay0=1e9,ay1=-1e9;for(const q of area.concat(body)){ax0=Math.min(ax0,q[0]);ax1=Math.max(ax1,q[0]);ay0=Math.min(ay0,q[1]);ay1=Math.max(ay1,q[1])}
@@ -1065,7 +1065,7 @@ function findCover(items,pIdx,P,pz){
  /* only when a real part of your head is hidden (at least a third of it): a hill edge clipping a pixel or two of hair doesn't count */
  let cov=0;
  for(const q of body)if(front.some(it=>itemCovers(it,q[0],q[1])))cov++;
- if(cov<body.length/3)return new Set();
+ if(cov<body.length/5)return new Set();/* a fifth of you hidden (more than just your feet) */
  /* what fades: things covering your body, plus things clearly in front of you near you. Ground beside or behind you never fades */
  const pk=items[pIdx][0],touching=new Set();
  for(const it of front){if(body.some(q=>itemCovers(it,q[0],q[1]))){touching.add(it);continue}
@@ -1084,7 +1084,9 @@ function draw(){
  ctx.translate(ox,oy);
  const ci=Math.floor(pl.x),cj=Math.floor(pl.y),R=30,items=[];fireLights=[];
  for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++){const X=(i-j)*16,Y=(i+j)*8;if(X+ox<-24||X+ox>W+24||Y+oy<-(DIG_DEPTH+4)*K-20||Y+oy>H+(BUILD_TOP+2)*K+20)continue;/* room for tall towers and deep pits */
-  items.push([i+j,0,i,j,X,Y]);const o=objAt(i,j);if(o)items.push([i+j+.999,1,i,j,X,Y,o]);
+  /* a ground square right by you that isn't higher than your feet can never be in front of you: draw it first, so it can't cover your feet for a moment as you walk */
+  const nearLow=(i===ci&&j===cj&&tile(i,j).l<=pl.z+1.1)/* the square you're stepping onto, even while you're still rising onto it */||(Math.abs(i+.5-pl.x)<2.5&&Math.abs(j+.5-pl.y)<2.5&&tile(i,j).l<=pl.z+.05);
+  items.push([nearLow?Math.min(i+j,pl.x+pl.y-1.6):i+j,0,i,j,X,Y]);const o=objAt(i,j);if(o)items.push([i+j+.999,1,i,j,X,Y,o]);
   if(fires.has(i+','+j)){items.push([i+j+.998,5,i,j,X,Y]);fireLights.push([X+ox,Y-fireLayer(i,j)*K+oy+4])}
   if(furnaces.has(i+','+j)){items.push([i+j+.997,7,i,j,X,Y]);fireLights.push([X-8+ox,Y-furnLayer(i,j)*K+4+oy])}}
  items.push([pl.x+pl.y-.501,3],[pl.x+pl.y-.5,2]);/* -.5: blocks right next to you in front (like tunnel walls) count as in front */
