@@ -357,6 +357,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Blue bar</b><span>Heat. You get cold outside, faster at night and in blizzards. Warm up under a roof or by a campfire.</span>
    <b>Green bar</b><span>Health. You lose it when you are freezing. Eat food to get it back.</span>
    <b>Penguins</b><span>Click a penguin 3 times to get raw meat. Pick the meat in your hotbar and right click to eat it.</span>
+   <b>Swords</b><span>Make a stone sword from 2 stone and 1 wood, or a mervanum sword from 2 ingots and 1 wood. Swords hit harder: a stone sword does 2, a mervanum sword 3 (your hand and pickaxes do 1).</span>
    <b>Deer</b><span>Deer live in the snowy forests. They're shy and run if you get close. Click one 4 times for 2 or 3 raw meat.</span>
    <b>Clay and bricks</b><span>Clay (orange) runs in veins through the stone underground. Next to a campfire or furnace, click clay in your bag to bake it into a brick. Bricks are also a building block: pick them in your hotbar and right click to build.</span>
    <b>Pickaxes</b><span>Hold one in your hotbar to break blocks faster. Wooden: 5 wood (1.6x faster). Stone: click stone, 3 stone + 2 wood (2.2x). Mervanum: click ingots, 3 ingots + 2 wood (3.2x).</span>
@@ -449,7 +450,7 @@ const MVCOL={mvraw:{T:'rgb(132,136,142)',L:'rgb(119,122,128)',R:'rgb(103,106,111
 /* clay: veins of Kenji's clay colour (208,134,70) running through the stone underground */
 const clayAt=(i,j,L,t)=>L<t.stone-1&&Math.abs(fbm(i*.07+L*.11,j*.07-L*.09,SEED+901)-.5)<.014;
 const CLAYC={T:'rgb(208,134,70)',L:'rgb(187,121,63)',R:'rgb(162,105,55)'};
-const oreAt=(i,j,L,t)=>L<t.stone&&hsh(i>>1,j>>1,SEED+777+(L>>1)*131)<.027&&/* rarer again: was .06, then .045 */hsh(i,j,SEED+778+L*17)<.65;
+const oreAt=(i,j,L,t)=>L<t.stone&&hsh(i>>1,j>>1,SEED+777+(L>>1)*131)<.016&&/* rarer again: was .06, then .045, then .027 */hsh(i,j,SEED+778+L*17)<.65;
 const matOf=(i,j,L)=>{const m=mats.get(i+','+j+','+L);if(m)return m;const t=tile(i,j);if(t.g<2)return 'ice';return L<=t.stone?(oreAt(i,j,L,t)?'mvraw':clayAt(i,j,L,t)?'clay':'stone'):'snow'};
 const topMatOf=(i,j,L)=>{const m=mats.get(i+','+j+','+L);if(m)return m;const t=tile(i,j);if(t.g<2)return 'ice';return L+1<=t.stone?(oreAt(i,j,L,t)?'mvraw':clayAt(i,j,L,t)?'clay':'stone'):'snow'};
 function setMat(i,j,L,m){const k=i+','+j+','+L;/* a placed block always remembers what it is, so it can't turn into the ore that used to be there */if(m)mats.set(k,m);else mats.delete(k)}
@@ -560,9 +561,14 @@ function gen2(i,j){
  hgt*=.15+.85*s01(rd/.07);/* valleys dip down toward the rivers */
  if(GEN>=3&&coast>.8&&rd>.03){/* cliffs: flat-topped plateaus with sheer 4-block walls, some with a second step on top */
   const pn=fbm(i*.03+2000,j*.03+2000,SEED+501);if(pn>.58)hgt+=4;if(pn>.66)hgt+=3}
+ /* flat tundra (worlds from version 6): wide open, nearly flat snowfields with no trees; just the odd gentle 1-block rise */
+ const tf=GEN>=6?tundraAt(i,j):0;
+ if(tf>0)hgt=hgt*(1-tf)+tf*(fbm(i*.05+3300,j*.05+3300,SEED+903)>.62?1:0);
  const l=cl(Math.floor(hgt),0,14);
  if(rd<.01&&coast>.6)return[1,0];/* frozen river */
- return [l>=7?5:l>=4?4:coast<.35?2:3,l]}
+ return [l>=7?5:l>=4?4:coast<.35?2:3,l,tf]}
+function tundraAt(i,j){/* 0 = not tundra, 1 = deep in the tundra (with a soft edge where it meets other land) */
+ return s01((fbm(i*.007+3100,j*.007+3100,SEED+901)-.6)/.05)}
 /* seed 1 is the test world: flat invisible floor at layer 0, nothing breaks, you can't die */
 let TESTW=false;const TEST=()=>TESTW;
 /* test world trees (you spawn at 0,0; the block row is at j=-3) */
@@ -581,6 +587,7 @@ function tile(i,j){const k=i+','+j;let t=tiles.get(k);if(t)return t;
  const sh=Math.min(1,Math.max(0,(e-.5)/.15));const ramp=sh*sh*(3-2*sh);
  if(mt>.6)l=Math.min(10,l+Math.floor((mt-.6)*26*ramp))}
  if(l>4)o=0;/* no trees up on the mountains */
+ if(g2&&g2[2]>.35)o=0;/* no trees in the flat tundra */
  const berg=!!(g2&&g2[0]===5&&fbm(i*.006+50,j*.006+50,SEED+201)<.42);if(berg)o=0;/* no trees on icebergs */
  let base=l,cave=null;
  if(GEN>=4&&g>=2&&!berg){const cv=caveLayers(i,j,base);cave=cv.layers;if(cv.open!=null){base=cv.open;o=0}}/* a sinkhole drops the ground into the cave below */
@@ -639,9 +646,11 @@ function update(dt){
  if(onIce&&Math.hypot(pl.vx,pl.vy)>.5){iceT-=dt;if(iceT<=0){iceT=.05;const p=scr(pl.x,pl.y);parts.push({x:p.x+(Math.random()-.5)*6,y:p.y-pl.z*K,vx:(Math.random()-.5)*10,vy:-Math.random()*6,life:.3,c:'#ffffff'})}}
  const ox=pl.x,oy=pl.y,lv=(x,y)=>groundAt(Math.floor(x),Math.floor(y),pl.z),l0=lv(ox,oy);
  const wnd={x:0,y:0};/* blizzards no longer push you around */
- pl.x+=(pl.vx+wnd.x)*dt;if(hit(pl.x,pl.y)||lv(pl.x,pl.y)-Math.max(l0,pl.z)>1.1){pl.x=ox;pl.vx=0}/* bumping into something stops a slide */
- pl.y+=(pl.vy+wnd.y)*dt;if(hit(pl.x,pl.y)||lv(pl.x,pl.y)-Math.max(l0,pl.z)>1.1){pl.y=oy;pl.vy=0}
- if(pl.h<=0){const g=groundAt(Math.floor(pl.x),Math.floor(pl.y),pl.z);if(g<=pl.z+1.1){pl.z+=(g-pl.z)*Math.min(1,dt*12);if(Math.abs(g-pl.z)<.04)pl.z=g}}/* settle exactly on the step, so the next step up counts as one step */
+ /* the next square may be at most one block above where your feet are right now: running up a hill you wait that split second
+    while you step up, instead of walking into the next step before you've risen (which put you inside the hill) */
+ pl.x+=(pl.vx+wnd.x)*dt;if(hit(pl.x,pl.y)||lv(pl.x,pl.y)-(pl.h>0?Math.max(l0,pl.z):pl.z)>1.1){pl.x=ox;pl.vx=0}/* bumping into something stops a slide */
+ pl.y+=(pl.vy+wnd.y)*dt;if(hit(pl.x,pl.y)||lv(pl.x,pl.y)-(pl.h>0?Math.max(l0,pl.z):pl.z)>1.1){pl.y=oy;pl.vy=0}
+ if(pl.h<=0){const g=groundAt(Math.floor(pl.x),Math.floor(pl.y),pl.z);if(g<=pl.z+1.1){pl.z+=(g-pl.z)*Math.min(1,dt*(g>pl.z?20:12));if(Math.abs(g-pl.z)<.04)pl.z=g}}/* settle exactly on the step, so the next step up counts as one step */
  {const i=Math.floor(pl.x),j=Math.floor(pl.y),zf=Math.round(pl.z);/* safety net: if you ever end up inside the ground, or far below the world, you're put back on top */
   const inside=pl.h<=0&&Math.abs(pl.z-zf)<.2&&solid(i,j,zf)&&solid(i,j,zf+1);stuckT=inside?stuckT+dt:0;
   if(stuckT>.25){/* stuck for a moment: move up to the nearest open space (a cave or tunnel counts), not all the way to the surface */
@@ -667,12 +676,13 @@ let swingP=-1;/* where you are in a swing, 0..1 (-1 = not swinging) */
 function toolUpdate(dt){if(mine||swingP>=0){swingP=(swingP<0?0:swingP)+dt*3.2;if(swingP>=1)swingP=mine?swingP%1:-1}}
 /* Kenji's pickaxe swing (3 frames, side view): pulled back (out of sight), raised, then forward. Drawn over the player:
    the hand moves from the body to the front, and the pickaxe pixels go next to it. Facing left it's mirrored */
-const TOOLF={"pick_stone": [[], [[9, 6, "#82878d"], [10, 6, "#82878d"], [11, 6, "#82878d"], [12, 7, "#82878d"], [10, 8, "#9e693e"], [11, 8, "#9e693e"], [13, 8, "#82878d"], [8, 9, "#9e693e"], [9, 9, "#9e693e"], [13, 9, "#82878d"], [13, 10, "#82878d"]], [[10, 6, "#82878d"], [11, 7, "#82878d"], [12, 8, "#82878d"], [8, 9, "#9e693e"], [9, 9, "#9e693e"], [10, 9, "#9e693e"], [11, 9, "#9e693e"], [12, 9, "#82878d"], [12, 10, "#82878d"], [11, 11, "#82878d"], [10, 12, "#82878d"]]], "pick_mv": [[], [[9, 6, "#006786"], [10, 6, "#006786"], [11, 6, "#006786"], [12, 7, "#006786"], [10, 8, "#9e693e"], [11, 8, "#9e693e"], [13, 8, "#006786"], [8, 9, "#9e693e"], [9, 9, "#9e693e"], [13, 9, "#006786"], [13, 10, "#006786"]], [[10, 6, "#006786"], [11, 7, "#006786"], [12, 8, "#006786"], [8, 9, "#9e693e"], [9, 9, "#9e693e"], [10, 9, "#9e693e"], [11, 9, "#9e693e"], [12, 9, "#006786"], [12, 10, "#006786"], [11, 11, "#006786"], [10, 12, "#006786"]]]};
+const TOOLF={"pick_stone": [[], [[9, 4, "#82878d"], [10, 4, "#82878d"], [11, 4, "#82878d"], [11, 5, "#9e693e"], [12, 5, "#82878d"], [10, 6, "#9e693e"], [12, 6, "#82878d"], [9, 7, "#9e693e"], [12, 7, "#82878d"], [8, 8, "#9e693e"]], [[10, 6, "#82878d"], [11, 7, "#82878d"], [12, 8, "#82878d"], [8, 9, "#9e693e"], [9, 9, "#9e693e"], [10, 9, "#9e693e"], [11, 9, "#9e693e"], [12, 9, "#82878d"], [12, 10, "#82878d"], [11, 11, "#82878d"], [10, 12, "#82878d"]]], "pick_mv": [[], [[9, 4, "#006786"], [10, 4, "#006786"], [11, 4, "#006786"], [11, 5, "#9e693e"], [12, 5, "#006786"], [10, 6, "#9e693e"], [12, 6, "#006786"], [9, 7, "#9e693e"], [12, 7, "#006786"], [8, 8, "#9e693e"]], [[10, 6, "#006786"], [11, 7, "#006786"], [12, 8, "#006786"], [8, 9, "#9e693e"], [9, 9, "#9e693e"], [10, 9, "#9e693e"], [11, 9, "#9e693e"], [12, 9, "#006786"], [12, 10, "#006786"], [11, 11, "#006786"], [10, 12, "#006786"]]], "sword_stone": [[], [[14, 1, "#82878d"], [15, 1, "#82878d"], [13, 2, "#82878d"], [14, 2, "#82878d"], [15, 2, "#82878d"], [12, 3, "#82878d"], [13, 3, "#82878d"], [14, 3, "#82878d"], [11, 4, "#82878d"], [12, 4, "#82878d"], [13, 4, "#82878d"], [8, 5, "#82878d"], [10, 5, "#82878d"], [11, 5, "#82878d"], [12, 5, "#82878d"], [9, 6, "#82878d"], [10, 6, "#82878d"], [11, 6, "#82878d"], [9, 7, "#9e693e"], [10, 7, "#82878d"], [8, 8, "#9e693e"], [11, 8, "#82878d"]], [[10, 7, "#82878d"], [10, 8, "#82878d"], [11, 8, "#82878d"], [12, 8, "#82878d"], [13, 8, "#82878d"], [14, 8, "#82878d"], [15, 8, "#82878d"], [8, 9, "#9e693e"], [9, 9, "#9e693e"], [10, 9, "#82878d"], [11, 9, "#82878d"], [12, 9, "#82878d"], [13, 9, "#82878d"], [14, 9, "#82878d"], [15, 9, "#82878d"], [10, 10, "#82878d"]]], "sword_mv": [[], [[14, 1, "#044a63"], [15, 1, "#044a63"], [13, 2, "#044a63"], [14, 2, "#044a63"], [15, 2, "#044a63"], [12, 3, "#044a63"], [13, 3, "#044a63"], [14, 3, "#044a63"], [11, 4, "#044a63"], [12, 4, "#044a63"], [13, 4, "#044a63"], [8, 5, "#044a63"], [10, 5, "#044a63"], [11, 5, "#044a63"], [12, 5, "#044a63"], [9, 6, "#044a63"], [10, 6, "#044a63"], [11, 6, "#044a63"], [9, 7, "#9e693e"], [10, 7, "#044a63"], [8, 8, "#9e693e"], [11, 8, "#044a63"]], [[10, 7, "#044a63"], [10, 8, "#044a63"], [11, 8, "#044a63"], [12, 8, "#044a63"], [13, 8, "#044a63"], [14, 8, "#044a63"], [15, 8, "#044a63"], [8, 9, "#9e693e"], [9, 9, "#9e693e"], [10, 9, "#044a63"], [11, 9, "#044a63"], [12, 9, "#044a63"], [13, 9, "#044a63"], [14, 9, "#044a63"], [15, 9, "#044a63"], [10, 10, "#044a63"]]]};
+const TOOLHAND={"pick": [[7, 5], [7, 8], [7, 9]], "sword": [[7, 5], [7, 8], [7, 9]]};
 const toolCache=new WeakMap();
 function toolOverlay(base,id,f,hand){let m=toolCache.get(base);if(!m){m={};toolCache.set(base,m)}const key=id+f+(hand?'h':'');if(m[key])return m[key];
  const c=document.createElement('canvas');c.width=16;c.height=14;const x=c.getContext('2d');
  if(f>0&&hand){/* move the hand to the front of the body, in your skin's colours */const bd=base.getContext('2d').getImageData(0,0,10,14).data,px=(X,Y)=>{const q=(Y*10+X)*4;return 'rgb('+bd[q]+','+bd[q+1]+','+bd[q+2]+')'};
-  x.fillStyle=px(4,9);x.fillRect(5,9,1,1);x.fillStyle=px(5,9);x.fillRect(7,9,1,1)}
+  const hd=TOOLHAND[id.startsWith('sword')?'sword':'pick'][f]||[7,9];x.fillStyle=px(4,9);x.fillRect(5,9,1,1);x.fillStyle=px(5,9);x.fillRect(hd[0],hd[1],1,1)}
  for(const [X,Y,col] of TOOLF[id][f]){x.fillStyle=col;x.fillRect(X,Y,1,1)}return m[key]=c}
 function drawTool(){const s=inv[HOT0+sel];if(!ok(s)||!TOOLF[s.id])return;
  /* holding it: raised. Swinging: back, raised, forward */
@@ -1150,7 +1160,7 @@ const INVIMG=new Image();INVIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEU
 const SLOTS=[];for(let r=0;r<10;r++)for(let c=0;c<7;c++)SLOTS.push([6+c*18,6+r*18]);
 for(let r=0;r<10;r++)for(let c=0;c<3;c++)SLOTS.push([142+c*18,6+r*18]);
 const STACK=32;
-const ITEMS={snow:'Snow block',stone:'Stone block',ice:'Ice block',wood:'Wood',mvraw:'Mervanum ore',rod:'Fishing rod',furnace:'Furnace',pick_stone:'Stone pickaxe',pick_mv:'Mervanum pickaxe',clay:'Clay',brick:'Brick',mvchunk:'Raw mervanum',ingot:'Mervanum ingot',mv:'Mervanum block',meat:'Raw meat',fish:'Raw fish',fire:'Campfire'};
+const ITEMS={snow:'Snow block',stone:'Stone block',ice:'Ice block',wood:'Wood',mvraw:'Mervanum ore',rod:'Fishing rod',furnace:'Furnace',pick_stone:'Stone pickaxe',pick_mv:'Mervanum pickaxe',sword_stone:'Stone sword',sword_mv:'Mervanum sword',clay:'Clay',brick:'Brick',mvchunk:'Raw mervanum',ingot:'Mervanum ingot',mv:'Mervanum block',meat:'Raw meat',fish:'Raw fish',fire:'Campfire'};
 const LOG=new Image();LOG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAGCAYAAADKfB7nAAAAXUlEQVR4XmNkgID/UJpUwMgI0hykKsSgKCZAUHPv0XsMT1dVMWzfcIjBM8COQTqsjYEFpuv+qw8EDYABkGaQISDARLQuHADuAmK8wHD7HdgYmBcYlh1hAIUBRYEIAL9sGED0b4XqAAAAAElFTkSuQmCC";/* Kenji's log art, cut to the log and shrunk to 16x6 */
 /* Kenji's raw meat art (6x6), drawn 2x in the slots */
 const MEAT=new Image();MEAT.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGCAYAAADgzO9IAAAAPklEQVR4XmNkYGBg6Aqw+w+iQaBswyFGEM0IErR/8AsmznBQgQ0syQQXQQMYEiDdIFOYQNpA2tEB2CJsDgAA07YWClJ03eAAAAAASUVORK5CYII=";
@@ -1244,7 +1254,7 @@ icv.addEventListener('pointerdown',e=>{e.preventDefault();invMouse=invXY(e);cons
  closeCraft();if(q>=0)slotClick(q,e.button===2);drawInv()});
 /* what you can make: click the item in your bag */
 const RECIPE={wood:[{out:'fire',n:3,what:'wood',msg:'Made a campfire'},{out:'rod',n:2,what:'wood',msg:'Made a fishing rod'}],
- stone:{out:'pick_stone',n:3,what:'stone',also:[{id:'wood',n:2}],msg:'Made a stone pickaxe'},clay:{out:'brick',n:1,what:'clay',msg:'Baked a brick',heat:true},brick:{out:'furnace',n:8,what:'bricks',msg:'Made a furnace'},mvchunk:{out:'ingot',n:1,what:'raw mervanum',msg:'Smelted a mervanum ingot',furnace:true},ingot:[{out:'mv',n:3,what:'mervanum ingots',msg:'Made a mervanum block'},{out:'pick_mv',n:3,what:'mervanum ingots',also:[{id:'wood',n:2}],msg:'Made a mervanum pickaxe'}]};
+ stone:[{out:'pick_stone',n:3,what:'stone',also:[{id:'wood',n:2}],msg:'Made a stone pickaxe'},{out:'sword_stone',n:2,what:'stone',also:[{id:'wood',n:1}],msg:'Made a stone sword'}],clay:{out:'brick',n:1,what:'clay',msg:'Baked a brick',heat:true},brick:{out:'furnace',n:8,what:'bricks',msg:'Made a furnace'},mvchunk:{out:'ingot',n:1,what:'raw mervanum',msg:'Smelted a mervanum ingot',furnace:true},ingot:[{out:'mv',n:3,what:'mervanum ingots',msg:'Made a mervanum block'},{out:'pick_mv',n:3,what:'mervanum ingots',also:[{id:'wood',n:2}],msg:'Made a mervanum pickaxe'},{out:'sword_mv',n:2,what:'mervanum ingots',also:[{id:'wood',n:1}],msg:'Made a mervanum sword'}]};
 let craftSlot=-1;
 const recipesOf=id=>RECIPE[id]?[].concat(RECIPE[id]):[];
 function openCraft(q,cx,cy){craftSlot=q;invtip.style.display='none';const id=inv[q].id,RS_=recipesOf(id),box=document.getElementById('craft'),have=count(id);
@@ -1389,8 +1399,10 @@ function drawPen(p){if(p.kind==='deer')return drawDeer(p);const P=scr(p.x,p.y),s
 function penAt(lx,ly){let best=null;for(const p of pens){const P=scr(p.x,p.y),sy=P.y-p.z*K;
  const wd=p.kind==='deer'?9:7,ht=p.kind==='deer'?17:13;if(!ghost(Math.round(p.z))&&lx>=P.x-wd&&lx<=P.x+wd&&ly>=sy-ht&&ly<=sy+3&&(!best||p.x+p.y>best.x+best.y))best=p}return best}
 const PEN_HITS=3;
+/* how hard what's in your hand hits: hand 1, pickaxe 1.5, stone sword 2, mervanum sword 3 */
+function weaponDmg(){const s=inv[HOT0+sel];if(!ok(s))return 1;return s.id==='sword_mv'?3:s.id==='sword_stone'?2:PICK_SPEED[s.id]?1.5:1}
 function hitPen(p){if(p.frozen){toast('Frozen solid');return}if(Math.hypot(p.x-pl.x,p.y-pl.y)>REACH){toast('Too far away');return}sfx('hit');
- const deer=p.kind==='deer';p.hp=(p.hp==null?(deer?4:PEN_HITS):p.hp)-1;p.hurt=.3;p.flee=deer?3:2.5;p.t=0;
+ const deer=p.kind==='deer';swingP=0;p.hp=(p.hp==null?(deer?4:PEN_HITS):p.hp)-Math.floor(weaponDmg());p.hurt=.3;p.flee=deer?3:2.5;p.t=0;
  const P=scr(p.x,p.y),sy=P.y-p.z*K,cols=deer?['#8a5a34','#c89a66','#d8c9a8']:['#ffffff','#b6cbcf','#1a1c2c'];
  for(let n=0;n<8;n++)parts.push({x:P.x+(Math.random()-.5)*10,y:sy-6+(Math.random()-.5)*8,vx:(Math.random()-.5)*50,vy:-Math.random()*40,life:.5,c:cols[n%3]});
  if(p.hp<=0){pens=pens.filter(x=>x!==p);/* stays gone until you walk far away and come back */
@@ -1406,7 +1418,7 @@ for(const n in FURNSRC){const im=new Image();im.onload=()=>{FURN[n]=im;
   const d=x.getImageData(0,0,im.width,im.height);for(let q=0;q<d.data.length;q+=4){d.data[q]*=f;d.data[q+1]*=f;d.data[q+2]*=f}x.putImageData(d,0,0);FURN[n+sfx_]=c}};im.src=FURNSRC[n]}
 const FH=16;/* how tall the furnace stands: a cube on one square */
 /* pickaxes (16x16 art made for the game): hold one in your hotbar and blocks break faster. Trees aren't sped up */
-const PICKSRC={"pick_stone": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdklEQVR4XmNgGPKAEZcP0jNz/6PLzZw+GUM9VgNAmqXlFDDMfvroAYYhRLsAZiC6ISy4vABz7rxMO7BXTj5igBuCDJjwxSJMMz6A0wBkzUnTD+H0KlYDiNWMFYA0wzC6AmxRi+I0cmyGe4EczSCAEQb4AmxwAgDAADUn+6PXTAAAAABJRU5ErkJggg==", "pick_mv": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeElEQVR4XmNgGPKAEZcPWLyS/6PL/dk2F0M9VgNAmv/IKmOYzfL4LoYhRLsAZiC6ISy4vABz7rxMO7BX0h4ywA1BBkz4YhGmGR/AaQCy5qTph3B6FasBxGoGAQyT8WkGxw5aVKIYQIrNMAD3AjmaQQAjDPAF2OAEAH/vNStrfS0xAAAAAElFTkSuQmCC"},PICKI={};for(const k in PICKSRC){const im=new Image();im.src=PICKSRC[k];PICKI[k]=im}
+const PICKSRC={"pick_stone": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdklEQVR4XmNgGGjAiMsB6Zm5/9HlZk6fjKEeqwEgzdJyChhmP330AMMQol0AMxDdEBZcXoA5d16mHdgrJx8xwA1BBkz4IgGmGR/AaQCy5qTph3B6FasBxGrGCkCaYRhdAbaoRXEaOTbDvUCOZhDACAN8ATZMAQA/eDUnhaQj4wAAAABJRU5ErkJggg==", "pick_mv": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeElEQVR4XmNgGGjAiMsBLF7J/9Hl/mybi6EeqwEgzX9klTHMZnl8F8MQol0AMxDdEBZcXoA5d16mHdgraQ8Z4IYgAyZ8kQDTjA/gNABZc9L0Qzi9itUAYjWDAIbJ+DSDYwctKlEMIMVmGIB7gRzNIIARBvgCbJgCAABrNSsAyLZEAAAAAElFTkSuQmCC", "sword_stone": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAg0lEQVR4XmNgGFIgPTP3PwgjO5qJWB+ANErLKWAoJ8oAmOanjx4wzJw+mZEkF+DTDAIoLkD3IyHNIMCC7imQP2EBBWJjczYyQPEPCCAHFiHNGF4AAXOGi2CNxAKUMJiXaQeOY5ghyN7BBeBhANMMAknTDzEyMByChwVRAGQAsiEjCAAALfZGsRhI5V4AAAAASUVORK5CYII=", "sword_mv": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR4XmNgGFmAxSv5Pwgj+5qJ2CAAafwjq4yhnCgDYJpZHt9l+LNtLiNJLsCnGQRQXIDuR0KaQYAF3VMgf8ICCszG4mxkgOIfsIlIgUVIM4YXQGCW/G2wRmIBShjMy7QDxzHMEGTv4ALwMIBpBoGk6YcYGRgOwcMCH8AIRIhmCECP88EJAIttRGCDIMEAAAAAAElFTkSuQmCC"},PICKI={};for(const k in PICKSRC){const im=new Image();im.src=PICKSRC[k];PICKI[k]=im}
 const PICK_SPEED={pick_stone:2.2,pick_mv:3.2};/* (no wooden pickaxe any more) */
 const BRICKI=new Image();BRICKI.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAANklEQVR42mP88+8gAymAhYGBIZrNDVlo6a9deESYGEgEjKQ6iTGchZ0Yl8BFaO+k0VAaoqEEAEHgNezmlcB5AAAAAElFTkSuQmCC";/* brick item: a piece of the furnace's brick side */
 function furnFaces(g,X,Yt,fr,dir=1){const T=FURN.top,dn=fr?'d2':'d1';if(!T||!FURN[dn+'L']||!FURN.sideL)return false;g.imageSmoothingEnabled=false;
@@ -1654,7 +1666,7 @@ $('dice').addEventListener('click',()=>{wseedI.value=randSeed()});
 wseedI.addEventListener('input',()=>{const v=wseedI.value.replace(/\D/g,'');if(v!==wseedI.value)wseedI.value=v});/* digits only */
 function createWorld(){commitUser();
  const name=wnameI.value.trim().slice(0,24)||('World '+(data.worlds.length+1)),seed=wseedI.value.replace(/\D/g,'').slice(0,10)||randSeed();
- const w={gen:5,id:Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36),name,seed,created:Date.now(),played:Date.now()};
+ const w={gen:6,id:Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36),name,seed,created:Date.now(),played:Date.now()};
  if(seed==='1'&&!wnameI.value.trim())w.name='Test World';
  data.worlds.push(w);w.hp=10;w.th=10;wnameI.value='';wseedI.value='';loadWorld(w);closeMenu();
  if(seed==='1')testWorld();else toast('Seed: '+seed)}
@@ -1759,9 +1771,9 @@ $('sseed').addEventListener('input',()=>{const v=$('sseed').value.replace(/\D/g,
 $('screate').addEventListener('click',async()=>{commitUser();
  const name=$('sname').value.trim().slice(0,24)||((user||'Player')+"'s server"),seed=$('sseed').value.replace(/\D/g,'').slice(0,10)||randSeed(),pwh=await hashPw($('snewpw').value);
  smsg('Creating '+name+'...');
- try{const c=await sbc();const {data:id,error}=await c.rpc('fb_create_server2',{p_name:name,p_seed:seed,p_gen:5,p_token:acctToken||'',p_pw_hash:pwh});if(error)throw error;
+ try{const c=await sbc();const {data:id,error}=await c.rpc('fb_create_server2',{p_name:name,p_seed:seed,p_gen:6,p_token:acctToken||'',p_pw_hash:pwh});if(error)throw error;
   $('sname').value='';$('sseed').value='';$('snewpw').value='';
-  const w={srv:id,id:'srv-'+id,name,seed,gen:5,hp:10,th:10,pwh,created:Date.now()};data.worlds.push(w);loadWorld(w);smsg('');closeMenu();toast('Server made: friends can join it from the menu')}
+  const w={srv:id,id:'srv-'+id,name,seed,gen:6,hp:10,th:10,pwh,created:Date.now()};data.worlds.push(w);loadWorld(w);smsg('');closeMenu();toast('Server made: friends can join it from the menu')}
  catch(err){smsg('Could not create the server: '+(err.message||err))}});
 async function netJoin(w){
  const n={id:w.srv,pwh:w.pwh||'',seen:new Set(),pulled:0,ready:false,queue:[],chan:null,sendT:0,pollT:0,live:false,owner:'',ff:false,isOwner:false,hurtT:new Map()};net=n;others.clear();
@@ -1795,10 +1807,10 @@ function hitOther(k,o){const n=net;if(!n)return;
  if(!n.ff){toast('Friendly fire is off'+(n.isOwner?' (turn it on in the menu)':''));return}
  if(Math.hypot(o.x-pl.x,o.y-pl.y)>REACH){toast('Too far away');return}
  if(performance.now()-pvpT<400)return;pvpT=performance.now();swingP=0;sfx('hit');
- const s=inv[HOT0+sel],d=ok(s)&&PICK_SPEED[s.id]?1.5:1,dx=o.x-pl.x,dy=o.y-pl.y,L=Math.hypot(dx,dy)||1;
+ const d=weaponDmg(),dx=o.x-pl.x,dy=o.y-pl.y,L=Math.hypot(dx,dy)||1;
  try{n.chan.send({type:'broadcast',event:'hurt',payload:{to:k,from:uid,n:user||'Player',d,kx:+(dx/L).toFixed(2),ky:+(dy/L).toFixed(2)}})}catch(e){}}
 function gotHurt(n,q){if(!q||q.to!==uid||!n.ff||!cur||TEST())return;const now=performance.now();if(now-(n.hurtT.get(q.from)||0)<300)return;n.hurtT.set(q.from,now);
- const d=Math.min(1.5,Math.max(0,+q.d||0)),who=String(q.n||'Someone').slice(0,16);hp-=d;sfx('hit');hurtFlash=.35;
+ const d=Math.min(3,Math.max(0,+q.d||0)),who=String(q.n||'Someone').slice(0,16);hp-=d;sfx('hit');hurtFlash=.35;
  const kx=Math.max(-1,Math.min(1,+q.kx||0))*.5,ky=Math.max(-1,Math.min(1,+q.ky||0))*.5;if(!blocked(pl.x+kx,pl.y+ky))pl.x+=kx,pl.y+=ky;
  if(hp<=0){hp=10;th=10;spawn();pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),99);pl.h=0;pl.vz=0;toast(who+' knocked you out');saveProgress()}else toast(who+' hit you')}
 let hurtFlash=0;
@@ -2124,6 +2136,7 @@ function biomeAt(i,j){if(TESTW)return 'Test world';const t=tile(i,j);
  if(cont<.42)return t.g===5?'Iceberg':'Frozen ocean';
  const rv=fbm(i*.02+1300,j*.02+1300,SEED+131),rd=Math.abs(rv-.5),coast=s01((cont-.42)/.07);
  if(rd<.01&&coast>.6)return 'Frozen river';
+ if(GEN>=6&&tundraAt(i,j)>.5)return 'Flat tundra';
  const mreg=s01((fbm(i*.01+400,j*.01+400,SEED+77)-.48)/.14);
  if(t.base>=7||(mreg>.5&&t.base>=4))return 'Mountains';
  if(GEN>=3&&coast>.8&&rd>.03&&fbm(i*.03+2000,j*.03+2000,SEED+501)>.58)return 'Cliffs';
