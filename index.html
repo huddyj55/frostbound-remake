@@ -359,6 +359,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Penguins</b><span>Click a penguin 3 times to get raw meat. Pick the meat in your hotbar and right click to eat it.</span>
    <b>Swords</b><span>Make a stone sword from 2 stone and 1 wood, or a mervanum sword from 2 ingots and 1 wood. Swords hit harder: a stone sword does 2, a mervanum sword 3 (your hand and pickaxes do 1).</span>
    <b>Deer</b><span>Deer live in the snowy forests. They're shy and run if you get close. Click one 4 times for 2 or 3 raw meat.</span>
+   <b>Planks</b><span>In your bag, click wood: 1 wood makes 4 planks, a building block.</span>
    <b>Clay and bricks</b><span>Clay (orange) runs in veins through the stone underground. Next to a campfire or furnace, click clay in your bag to bake it into a brick. Bricks are also a building block: pick them in your hotbar and right click to build.</span>
    <b>Pickaxes</b><span>Hold one in your hotbar to break blocks faster. Wooden: 5 wood (1.6x faster). Stone: click stone, 3 stone + 2 wood (2.2x). Mervanum: click ingots, 3 ingots + 2 wood (3.2x).</span>
    <b>Furnace</b><span>In your bag, click your bricks: 8 bricks make a furnace. Pick it in your hotbar and right click the ground. Stand next to it and click raw mervanum in your bag to melt it into an ingot (a campfire isn't hot enough). Left click it to pick it back up.</span>
@@ -444,7 +445,16 @@ const MVSRC={rawT:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAA
 const MV={};for(const n in MVSRC){const im=new Image();im.onload=()=>{MV[n]=im;if(n==='mvS'){for(const [k,f] of [['mvL',.9],['mvR',.78]]){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,im.width,im.height);for(let q=0;q<d.data.length;q+=4){d.data[q]*=f;d.data[q+1]*=f;d.data[q+2]*=f}x.putImageData(d,0,0);MV[k]=c}}};im.src=MVSRC[n]}
 /* brick block: Kenji's furnace top (32x32) on top, a strip of the furnace's brick side (32x6) on the sides, shaded 90% / 78% */
 for(const [n,src] of [['brT',"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAW0lEQVR42mMMZ2H/z4AElv7axRDN5saADrCJk6IWlzgTwwADxj//Dv4fUAeEs7D/p3ewI4uPRgHjaC4YzQWjUTCaC0ZzwWgUjOaC0VwwGgWjuWA0F4xGwYjPBQDWFuibXIUrlgAAAABJRU5ErkJggg=="],['brS',"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAGCAYAAACij5zfAAAANElEQVR42mMMZ2H/zwAFS3/tYohmc2NAB7QUZ2IYYMD459/B/wPpABYGBga6Bzuy+GgUAAB/kyeIjVVlkwAAAABJRU5ErkJggg=="]]){const im=new Image();im.onload=()=>{MV[n]=im;if(n==='brS')for(const [k,f] of [['brL',.9],['brR',.78]]){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,im.width,im.height);for(let q=0;q<d.data.length;q+=4){d.data[q]*=f;d.data[q+1]*=f;d.data[q+2]*=f}x.putImageData(d,0,0);MV[k]=c}};im.src=src}
-const MVTEX={mvraw:['rawT','rawL','rawR'],mv:['mvT','mvL','mvR'],brick:['brT','brL','brR']};
+const MVTEX={mvraw:['rawT','rawL','rawR'],mv:['mvT','mvL','mvR']};
+/* whole blocks Kenji drew on the 32x22 block template (top, left side, right side), used pixel for pixel */
+const BLOCKART_SRC={"brick": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAABIUlEQVR4Xr1WQQ6CMBCkhqNc/I9v4DXGNxhf4xv8jxc9q9maMWXcbbdAnYQICJ3ZWTpt1y3AYbt7ybFgiC7MedkiPT9u1eP1NQIs4tP98hlmGKMbNUJcikvEx2FU6/AIyToAYlQIIr5m1DiiOuCtuFaY5shEgJfYqthqBQtNhUQB/yJmiJBeI/f22Ftx9hsRAc/XNQaK/OK89TV4gpyIQqsaQQtHMGaQSi2CFsRcUBSAHmmEco/d8QpjZ7X3JkEkRPKQ15FSDuD/bzApre5lKvBM4MQD2AlPMqYOpkKwZkQHEAwlId5WlFr0E0SMVsGkRbG6GFmOoIe53rPNpeU5uxrObQ2gVcxw7QcACa1cYGGOb8LePa77wRRrbskWYY1N6Rt1kUf+Xx1jdwAAAABJRU5ErkJggg==", "wood": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAAB0klEQVR4Xq2WvUoDQRSF78qi6UJQ8IdAyAMoNtpprxams/UHTGGt9dZaW0QQbe1iER9Au9gIPoAIkigoIZ2KsHJmucvsOLM7k/FASLI7M+ebc+9OQuShuH0Q4+WxBAWjTDaZBo1T5/WcJqjGZ9f3gn9/cymzDxcQK4AiYx+QXIAiY1WjgGgBbIzZjCWXwQUkA+BirNZdZ2oDIgBsjCEsqBrrymADB6FZx1o7y17PsY/gHTBAtVan9cWpzHousbqOhd/L8xNlAHAhHJ+g3bUFaxCXJmRIeMzMzpkBfr6/tAeMqalYpvsnl49Urnym42SAUN7qcFCiyek4jefm4V1QclPxu2pkMsb8134P7SZsYPzxFggP/p4CwIiopO0pGMg9YgJRk8AcFj4nMCQS5nKHzYtu2gcmgZwfQ0hNRDWGkGa1lv+M7LXuApEAIPB+3FiNuf4QKLksspAIrh9uz6dggMQ11JqBTWI/UQZ50FH7VoB0orrxbOAGGg76f45jVUlZicqV5A52rI7JALA2oisxUD6keDGddCnJSnbc1c7VArA4qvPmSuFpmZQu28Ry1CblArA4OjkR+blWpYvaJKs/JKo60VYsl4Sbz2bH/yok4vtj9guO2yLSr2PkqwAAAABJRU5ErkJggg==", "planks": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAAA30lEQVR4Xs1W0QkDIQz1wCU6Q3+6RwfoOrdOB+ge/ekMHaOHQiANib5oLH1wCIp5L88zJqUJPPbbp3wTIdI2stkive53dzzXBov49XzXPM6XUx09QiABKLEEIqQpYJTY44gqIIoYceRLwCriliNVwK+INUc2jVwqlohczzx4ZGANWvxcJun+0rgyY5lwLqRW5qsc4XHrEVDmkjDaEfUIuCWWEMKoI619U9ewJ6wnuJTqqUI0+u/wN+K/SrEEWiERq62+w1zgQIUgj48EJICAtl9IH0BwCegJ8RCHIKIpPQCe4NmrF3tm4wAAAABJRU5ErkJggg=="};
+const BLOCKART={};
+for(const [m,src] of Object.entries(BLOCKART_SRC)){const im=new Image();im.onload=()=>{
+ const part=(sx,sy,w,h,keep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,sx,sy,w,h,0,0,w,h);
+  /* keep only that face's pixels (the template's shape), so the faces don't overlap each other */
+  const d=g.getImageData(0,0,w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!keep(x+sx,y+sy))d.data[(y*w+x)*4+3]=0}g.putImageData(d,0,0);return c};
+ const inTop=(x,y)=>Math.abs(x+.5-16)/16+Math.abs(y+.5-8)/8<=1;
+ BLOCKART[m]={T:part(0,0,32,16,inTop),L:part(0,8,16,14,(x,y)=>!inTop(x,y)),R:part(16,8,16,14,(x,y)=>!inTop(x,y)),full:im}};im.src=src}
 const MVCOL={mvraw:{T:'rgb(132,136,142)',L:'rgb(119,122,128)',R:'rgb(103,106,111)'},mv:{T:'rgb(0,94,123)',L:'rgb(0,85,111)',R:'rgb(0,73,96)'},brick:{T:'rgb(83,0,0)',L:'rgb(75,0,0)',R:'rgb(65,0,0)'}};
 /* raw mervanum shows up in small clumps inside the stone, at least one layer under the top of the stone */
 /* clay: veins of Kenji's clay colour (208,134,70) running through the stone underground */
@@ -569,15 +579,30 @@ function gen2(i,j){
  return [l>=7?5:l>=4?4:coast<.35?2:3,l,tf]}
 function tundraAt(i,j){/* 0 = not tundra, 1 = deep in the tundra (with a soft edge where it meets other land) */
  return s01((fbm(i*.007+3100,j*.007+3100,SEED+901)-.6)/.05)}
+/* terrain version 7: just three biomes. Ice sea (flat frozen sea), plains (nearly flat) and hills: tall, rolling hills
+   that rise gently, never more than one block from one square to the next, so you can always walk up them */
+function hillShape(i,j){/* smooth, slow noise (2 layers) so the slopes stay gentle */
+ return vnoise(i*.011+5100,j*.011+5100,SEED+701)*.75+vnoise(i*.022+5200,j*.022+5200,SEED+702)*.25}/* low and slow: wide, long hills */
+function hillAmt(i,j){return s01((fbm(i*.005+4400,j*.005+4400,SEED+703)-.47)/.12)}/* 0 = plains, 1 = hill country */
+function gen7(i,j){
+ const cont=fbm(i*.006+50,j*.006+50,SEED+201);
+ if(cont<.42)return[cont<.38?0:1,0,'sea'];/* ice sea */
+ const coast=s01((cont-.42)/.08),ha=hillAmt(i,j);
+ const hgt=coast*(ha*Math.max(0,hillShape(i,j)-.25)*22+(1-ha)*(vnoise(i*.05+5300,j*.05+5300,SEED+704)>.7?1:0));
+ const l=cl(Math.floor(hgt),0,13);
+ return[l>=9?4:coast<.3?2:3,l,ha>.5||l>=3?'hills':'plains']}
 /* seed 1 is the test world: flat invisible floor at layer 0, nothing breaks, you can't die */
 let TESTW=false;const TEST=()=>TESTW;
+/* seed 2 is creative mode: a normal world, but you have every block and item, nothing runs out, blocks break instantly and you can't get hurt or cold */
+let CREATIVE=false;
 /* test world trees (you spawn at 0,0; the block row is at j=-3) */
 const TEST_TREES=new Set(['7,-3','-9,-4','-10,-2','-8,-1','-11,0','-9,1','10,1','12,2','11,4']);
 function tile(i,j){const k=i+','+j;let t=tiles.get(k);if(t)return t;
  if(TESTW){t={cave:0,g:3,o:TEST_TREES.has(k)?1:0,e:0,base:0,l:dug.get(k)||0,stone:-99,flat:true};tiles.set(k,t);return t}
  const e=fbm(i*.035,j*.035,SEED),m=fbm(i*.07+300,j*.07+300,SEED+99),h=hsh(i,j);
  let g,o=0,g2=null;
- if(GEN>=2){g2=gen2(i,j);g=g2[0]}
+ if(GEN>=7){g2=gen7(i,j);g=g2[0]}
+ else if(GEN>=2){g2=gen2(i,j);g=g2[0]}
  else if(e<.37)g=0;else if(e<.42)g=1;else if(e<.455)g=2;else if(e<.66)g=3;else if(e<.74)g=4;else g=5;
  if(g===3){if(m>.55&&h>.45)o=1;else if(h>.975)o=1}
  if(g===4){if(m>.6&&h>.6)o=2}
@@ -587,8 +612,9 @@ function tile(i,j){const k=i+','+j;let t=tiles.get(k);if(t)return t;
  const sh=Math.min(1,Math.max(0,(e-.5)/.15));const ramp=sh*sh*(3-2*sh);
  if(mt>.6)l=Math.min(10,l+Math.floor((mt-.6)*26*ramp))}
  if(l>4)o=0;/* no trees up on the mountains */
- if(g2&&g2[2]>.35)o=0;/* no trees in the flat tundra */
- const berg=!!(g2&&g2[0]===5&&fbm(i*.006+50,j*.006+50,SEED+201)<.42);if(berg)o=0;/* no trees on icebergs */
+ if(GEN<7&&g2&&g2[2]>.35)o=0;/* no trees in the flat tundra */
+ if(GEN>=7&&g2&&g2[2]==='plains')o=0;/* the plains are open: trees only grow in the hills */
+ const berg=!!(GEN<7&&g2&&g2[0]===5&&fbm(i*.006+50,j*.006+50,SEED+201)<.42);if(berg)o=0;/* no trees on icebergs */
  let base=l,cave=null;
  if(GEN>=4&&g>=2&&!berg){const cv=caveLayers(i,j,base);cave=cv.layers;if(cv.open!=null){base=cv.open;o=0}}/* a sinkhole drops the ground into the cave below */
  t={cave,g,o,e,base,l:base+(dug.get(k)||0),stone:g>=2&&!berg?base-(2+Math.floor(hsh(i,j,SEED+321)*3)):-99};/* icebergs are snow and ice all the way down */tiles.set(k,t);
@@ -656,7 +682,7 @@ function update(dt){
   if(stuckT>.25){/* stuck for a moment: move up to the nearest open space (a cave or tunnel counts), not all the way to the surface */
    stuckT=0;let L=zf+1;while(L<tile(i,j).l&&(solid(i,j,L)||solid(i,j,L+1)||!solid(i,j,L-1)))L++;pl.z=L;pl.vz=0;toast('You were stuck, so you were moved up')}
   else if(pl.z<tile(i,j).base-DIG_DEPTH-4){pl.z=groundAt(i,j,99);pl.vz=0;toast('You fell out of the world, so you were put back on top')}}
- pl.vz-=GRAVITY*dt;pl.h+=pl.vz*dt;if(pl.h<=0){pl.h=0;pl.vz=0}
+ {const wasUp=pl.h>0;pl.vz-=GRAVITY*dt;pl.h+=pl.vz*dt;if(pl.h<=0){if(wasUp)sfx('land');pl.h=0;pl.vz=0}}
  const moved=Math.hypot(pl.x-ox,pl.y-oy)/dt;
  pl.moving=moved>.3&&!(onIce&&!len);/* gliding with no keys held: legs stay still */
  if(ax||ay){if(Math.abs(ax)>=Math.abs(ay))pl.dir=ax>0?'right':'left';else pl.dir=ay>0?'down':'up'}
@@ -673,7 +699,7 @@ cv.addEventListener('pointerleave',()=>{ptr.on=false});
 let mineHeld=false,mine=null;
 /* pickaxe in your hand: held over your shoulder, and swung (wind up, strike) while you mine or chop */
 let swingP=-1;/* where you are in a swing, 0..1 (-1 = not swinging) */
-function toolUpdate(dt){if(mine||swingP>=0){swingP=(swingP<0?0:swingP)+dt*3.2;if(swingP>=1)swingP=mine?swingP%1:-1}}
+function toolUpdate(dt){if(swingP>=0&&swingP<.34&&swingP+dt*3.2>=.34)sfx('swing');if(mine||swingP>=0){swingP=(swingP<0?0:swingP)+dt*3.2;if(swingP>=1)swingP=mine?swingP%1:-1}}
 /* Kenji's pickaxe swing (3 frames, side view): pulled back (out of sight), raised, then forward. Drawn over the player:
    the hand moves from the body to the front, and the pickaxe pixels go next to it. Facing left it's mirrored */
 const TOOLF={"pick_stone": [[], [[9, 4, "#82878d"], [10, 4, "#82878d"], [11, 4, "#82878d"], [11, 5, "#9e693e"], [12, 5, "#82878d"], [10, 6, "#9e693e"], [12, 6, "#82878d"], [9, 7, "#9e693e"], [12, 7, "#82878d"], [8, 8, "#9e693e"]], [[10, 6, "#82878d"], [11, 7, "#82878d"], [12, 8, "#82878d"], [8, 9, "#9e693e"], [9, 9, "#9e693e"], [10, 9, "#9e693e"], [11, 9, "#9e693e"], [12, 9, "#82878d"], [12, 10, "#82878d"], [11, 11, "#82878d"], [10, 12, "#82878d"]]], "pick_mv": [[], [[9, 4, "#006786"], [10, 4, "#006786"], [11, 4, "#006786"], [11, 5, "#9e693e"], [12, 5, "#006786"], [10, 6, "#9e693e"], [12, 6, "#006786"], [9, 7, "#9e693e"], [12, 7, "#006786"], [8, 8, "#9e693e"]], [[10, 6, "#006786"], [11, 7, "#006786"], [12, 8, "#006786"], [8, 9, "#9e693e"], [9, 9, "#9e693e"], [10, 9, "#9e693e"], [11, 9, "#9e693e"], [12, 9, "#006786"], [12, 10, "#006786"], [11, 11, "#006786"], [10, 12, "#006786"]]], "sword_stone": [[], [[14, 1, "#82878d"], [15, 1, "#82878d"], [13, 2, "#82878d"], [14, 2, "#82878d"], [15, 2, "#82878d"], [12, 3, "#82878d"], [13, 3, "#82878d"], [14, 3, "#82878d"], [11, 4, "#82878d"], [12, 4, "#82878d"], [13, 4, "#82878d"], [8, 5, "#82878d"], [10, 5, "#82878d"], [11, 5, "#82878d"], [12, 5, "#82878d"], [9, 6, "#82878d"], [10, 6, "#82878d"], [11, 6, "#82878d"], [9, 7, "#9e693e"], [10, 7, "#82878d"], [8, 8, "#9e693e"], [11, 8, "#82878d"]], [[10, 7, "#82878d"], [10, 8, "#82878d"], [11, 8, "#82878d"], [12, 8, "#82878d"], [13, 8, "#82878d"], [14, 8, "#82878d"], [15, 8, "#82878d"], [8, 9, "#9e693e"], [9, 9, "#9e693e"], [10, 9, "#82878d"], [11, 9, "#82878d"], [12, 9, "#82878d"], [13, 9, "#82878d"], [14, 9, "#82878d"], [15, 9, "#82878d"], [10, 10, "#82878d"]]], "sword_mv": [[], [[14, 1, "#044a63"], [15, 1, "#044a63"], [13, 2, "#044a63"], [14, 2, "#044a63"], [15, 2, "#044a63"], [12, 3, "#044a63"], [13, 3, "#044a63"], [14, 3, "#044a63"], [11, 4, "#044a63"], [12, 4, "#044a63"], [13, 4, "#044a63"], [8, 5, "#044a63"], [10, 5, "#044a63"], [11, 5, "#044a63"], [12, 5, "#044a63"], [9, 6, "#044a63"], [10, 6, "#044a63"], [11, 6, "#044a63"], [9, 7, "#9e693e"], [10, 7, "#044a63"], [8, 8, "#9e693e"], [11, 8, "#044a63"]], [[10, 7, "#044a63"], [10, 8, "#044a63"], [11, 8, "#044a63"], [12, 8, "#044a63"], [13, 8, "#044a63"], [14, 8, "#044a63"], [15, 8, "#044a63"], [8, 9, "#9e693e"], [9, 9, "#9e693e"], [10, 9, "#044a63"], [11, 9, "#044a63"], [12, 9, "#044a63"], [13, 9, "#044a63"], [14, 9, "#044a63"], [15, 9, "#044a63"], [10, 10, "#044a63"]]]};
@@ -688,7 +714,7 @@ function drawTool(){const s=inv[HOT0+sel];if(!ok(s)||!TOOLF[s.id])return;
  /* holding it: raised. Swinging: back, raised, forward */
  const f=swingP>=0?Math.min(2,Math.floor(swingP*3)):1;
  const side=pl.dir==='right'||pl.dir==='left',base=sprite(side?'right':pl.dir,0);ctx.drawImage(toolOverlay(base,s.id,f,side),-5,-14)}/* facing you or away: the pickaxe is held at your side */
-const MINE_T={brick:.9,clay:.5,snow:.4,ice:.6,wood:.8,stone:.85,tree:1,mvraw:1.1,mv:1.3};/* seconds to break each kind */
+const MINE_T={planks:.7,brick:.9,clay:.5,snow:.4,ice:.6,wood:.8,stone:.85,tree:1,mvraw:1.1,mv:1.3};/* seconds to break each kind */
 const mineKey=h=>h.tree?'t'+h.i+','+h.j:h.i+','+h.j+','+h.L;
 const mineMat=h=>h.tree?'tree':matOf(h.i,h.j,h.L);
 function breakNow(h){if(TEST())return;if(!h.tree&&furnAt(h.i,h.j)&&(furnL.has(h.i+','+h.j)?h.L===furnLayer(h.i,h.j)-1:h.L>=tile(h.i,h.j).l-1)){toast('A furnace is standing there');return}const t=tile(h.i,h.j);sfx('break',h.tree?'tree':matOf(h.i,h.j,h.L));
@@ -696,13 +722,13 @@ function breakNow(h){if(TEST())return;if(!h.tree&&furnAt(h.i,h.j)&&(furnL.has(h.
  if(h.L>=t.l-1){if(breakableGround(h.i,h.j))dig(h.i,h.j);else toast('Too deep')}
  else cut(h.i,h.j,h.L)}/* a block lower down in a wall: cut a window */
 function mineBits(h,n){/* little chips fly off while you break it, in the block's own colour */
- const m=mineMat(h),c=m==='tree'?['#10782d','#9a5a3c']:m==='wood'&&WOOD?['rgb('+WOOD.rgb.join(',')+')']:m==='stone'?['#84888e','#6c7075']:m==='clay'?['#d08646','#a26937']:m==='brick'?['#530000','#fffdc0']:m==='mvraw'?['#84888e','#00698a','#003647']:m==='mv'?['#00698a','#005e7b']:m==='ice'&&SPR&&SPR.iceRGB?['rgb('+SPR.iceRGB.join(',')+')','#ffffff']:['#ffffff','#e4eef2'];
+ const m=mineMat(h),c=m==='tree'?['#10782d','#9a5a3c']:m==='wood'&&WOOD?['rgb('+WOOD.rgb.join(',')+')']:m==='stone'?['#84888e','#6c7075']:m==='clay'?['#d08646','#a26937']:m==='brick'?['#760c12','#feffc3']:m==='planks'?['#b58057','#8a503e']:m==='mvraw'?['#84888e','#00698a','#003647']:m==='mv'?['#00698a','#005e7b']:m==='ice'&&SPR&&SPR.iceRGB?['rgb('+SPR.iceRGB.join(',')+')','#ffffff']:['#ffffff','#e4eef2'];
  const P=scr(h.i+.5,h.j+.5),y=h.tree?P.y-tile(h.i,h.j).l*K-8:P.y-(h.L+.5)*K;
  for(let q=0;q<n;q++)parts.push({x:P.x+(Math.random()-.5)*14,y:y+(Math.random()-.5)*6,vx:(Math.random()-.5)*40,vy:-Math.random()*30,life:.35,c:c[q%c.length]})}
 function mineUpdate(dt){toolUpdate(dt);if(!mineHeld||menuOpen||invOpen||TEST()){mine=null;return}
  const h=hov;if(!h||!inReach(h)||(h.radial&&h.open)){mine=null;return}
  if(!h.tree&&!(h.L<tile(h.i,h.j).l-1||breakableGround(h.i,h.j))){mine=null;return}
- const k=mineKey(h);if(!mine||mine.key!==k){const s=inv[HOT0+sel],sp=!h.tree&&ok(s)&&PICK_SPEED[s.id]||1;mine={key:k,h,t:0,need:(MINE_T[mineMat(h)]||.5)/sp,pt:0}}/* a pickaxe in your hand breaks blocks faster */
+ const k=mineKey(h);if(!mine||mine.key!==k){const s=inv[HOT0+sel],sp=!h.tree&&ok(s)&&PICK_SPEED[s.id]||1;mine={key:k,h,t:0,need:CREATIVE?.05:(MINE_T[mineMat(h)]||.5)/sp,pt:0}}/* creative: blocks break at once *//* a pickaxe in your hand breaks blocks faster */
  mine.t+=dt;mine.pt-=dt;if(mine.pt<=0){mine.pt=.12;mineBits(h,2);sfx('mine',mineMat(h))}
  if(mine.t>=mine.need){const hh=mine.h;mine=null;mineBits(hh,6);
   /* the block under your own feet: after it breaks you have to click again, so holding the button can't dig you straight down through the floor */
@@ -785,6 +811,10 @@ function worldPress(p,button){const e={button};
  /* jump, then right click on yourself (or the spot you're standing on): a block goes under your feet and you land on it */
  if(e.button===2&&pl.h>2){const P=scr(pl.x,pl.y),px=P.x+lastOX,py=P.y-pl.z*K-pl.h+lastOY;/* pl.h is the hop height in pixels */
   if((Math.abs(p.x-px)<=14&&p.y>=py-28&&p.y<=py+10)||(h&&!h.tree&&meIn(h.i,h.j))){placeUnder();return}}
+ /* hitting an animal or a player: clicking anywhere on the square they're standing on counts (you don't have to hit their exact pixels) */
+ if(e.button===0&&h&&!h.tree){const onIt=(x,y,z)=>Math.floor(x)===h.i&&Math.floor(y)===h.j&&Math.abs(z-(h.L+1))<1.6;
+  const pg=pens.find(q=>onIt(q.x,q.y,q.z));if(pg){hitPen(pg);return}
+  if(net)for(const [k2,o] of others)if(onIt(o.x,o.y,o.z)){hitOther(k2,o);return}}
  if(!h)return;
  if(h.tree&&e.button!==0)return;
  if(h.radial&&e.button===2){radialClick(h);return}/* underground: right click yourself to climb up a block */
@@ -895,7 +925,7 @@ function addAt(i,j,L){if(TEST()){toast('You can\'t build in the test world');ret
  burst(i,j,-(L+.5)*K,12);toast('Block placed');sfx('place');saveProgress()}
 /* the spot a right click on h would build in (same rules as the right click itself), or null */
 function buildTarget(h){if(!h||h.tree||h.near||TEST()||mineHeld||!inReach(h))return null;
- const s=inv[HOT0+sel];if(ok(s)&&!(s.id==='snow'||s.id==='stone'||s.id==='ice'||s.id==='wood'||s.id==='mvraw'||s.id==='mv'||s.id==='clay'||s.id==='brick'))return null;/* holding food, a fire...: right click does something else */
+ const s=inv[HOT0+sel];if(ok(s)&&!(s.id==='snow'||s.id==='stone'||s.id==='ice'||s.id==='wood'||s.id==='mvraw'||s.id==='mv'||s.id==='clay'||s.id==='brick'||s.id==='planks'))return null;/* holding food, a fire...: right click does something else */
  const t=tile(h.i,h.j);
  if(h.face==='top'){if(h.L>=t.l-1){if(objAt(h.i,h.j)||fires.has(h.i+','+h.j)||furnAt(h.i,h.j))return null;const L=buildOff>0?t.l+buildOff:t.l;return L>=BUILD_TOP?null:{i:h.i,j:h.j,L,g:t.l}}
   return meIn(h.i,h.j)&&h.L+1>=pl.z-.5&&h.L+1<pl.z+2.5?null:{i:h.i,j:h.j,L:h.L+1,g:h.L+1}}
@@ -967,8 +997,12 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
   if(!gh&&UG!==null&&sealed(i,j,L)){/* underground (in a cave or hole), blocks that don't touch air are just black */
    if(r)shape('#000',[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);if(d)shape('#000',[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);if(top)shape('#000',[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8]);continue}
   const C=blockCols(),cm=m==='clay'?CLAYC:C[wd?'wood':m==='ice'?'ice':st?'stone':'snow']||C.snow;
-  const mt=MVTEX[m];
-  if(mt){/* mervanum: your pixel art mapped onto the block faces */const cc=MVCOL[m],tx=MV[mt[0]],lx=MV[mt[1]],rx=MV[mt[2]];
+  const ba=BLOCKART[m];
+  if(ba){/* Kenji's drawn blocks: each face exactly as he drew it */
+   if(r)ctx.drawImage(ba.R,X,Yv+8);if(d)ctx.drawImage(ba.L,X-16,Yv+8);
+   if(top){const tm=cut0?m:topMatOf(i,j,L),bt=BLOCKART[tm];if(bt)ctx.drawImage(bt.T,X-16,Yv);else{const ct=C[tm==='stone'?'stone':tm==='ice'?'ice':'snow']||C.snow;shape(ct.T,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8])}}}
+  const mt=ba?null:MVTEX[m];
+  if(ba){}else if(mt){/* mervanum: your pixel art mapped onto the block faces */const cc=MVCOL[m],tx=MV[mt[0]],lx=MV[mt[1]],rx=MV[mt[2]];
    if(r){shape(cc.R,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);if(rx){const u=16/rx.width;artFace(rx,u,-u/2,0,K/rx.height,X,Yv+16)}}
    if(d){shape(cc.L,[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);if(lx){const u=16/lx.width;artFace(lx,u,u/2,0,K/lx.height,X-16,Yv+8)}}
    if(top){shape(cc.T,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8]);if(tx){const u=16/tx.width;artFace(tx,u,u/2,-u,u/2,X,Yv)}}}/* the picture is fitted to the face, whatever its size */
@@ -1093,10 +1127,15 @@ function draw(){
  hov=ptr.on&&!menuOpen?pickAt(ptr.x-ox,ptr.y-oy):null;
  ctx.translate(ox,oy);
  const ci=Math.floor(pl.x),cj=Math.floor(pl.y),R=30,items=[];fireLights=[];
+ /* the same for animals and other players: the squares around them that aren't higher than their feet get drawn before them */
+ const lowKey=new Map();
+ for(const c of [...pens,...others.values()]){const a=Math.floor(c.x),b=Math.floor(c.y),key=c.x+c.y-1.6;if(Math.abs(a-ci)>R||Math.abs(b-cj)>R)continue;
+  for(let jj=b-2;jj<=b+2;jj++)for(let ii=a-2;ii<=a+2;ii++){const l=tile(ii,jj).l;if((ii===a&&jj===b&&l<=c.z+1.1)||l<=c.z+.05){const k=ii+','+jj,o=lowKey.get(k);if(o===undefined||key<o)lowKey.set(k,key)}}}
  for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++){const X=(i-j)*16,Y=(i+j)*8;if(X+ox<-24||X+ox>W+24||Y+oy<-(DIG_DEPTH+4)*K-20||Y+oy>H+(BUILD_TOP+2)*K+20)continue;/* room for tall towers and deep pits */
   /* a ground square right by you that isn't higher than your feet can never be in front of you: draw it first, so it can't cover your feet for a moment as you walk */
   const nearLow=(i===ci&&j===cj&&tile(i,j).l<=pl.z+1.1)/* the square you're stepping onto, even while you're still rising onto it */||(Math.abs(i+.5-pl.x)<2.5&&Math.abs(j+.5-pl.y)<2.5&&tile(i,j).l<=pl.z+.05);
-  items.push([nearLow?Math.min(i+j,pl.x+pl.y-1.6):i+j,0,i,j,X,Y]);const o=objAt(i,j);if(o)items.push([i+j+.999,1,i,j,X,Y,o]);
+  const lk=lowKey.get(i+','+j);let tk=nearLow?Math.min(i+j,pl.x+pl.y-1.6):i+j;if(lk!==undefined)tk=Math.min(tk,lk);
+  items.push([tk,0,i,j,X,Y]);const o=objAt(i,j);if(o)items.push([i+j+.999,1,i,j,X,Y,o]);
   if(fires.has(i+','+j)){items.push([i+j+.998,5,i,j,X,Y]);fireLights.push([X+ox,Y-fireLayer(i,j)*K+oy+4])}
   if(furnaces.has(i+','+j)){items.push([i+j+.997,7,i,j,X,Y]);fireLights.push([X-8+ox,Y-furnLayer(i,j)*K+4+oy])}}
  items.push([pl.x+pl.y-.501,3],[pl.x+pl.y-.5,2]);/* -.5: blocks right next to you in front (like tunnel walls) count as in front */
@@ -1160,7 +1199,7 @@ const INVIMG=new Image();INVIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEU
 const SLOTS=[];for(let r=0;r<10;r++)for(let c=0;c<7;c++)SLOTS.push([6+c*18,6+r*18]);
 for(let r=0;r<10;r++)for(let c=0;c<3;c++)SLOTS.push([142+c*18,6+r*18]);
 const STACK=32;
-const ITEMS={snow:'Snow block',stone:'Stone block',ice:'Ice block',wood:'Wood',mvraw:'Mervanum ore',rod:'Fishing rod',furnace:'Furnace',pick_stone:'Stone pickaxe',pick_mv:'Mervanum pickaxe',sword_stone:'Stone sword',sword_mv:'Mervanum sword',clay:'Clay',brick:'Brick',mvchunk:'Raw mervanum',ingot:'Mervanum ingot',mv:'Mervanum block',meat:'Raw meat',fish:'Raw fish',fire:'Campfire'};
+const ITEMS={planks:'Planks',snow:'Snow block',stone:'Stone block',ice:'Ice block',wood:'Wood',mvraw:'Mervanum ore',rod:'Fishing rod',furnace:'Furnace',pick_stone:'Stone pickaxe',pick_mv:'Mervanum pickaxe',sword_stone:'Stone sword',sword_mv:'Mervanum sword',clay:'Clay',brick:'Brick',mvchunk:'Raw mervanum',ingot:'Mervanum ingot',mv:'Mervanum block',meat:'Raw meat',fish:'Raw fish',fire:'Campfire'};
 const LOG=new Image();LOG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAGCAYAAADKfB7nAAAAXUlEQVR4XmNkgID/UJpUwMgI0hykKsSgKCZAUHPv0XsMT1dVMWzfcIjBM8COQTqsjYEFpuv+qw8EDYABkGaQISDARLQuHADuAmK8wHD7HdgYmBcYlh1hAIUBRYEIAL9sGED0b4XqAAAAAElFTkSuQmCC";/* Kenji's log art, cut to the log and shrunk to 16x6 */
 /* Kenji's raw meat art (6x6), drawn 2x in the slots */
 const MEAT=new Image();MEAT.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGCAYAAADgzO9IAAAAPklEQVR4XmNkYGBg6Aqw+w+iQaBswyFGEM0IErR/8AsmznBQgQ0syQQXQQMYEiDdIFOYQNpA2tEB2CJsDgAA07YWClJ03eAAAAAASUVORK5CYII=";
@@ -1171,7 +1210,7 @@ let inv=newInv(),held_=null,invOpen=false,invMouse=null;
 const icv=document.getElementById('inv'),ictx=icv.getContext('2d'),invwrap=document.getElementById('invwrap'),invtip=document.getElementById('invtip');
 const ok=s=>s&&ITEMS[s.id]&&s.n>0;
 const ORDER=[...Array(HOTN).keys()].map(k=>HOT0+k).concat([...Array(SLOTS.length).keys()].filter(q=>q<HOT0||q>=HOT0+HOTN));/* hotbar fills first */
-function give(id,n){let left=n;
+function give(id,n,force){if(CREATIVE&&!force)return 0;/* creative: you already have everything, so drops don't fill your bag */let left=n;
  for(const q of ORDER){const s=inv[q];if(left&&ok(s)&&s.id===id&&s.n<STACK){const a=Math.min(STACK-s.n,left);s.n+=a;left-=a}}
  for(const q of ORDER)if(left&&!ok(inv[q])){const a=Math.min(STACK,left);inv[q]={id,n:a};left-=a}
  if(left)toast('Bag full');if(invOpen)drawInv()}
@@ -1181,9 +1220,9 @@ function toHotbar(id){let q=-1;for(let k=0;k<HOTN;k++)if(ok(inv[HOT0+k])&&inv[HO
   if(e==null||from<0)return false;inv[e]=inv[from];inv[from]=null;q=e}
  sel=q-HOT0;if(invOpen)drawInv();return true}
 const count=id=>inv.reduce((a,s)=>a+(ok(s)&&s.id===id?s.n:0),0);
-function take(id){for(let q=inv.length-1;q>=0;q--){const s=inv[q];if(ok(s)&&s.id===id){if(--s.n<=0)inv[q]=null;return true}}return false}
+function take(id){if(CREATIVE)return true;/* creative: nothing gets used up */for(let q=inv.length-1;q>=0;q--){const s=inv[q];if(ok(s)&&s.id===id){if(--s.n<=0)inv[q]=null;return true}}return false}
 /* placing or filling uses a snow block, or a stone one if you have no snow */
-const BLOCK_IDS=['snow','stone','ice','wood','mvraw','mv','clay','brick'];
+const BLOCK_IDS=['snow','stone','ice','wood','mvraw','mv','clay','brick','planks'];
 /* can you build right now? You need a block picked in your hotbar, or an empty hand and some snow or stone in your bag.
    Holding anything else (a furnace, a pickaxe, food...) never puts down a snow block */
 function buildOK(){const s=inv[HOT0+sel];if(ok(s))return BLOCK_IDS.includes(s.id)||(toast(ITEMS[s.id]?'You can\'t build with '+ITEMS[s.id].toLowerCase()+'. Pick a block in your hotbar':'Pick a block in your hotbar'),false);
@@ -1191,7 +1230,7 @@ function buildOK(){const s=inv[HOT0+sel];if(ok(s))return BLOCK_IDS.includes(s.id
  const q=[...Array(HOTN).keys()].find(k=>ok(inv[HOT0+k])&&(inv[HOT0+k].id==='furnace'||inv[HOT0+k].id==='fire'));
  toast(q!=null?'To put down your '+ITEMS[inv[HOT0+q].id].toLowerCase()+', pick it in your hotbar (press '+(q+1)+')':'You have no blocks. Dig some snow first');return false}
 function useBlock(){/* uses the block picked in your hotbar; with an empty hand, snow then stone from the bag */
- const s=inv[HOT0+sel];if(ok(s)&&(s.id==='snow'||s.id==='stone'||s.id==='ice'||s.id==='wood'||s.id==='mvraw'||s.id==='mv'||s.id==='clay'||s.id==='brick')){const m=s.id;if(--s.n<=0)inv[HOT0+sel]=null;if(invOpen)drawInv();return m}
+ const s=inv[HOT0+sel];if(ok(s)&&(s.id==='snow'||s.id==='stone'||s.id==='ice'||s.id==='wood'||s.id==='mvraw'||s.id==='mv'||s.id==='clay'||s.id==='brick'||s.id==='planks')){const m=s.id;if(!CREATIVE&&--s.n<=0)inv[HOT0+sel]=null;if(invOpen)drawInv();return m}
  if(take('snow'))return 'snow';if(take('stone'))return 'stone';return null}
 /* block icons (snow, stone, ice): a little block built from the game's own top and side pictures, made once and shrunk to 16x16 */
 const BICON={};
@@ -1219,6 +1258,7 @@ function icon(id,x,y,c=ictx){/* item pictures come from your own art, scaled dow
  else if(id==='wood'&&LOG.complete)c.drawImage(LOG,x,y+5);
  else if(PICKI[id]){if(PICKI[id].complete)c.drawImage(PICKI[id],x,y)}
  else if(id==='clay'){if(!BICON.clay){const cc=document.createElement('canvas');cc.width=cc.height=16;const g=cc.getContext('2d');const P=(col,pts)=>{g.fillStyle=col;g.beginPath();g.moveTo(pts[0],pts[1]);for(let k=2;k<pts.length;k+=2)g.lineTo(pts[k],pts[k+1]);g.closePath();g.fill()};P(CLAYC.T,[8,1,15,4.5,8,8,1,4.5]);P(CLAYC.L,[1,4.5,8,8,8,15,1,11.5]);P(CLAYC.R,[8,8,15,4.5,15,11.5,8,15]);BICON.clay=cc}c.drawImage(BICON.clay,x,y)}
+ else if((id==='brick'||id==='planks')&&BLOCKART[id]){c.save();c.imageSmoothingEnabled=false;c.drawImage(BLOCKART[id].full,x,y+2,16,11);c.restore()}/* his block, half size */
  else if(id==='brick'&&BRICKI.complete)c.drawImage(BRICKI,x,y)
  else if(id==='furnace'&&furnIcon()){c.drawImage(BICON.furnace,x,y,16,16)}
  else if(id==='rod'&&LOG.complete){/* fishing rod: your log art, tipped on its side (until you draw a rod) */for(let k=0;k<14;k++)c.drawImage(LOG,k+1,2,1,2,x+1+k,y+13-k,1,2)}/* a diagonal stick made of 1-pixel slices of your log, no stretching */
@@ -1241,7 +1281,7 @@ function drawInv(){ictx.clearRect(0,0,200,190);ictx.imageSmoothingEnabled=false;
 function fitInv(){const s=Math.max(1,Math.floor(Math.min(innerWidth*.94/200,innerHeight*.9/190)));icv.style.width=200*s+'px';icv.style.height=190*s+'px'}
 addEventListener('resize',fitInv);
 function openInv(){if(!cur||menuOpen)return;invOpen=true;for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;fitInv();invwrap.classList.add('open');drawInv()}
-function closeInv(){if(!invOpen)return;closeCraft();if(held_){give(held_.id,held_.n);held_=null}invOpen=false;invMouse=null;hotMouse=null;invwrap.classList.remove('open');invtip.style.display='none';saveProgress();cv.focus()}
+function closeInv(){if(!invOpen)return;closeCraft();if(held_){give(held_.id,held_.n,true);held_=null}invOpen=false;invMouse=null;hotMouse=null;invwrap.classList.remove('open');invtip.style.display='none';saveProgress();cv.focus()}
 INVIMG.onload=()=>{if(invOpen)drawInv()};
 function invXY(e){const r=icv.getBoundingClientRect();return{x:(e.clientX-r.left)*200/r.width,y:(e.clientY-r.top)*190/r.height,cx:e.clientX,cy:e.clientY}}
 icv.addEventListener('pointermove',e=>{invMouse=invXY(e);drawInv()});
@@ -1253,7 +1293,7 @@ icv.addEventListener('pointerdown',e=>{e.preventDefault();invMouse=invXY(e);cons
  if(q>=0&&e.button===0&&!held_&&ok(inv[q])&&recipesOf(inv[q].id).length){openCraft(q,e.clientX,e.clientY);return}
  closeCraft();if(q>=0)slotClick(q,e.button===2);drawInv()});
 /* what you can make: click the item in your bag */
-const RECIPE={wood:[{out:'fire',n:3,what:'wood',msg:'Made a campfire'},{out:'rod',n:2,what:'wood',msg:'Made a fishing rod'}],
+const RECIPE={wood:[{out:'planks',n:1,make:4,what:'wood',msg:'Made 4 planks'},{out:'fire',n:3,what:'wood',msg:'Made a campfire'},{out:'rod',n:2,what:'wood',msg:'Made a fishing rod'}],
  stone:[{out:'pick_stone',n:3,what:'stone',also:[{id:'wood',n:2}],msg:'Made a stone pickaxe'},{out:'sword_stone',n:2,what:'stone',also:[{id:'wood',n:1}],msg:'Made a stone sword'}],clay:{out:'brick',n:1,what:'clay',msg:'Baked a brick',heat:true},brick:{out:'furnace',n:8,what:'bricks',msg:'Made a furnace'},mvchunk:{out:'ingot',n:1,what:'raw mervanum',msg:'Smelted a mervanum ingot',furnace:true},ingot:[{out:'mv',n:3,what:'mervanum ingots',msg:'Made a mervanum block'},{out:'pick_mv',n:3,what:'mervanum ingots',also:[{id:'wood',n:2}],msg:'Made a mervanum pickaxe'},{out:'sword_mv',n:2,what:'mervanum ingots',also:[{id:'wood',n:1}],msg:'Made a mervanum sword'}]};
 let craftSlot=-1;
 const recipesOf=id=>RECIPE[id]?[].concat(RECIPE[id]):[];
@@ -1273,7 +1313,7 @@ let craftXY=[0,0];
 const nearOk=R=>(!R.fire||nearFire())&&(!R.furnace||nearFurnace())&&(!R.heat||nearFire()||nearFurnace());
 const canMake=(id,R)=>count(id)>=R.n&&(R.also||[]).every(a=>count(a.id)>=a.n)&&nearOk(R);
 const alsoTxt=R=>(R.also||[]).map(a=>' + '+a.n+' '+(ITEMS[a.id]||a.id).toLowerCase()).join('');
-function makeIt(id,R){if(!canMake(id,R))return false;for(let n=0;n<R.n;n++)take(id);for(const a of R.also||[])for(let n=0;n<a.n;n++)take(a.id);give(R.out,1);
+function makeIt(id,R){if(!canMake(id,R))return false;for(let n=0;n<R.n;n++)take(id);for(const a of R.also||[])for(let n=0;n<a.n;n++)take(a.id);give(R.out,R.make||1);
  const hb=(R.out==='fire'||R.out==='furnace'||R.out==='rod'||PICK_SPEED[R.out])&&toHotbar(R.out);/* things you place or use go straight into your hotbar, picked */
  toast(R.msg+(hb?' (picked in your hotbar)':''));sfx('craft');
  /* the crafting box stays open (with the new counts) so you can keep making things */
@@ -1332,7 +1372,7 @@ function sheltered(){const i=Math.floor(pl.x),j=Math.floor(pl.y),t=tile(i,j);for
  for(const [di,dj] of [[1,0],[0,1],[-1,0],[0,-1]]){const n=tile(i+di,j+dj);for(let L=Math.ceil(pl.z)+2;L<n.l;L++)if(solid(i+di,j+dj,L)&&!solid(i+di,j+dj,L-1))return true}
  return false}
 let wasWarm=false;
-function stats(dt){if(TEST()){hp=10;th=10;return}const night=Math.max(0,-Math.cos(dayT*Math.PI*2)),fire=nearFire(),warm=fire||sheltered();
+function stats(dt){if(TEST()||CREATIVE){hp=10;th=10;return}const night=Math.max(0,-Math.cos(dayT*Math.PI*2)),fire=nearFire(),warm=fire||sheltered();
  if(warm)th=Math.min(10,th+dt/4);else th=Math.max(0,th-dt*(1+night*2)*(1+bliz*2.5)/30);/* a blizzard makes you cold much faster */
  if(warm&&!wasWarm&&th<9.5)toast(fire?'Warming up by the fire':'Warming up under the roof');wasWarm=warm;
  if(th<=0)hp-=dt/6;else if(th>5&&hp<10)hp=Math.min(10,hp+dt/20);
@@ -1569,12 +1609,19 @@ function saveProgress(){if(!cur)return;cur.upd=Date.now();cur.x=pl.x;cur.y=pl.y;
  if(!cur.srv){cur.broken=[...broken];cur.dug=[...dug];cur.cuts=[...cuts];cur.fires=[...fires];cur.fireL=[...fireL];cur.furnL=[...furnL];cur.furn=[...furnaces];cur.furnD=[...furnDir];cur.mats=[...mats];cur.fills=[...fills]}cur.inv=inv;cur.hp=hp;cur.th=th;saveData()}
 const updateWho=()=>{who.textContent=(user||'Guest')+(cur?' \u00b7 '+cur.name+(cur.srv?' (server)':''):'')};
 
-function loadWorld(w){netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cuts=[];w.fires=[];w.fireL=[];w.furnL=[];w.furn=[];w.furnD=[];w.mats=[];w.fills=[]}/* a server's world comes from the server */cur=w;TESTW=String(w.seed)==='1';GEN=w.gen||1;fires=new Set(Array.isArray(w.fires)?w.fires:[]);fireL=new Map(Array.isArray(w.fireL)?w.fireL:[]);furnL=new Map(Array.isArray(w.furnL)?w.furnL:[]);if(TESTW&&fires.delete('8,-3'))fires.add('11,-3');furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);furnDir=new Map(Array.isArray(w.furnD)?w.furnD:[]);if(TESTW)furnaces.add('13,-3');/* the test world shows a furnace at the end of its row */fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tiles.clear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(x&&x.id==='pick_wood'){x={id:'wood',n:5*(x.n||1)}}/* wooden pickaxes are gone: you get the wood back */if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
+function loadWorld(w){netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cuts=[];w.fires=[];w.fireL=[];w.furnL=[];w.furn=[];w.furnD=[];w.mats=[];w.fills=[]}/* a server's world comes from the server */cur=w;TESTW=String(w.seed)==='1';CREATIVE=String(w.seed)==='2'&&!w.srv;GEN=w.gen||1;fires=new Set(Array.isArray(w.fires)?w.fires:[]);fireL=new Map(Array.isArray(w.fireL)?w.fireL:[]);furnL=new Map(Array.isArray(w.furnL)?w.furnL:[]);if(TESTW&&fires.delete('8,-3'))fires.add('11,-3');furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);furnDir=new Map(Array.isArray(w.furnD)?w.furnD:[]);if(TESTW)furnaces.add('13,-3');/* the test world shows a furnace at the end of its row */fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tiles.clear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(x&&x.id==='pick_wood'){x={id:'wood',n:5*(x.n||1)}}/* wooden pickaxes are gone: you get the wood back */if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
   /* older saves kept the hotbar separately (slots 100-108): move those items into the right side */
   w.inv.slice(SLOTS.length).forEach((x,k)=>{if(ok(x)){if(!ok(inv[HOT0+k]))inv[HOT0+k]=x;else give(x.id,x.n)}})}held_=null;hp=typeof w.hp==='number'?w.hp:10;th=typeof w.th==='number'?w.th:10;pl.vx=pl.vy=0;pl.h=0;pl.vz=0;
  if(typeof w.x==='number'&&typeof w.y==='number'){pl.x=w.x;pl.y=w.y;if(hit(pl.x,pl.y))spawn()}else spawn();
  pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),typeof w.z==='number'?w.z:99);if(typeof w.z==='number'&&pl.z>w.z+1.01)pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),99);/* saved spot got filled in: stand on top */dayT=typeof w.dayT==='number'?w.dayT:.3;lastMini='';
+ if(CREATIVE)creativeBag();
  data.last=w.srv||w.guest?null:w.id;w.played=Date.now();saveData();updateWho();if(w.srv)netJoin(w)}
+/* creative mode: a full stack of everything; blocks in the hotbar first */
+const CREATIVE_HOT=['snow','stone','ice','wood','planks','brick','clay','mv','mvraw'];
+function creativeBag(){inv.fill(null);
+ CREATIVE_HOT.forEach((id,q)=>{inv[HOT0+q]={id,n:STACK}});
+ let q=0;for(const id of Object.keys(ITEMS)){if(CREATIVE_HOT.includes(id))continue;while(q<HOT0&&inv[q])q++;if(q>=HOT0)break;inv[q]={id,n:STACK}}
+ hp=10;th=10;setTimeout(()=>{if(CREATIVE)toast('Creative mode: every block and item, nothing runs out, and you can\'t get hurt or cold')},900)}
 function setUser(n){saveProgress();user=n;store.set('frostbound:user',user);loadData();cur=null;skinsLoad();skinsSync();cloudPull();updateWho();renderMenu()}
 function commitUser(){}/* your name is your account name now */
 
@@ -1666,7 +1713,7 @@ $('dice').addEventListener('click',()=>{wseedI.value=randSeed()});
 wseedI.addEventListener('input',()=>{const v=wseedI.value.replace(/\D/g,'');if(v!==wseedI.value)wseedI.value=v});/* digits only */
 function createWorld(){commitUser();
  const name=wnameI.value.trim().slice(0,24)||('World '+(data.worlds.length+1)),seed=wseedI.value.replace(/\D/g,'').slice(0,10)||randSeed();
- const w={gen:6,id:Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36),name,seed,created:Date.now(),played:Date.now()};
+ const w={gen:7,id:Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36),name,seed,created:Date.now(),played:Date.now()};
  if(seed==='1'&&!wnameI.value.trim())w.name='Test World';
  data.worlds.push(w);w.hp=10;w.th=10;wnameI.value='';wseedI.value='';loadWorld(w);closeMenu();
  if(seed==='1')testWorld();else toast('Seed: '+seed)}
@@ -1771,9 +1818,9 @@ $('sseed').addEventListener('input',()=>{const v=$('sseed').value.replace(/\D/g,
 $('screate').addEventListener('click',async()=>{commitUser();
  const name=$('sname').value.trim().slice(0,24)||((user||'Player')+"'s server"),seed=$('sseed').value.replace(/\D/g,'').slice(0,10)||randSeed(),pwh=await hashPw($('snewpw').value);
  smsg('Creating '+name+'...');
- try{const c=await sbc();const {data:id,error}=await c.rpc('fb_create_server2',{p_name:name,p_seed:seed,p_gen:6,p_token:acctToken||'',p_pw_hash:pwh});if(error)throw error;
+ try{const c=await sbc();const {data:id,error}=await c.rpc('fb_create_server2',{p_name:name,p_seed:seed,p_gen:7,p_token:acctToken||'',p_pw_hash:pwh});if(error)throw error;
   $('sname').value='';$('sseed').value='';$('snewpw').value='';
-  const w={srv:id,id:'srv-'+id,name,seed,gen:6,hp:10,th:10,pwh,created:Date.now()};data.worlds.push(w);loadWorld(w);smsg('');closeMenu();toast('Server made: friends can join it from the menu')}
+  const w={srv:id,id:'srv-'+id,name,seed,gen:7,hp:10,th:10,pwh,created:Date.now()};data.worlds.push(w);loadWorld(w);smsg('');closeMenu();toast('Server made: friends can join it from the menu')}
  catch(err){smsg('Could not create the server: '+(err.message||err))}});
 async function netJoin(w){
  const n={id:w.srv,pwh:w.pwh||'',seen:new Set(),pulled:0,ready:false,queue:[],chan:null,sendT:0,pollT:0,live:false,owner:'',ff:false,isOwner:false,hurtT:new Map()};net=n;others.clear();
@@ -1809,8 +1856,8 @@ function hitOther(k,o){const n=net;if(!n)return;
  if(performance.now()-pvpT<400)return;pvpT=performance.now();swingP=0;sfx('hit');
  const d=weaponDmg(),dx=o.x-pl.x,dy=o.y-pl.y,L=Math.hypot(dx,dy)||1;
  try{n.chan.send({type:'broadcast',event:'hurt',payload:{to:k,from:uid,n:user||'Player',d,kx:+(dx/L).toFixed(2),ky:+(dy/L).toFixed(2)}})}catch(e){}}
-function gotHurt(n,q){if(!q||q.to!==uid||!n.ff||!cur||TEST())return;const now=performance.now();if(now-(n.hurtT.get(q.from)||0)<300)return;n.hurtT.set(q.from,now);
- const d=Math.min(3,Math.max(0,+q.d||0)),who=String(q.n||'Someone').slice(0,16);hp-=d;sfx('hit');hurtFlash=.35;
+function gotHurt(n,q){if(!q||q.to!==uid||!n.ff||!cur||TEST()||CREATIVE)return;const now=performance.now();if(now-(n.hurtT.get(q.from)||0)<300)return;n.hurtT.set(q.from,now);
+ const d=Math.min(3,Math.max(0,+q.d||0)),who=String(q.n||'Someone').slice(0,16);hp-=d;sfx('hurt');hurtFlash=.35;
  const kx=Math.max(-1,Math.min(1,+q.kx||0))*.5,ky=Math.max(-1,Math.min(1,+q.ky||0))*.5;if(!blocked(pl.x+kx,pl.y+ky))pl.x+=kx,pl.y+=ky;
  if(hp<=0){hp=10;th=10;spawn();pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),99);pl.h=0;pl.vz=0;toast(who+' knocked you out');saveProgress()}else toast(who+' hit you')}
 let hurtFlash=0;
@@ -1982,10 +2029,13 @@ function audioStart(){if(AC){if(AC.state==='suspended')AC.resume().catch(()=>{})
  try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}
  AM=AC.createGain();AM.gain.value=.9;AM.connect(AC.destination);
  /* a soft, long echo (reverb) so everything sounds like a big snowy valley */
- const rv=AC.createConvolver(),len=Math.floor(AC.sampleRate*3.4),ir=AC.createBuffer(2,len,AC.sampleRate);
+ const rv=AC.createConvolver(),len=Math.floor(AC.sampleRate*2.4),ir=AC.createBuffer(2,len,AC.sampleRate);/* 2.4 s of reverb: big sound, small memory */
  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let k=0;k<len;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/len,2.8)}rv.buffer=ir;
  const rg=AC.createGain();rg.gain.value=.6;rv.connect(rg);rg.connect(AM);
  musBus=AC.createGain();musBus.gain.value=musicOn?.26:0;musBus.connect(AM);musBus.connect(rv);
+ /* a soft echo on the music (a dotted eighth note at the music's speed), fading out after a few repeats */
+ {const dl=AC.createDelay(1.5),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=60/72*.75;fb.gain.value=.32;wet.gain.value=.22;
+  const dlp=AC.createBiquadFilter();dlp.type='lowpass';dlp.frequency.value=2400;musBus.connect(dl);dl.connect(dlp);dlp.connect(fb);fb.connect(dl);dlp.connect(wet);wet.connect(AM);wet.connect(rv)}
  sfxBus=AC.createGain();sfxBus.gain.value=sfxOn?.55:0;sfxBus.connect(AM);const sv=AC.createGain();sv.gain.value=.25;sfxBus.connect(sv);sv.connect(rv);
  NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);{const d=NOISE.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1}
  /* blizzard wind: filtered noise that gets louder with the storm */
@@ -1997,42 +2047,99 @@ const mtof=m=>440*Math.pow(2,(m-69)/12);
 function voice(f,t,att,hold,rel,type,vol,bus,detune){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;if(detune)o.detune.value=detune;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.setValueAtTime(vol,t+att+hold);g.gain.exponentialRampToValueAtTime(.0001,t+att+hold+rel);
  o.connect(g);g.connect(bus);o.start(t);o.stop(t+att+hold+rel+.1)}
-/* music: slow warm chords that drift from one to the next, a soft low note under each, and a few quiet bell notes on top. It never repeats exactly */
-const CHORDS=[[50,57,62,66,69],[47,54,59,62,66],[43,50,55,59,62],[45,52,57,61,64],[50,57,62,64,69],[43,50,57,59,66],[47,54,57,62,64],[45,52,55,61,64]];
-const BELLS=[74,76,78,81,83,86,88,90];/* D major pentatonic, up high */
+/* music: made live by the game, so it takes no files and almost no memory.
+   72 beats a minute; each chord lasts 2 bars. Daytime plays a warm D major progression, night a calmer B minor one.
+   Every 4 chords the arrangement changes: just pads, pads with a soft plucked arpeggio, a gentle flute tune, or high bells,
+   so it keeps changing but always sounds like the same piece. Blizzards make it quieter and darker */
+const BEAT=60/72;
+const PROG_DAY=[[38,57,62,66,69],[37,57,61,64,69],[35,54,59,62,66],[31,55,59,62,67],[42,57,62,66,69],[31,55,59,62,66],[40,55,59,62,67],[33,57,61,64,69]];
+const PROG_NIGHT=[[35,54,59,62,66],[31,55,59,62,67],[38,57,62,66,69],[33,57,61,64,69],[35,54,59,62,66],[40,55,59,64,67],[31,55,59,62,67],[42,54,57,61,66]];
+const SCALE=[62,64,66,67,69,71,73,74,76,78,79,81,83,85,86];/* D major, for the tune */
+const ARRS=[['pad'],['pad','arp'],['pad','tune'],['pad','arp','tune'],['pad','bells'],['pad','arp','bells']];
+let musArr=ARRS[0],musTune=74;
+function pluck(f,t,vol,bus){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);o.connect(g);g.connect(bus);o.start(t);o.stop(t+1.2)}
+function flute(f,t,dur,vol,bus){/* a soft flute: a sine with a little breathy vibrato and a quiet octave below */
+ const o=AC.createOscillator(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();o.type='sine';o.frequency.value=f;
+ lfo.frequency.value=5;lg.gain.value=f*.006;lfo.connect(lg);lg.connect(o.frequency);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.12);g.gain.setValueAtTime(vol*.85,t+Math.max(.15,dur-.15));g.gain.exponentialRampToValueAtTime(.0001,t+dur+.6);
+ o.connect(g);g.connect(bus);o.start(t);lfo.start(t+.25);o.stop(t+dur+.7);lfo.stop(t+dur+.7);
+ voice(f/2,t,.15,Math.max(.05,dur-.2),.5,'triangle',vol*.18,bus)}
+function nearest(arr,m){let b=arr[0];for(const x of arr)if(Math.abs(x-m)<Math.abs(b-m))b=x;return b}
 function musicTick(){if(!AC||AC.state!=='running'||!musicOn)return;
- while(musNext<AC.currentTime+1.5){const t=musNext,ch=CHORDS[musChord%CHORDS.length],len=9;musChord++;
-  /* the pad: each note twice, slightly out of tune with itself, for a soft shimmer */
-  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.connect(musBus);
-  ch.slice(1).forEach((m,k)=>{voice(mtof(m),t,3,len-4,4,'triangle',.05,lp,-6);voice(mtof(m),t+.05*k,3,len-4,4,'sine',.06,lp,6)});
-  voice(mtof(ch[0]-12),t,2,len-3,3.5,'sine',.13,musBus);/* low note */
-  /* a few bell notes, at random moments, only notes that sit nicely on this chord */
-  const n=2+Math.floor(Math.random()*3);for(let q=0;q<n;q++){const bt=t+1+Math.random()*(len-2),m=BELLS[Math.floor(Math.random()*BELLS.length)];
-   voice(mtof(m),bt,.01,.05,2.6,'sine',.07,musBus);voice(mtof(m)*2,bt,.01,.02,1.2,'sine',.015,musBus)}
-  musNext+=len-1}}
+ while(musNext<AC.currentTime+2){const t=musNext,nightNow=Math.max(0,-Math.cos(dayT*Math.PI*2))>.5,P=nightNow?PROG_NIGHT:PROG_DAY,ch=P[musChord%P.length],len=BEAT*8;
+  if(musChord%4===0)musArr=ARRS[Math.floor(Math.random()*ARRS.length)];
+  musChord++;
+  const dark=typeof bliz==='number'?bliz:0,lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1300-dark*700;lp.connect(musBus);
+  const vol=1-dark*.5;
+  /* pads: each chord note twice, a touch out of tune, swelling in and out (they overlap, so chords melt into each other) */
+  ch.slice(1).forEach((m,k)=>{voice(mtof(m),t,2.2,len-2.6,3.2,'triangle',.042*vol,lp,-7);voice(mtof(m),t+.04*k,2.2,len-2.6,3.2,'sine',.05*vol,lp,7)});
+  voice(mtof(ch[0]),t,.6,len-1.6,2.2,'sine',.15*vol,musBus);/* bass: the chord's root, low */
+  voice(mtof(ch[0]+7),t+BEAT*4,.6,BEAT*3,1.6,'sine',.05*vol,musBus);/* and its fifth half way through */
+  const tones=ch.slice(1);
+  if(musArr.includes('arp')){/* soft plucked arpeggio, up and down the chord in eighth notes */
+   const pat=[0,1,2,3,4,3,2,1],up=tones.map(m=>m+12);
+   for(let q=0;q<16;q++){const m=up[pat[q%8]%up.length];pluck(mtof(m),t+q*BEAT/2,(q%4===0?.05:.032)*vol,lp)}}
+  if(musArr.includes('tune')){/* a gentle tune: chord notes on the strong beats, small steps between, one rhythm per bar */
+   const RH=[[[0,2],[2,2]],[[0,1.5],[1.5,.5],[2,2]],[[0,1],[1,1],[2,2]],[[0,3],[3,1]],[[0,2],[2,1],[3,1]]];
+   for(let bar=0;bar<2;bar++){const rh=RH[Math.floor(Math.random()*RH.length)];
+    for(const [off,dur] of rh){const strong=off===0||off===2;let m;
+     if(strong){const cands=tones.flatMap(x=>[x+12,x+24]).filter(x=>x>=64&&x<=86);m=nearest(cands,musTune+(Math.random()<.5?-2:2))}
+     else{const k=SCALE.indexOf(nearest(SCALE,musTune));m=SCALE[Math.max(0,Math.min(SCALE.length-1,k+(Math.random()<.5?-1:1)))]}
+     musTune=m;flute(mtof(m),t+(bar*4+off)*BEAT,dur*BEAT*.95,.055*vol,musBus)}}}
+  if(musArr.includes('bells')){/* a few high bells on chord notes */
+   const n=3+Math.floor(Math.random()*3);for(let q=0;q<n;q++){const bt=t+Math.floor(Math.random()*16)*BEAT/2,m=tones[Math.floor(Math.random()*tones.length)]+24;
+    voice(mtof(m),bt,.01,.05,2.4,'sine',.05*vol,musBus);voice(mtof(m)*2,bt,.01,.02,1,'sine',.012*vol,musBus)}}
+  musNext+=len}}
 /* sound effects */
 function noiseHit(t,dur,freq,q,vol,type){const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=NOISE;src.playbackRate.value=.8+Math.random()*.4;
  f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
  src.connect(f);f.connect(g);g.connect(sfxBus);src.start(t,Math.random()*.5);src.stop(t+dur+.02)}
 function blip(f0,f1,t,dur,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+dur+.02)}
-const MAT_SND={brick:[2200,3,.06],clay:[700,.8,.09],snow:[1500,.9,.09],ice:[3200,6,.07],stone:[2400,3,.06],wood:[700,2.5,.08],tree:[700,2.5,.08],mvraw:[2600,4,.06],mv:[1900,5,.07]};
-function sfx(name,mat){if(!AC||!sfxOn||AC.state!=='running')return;const t=AC.currentTime+.005,m=MAT_SND[mat]||MAT_SND.snow,r=1+(Math.random()-.5)*.15;
+const MAT_SND={planks:[800,2.5,.08],brick:[2200,3,.06],clay:[700,.8,.09],snow:[1500,.9,.09],ice:[3200,6,.07],stone:[2400,3,.06],wood:[700,2.5,.08],tree:[700,2.5,.08],mvraw:[2600,4,.06],mv:[1900,5,.07]};
+/* what each material sounds like: soft (snow, clay), hard (stone, brick, mervanum), wood, or ice */
+const MAT_KIND={planks:'wood',snow:'soft',clay:'soft',stone:'hard',brick:'hard',mvraw:'hard',mv:'metal',wood:'wood',tree:'wood',ice:'ice'};
+/* small building blocks for sounds (all made live, nothing to load) */
+function crunch(t,n,lo,hi,vol,spread){/* lots of tiny bits of noise close together: snow crunching */for(let k=0;k<n;k++)noiseHit(t+Math.random()*(spread||.05),.012+Math.random()*.02,lo+Math.random()*(hi-lo),1.4,vol*(.5+Math.random()*.6))}
+function knock(t,f,vol,q){/* a short pitched thump with a click on top: wood or stone being hit */
+ const o=AC.createOscillator(),g=AC.createGain(),bp=AC.createBiquadFilter();o.type='sine';o.frequency.setValueAtTime(f*1.6,t);o.frequency.exponentialRampToValueAtTime(f,t+.03);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);bp.type='bandpass';bp.frequency.value=f*1.2;bp.Q.value=q||1.5;o.connect(bp);bp.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+.2);
+ noiseHit(t,.02,f*5,1.5,vol*.6)}
+function tink(t,f,vol,dur){/* a bright ringing note with a slightly out-of-tune overtone: ice, metal */
+ voice(f,t,.002,.01,dur||.5,'sine',vol,sfxBus);voice(f*2.76,t,.002,.005,(dur||.5)*.5,'sine',vol*.35,sfxBus);voice(f*5.4,t,.001,.002,(dur||.5)*.25,'sine',vol*.15,sfxBus)}
+function whoosh(t,f0,f1,dur,vol){const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=NOISE;f.type='bandpass';f.Q.value=1.2;
+ f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+dur*.4);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ src.connect(f);f.connect(g);g.connect(sfxBus);src.start(t,Math.random()*.4);src.stop(t+dur+.02)}
+function sfx(name,mat){if(!AC||!sfxOn||AC.state!=='running')return;const t=AC.currentTime+.005,m=MAT_SND[mat]||MAT_SND.snow,r=1+(Math.random()-.5)*.15,kind=MAT_KIND[mat]||'soft';
  switch(name){
-  case 'mine':noiseHit(t,m[2],m[0]*r,m[1],.35);if(mat==='ice')blip(2600*r,2400,t,.06,'sine',.06);if(mat==='stone'||mat==='mvraw'||mat==='mv')blip(900*r,700,t,.04,'triangle',.08);if(mat==='wood'||mat==='tree')blip(200*r,150,t,.06,'sine',.2);break;
-  case 'break':noiseHit(t,.22,m[0]*.8*r,m[1]*.6,.55);noiseHit(t+.03,.15,m[0]*1.3,1,.25);blip(240*r,90,t,.16,'sine',.22);if(mat==='ice'){blip(3000,2200,t,.12,'sine',.08);blip(3800,3000,t+.04,.1,'sine',.05)}break;
-  case 'place':blip(170*r,75,t,.13,'sine',.45);noiseHit(t,.07,900,1,.25,'lowpass');break;
-  case 'jump':blip(260*r,480,t,.12,'triangle',.07);break;
-  case 'step':noiseHit(t,mat==='ice'?.03:.06,(mat==='ice'?2600:1100)*r,mat==='ice'?3:.8,mat==='ice'?.06:.09);break;
-  case 'eat':noiseHit(t,.07,2600,1.2,.3);noiseHit(t+.15,.07,2300,1.2,.25);break;
-  case 'hit':blip(900*r,1400,t,.09,'triangle',.12);noiseHit(t,.06,500,1,.25,'lowpass');break;
-  case 'craft':blip(880,880,t,.35,'triangle',.08);blip(1318,1318,t+.09,.45,'triangle',.07);break;
-  case 'fire':for(let k=0;k<9;k++)noiseHit(t+Math.random()*.6,.02,2500+Math.random()*2500,2,.12+Math.random()*.1);noiseHit(t,.5,400,.7,.15,'lowpass');break;
-  case 'cast':{const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=NOISE;f.type='bandpass';f.Q.value=2;f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(1800,t+.3);
-   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.2,t+.15);g.gain.exponentialRampToValueAtTime(.0001,t+.35);src.connect(f);f.connect(g);g.connect(sfxBus);src.start(t);src.stop(t+.4);blip(500,180,t+.45,.12,'sine',.15);break}
-  case 'bite':blip(1200,1200,t,.06,'sine',.1);blip(1500,1500,t+.1,.06,'sine',.1);break;
-  case 'splash':noiseHit(t,.4,1800,.6,.35,'lowpass');blip(420,160,t,.15,'sine',.18);break;
-  case 'click':blip(1400,1100,t,.035,'triangle',.06);break}}
+  case 'mine':/* each hit while breaking */
+   if(kind==='soft')crunch(t,5,900*r,2400*r,.18,.04);
+   else if(kind==='wood')knock(t,180*r,.35,2.5);
+   else if(kind==='ice'){tink(t,2100*r,.05,.25);crunch(t,3,2500,5000,.08,.03)}
+   else{knock(t,(kind==='metal'?520:380)*r,.28,3);noiseHit(t,.05,m[0]*r,2,.18);if(kind==='metal')tink(t+.005,1500*r,.03,.3)}break;
+  case 'break':/* the block comes apart */
+   if(kind==='soft'){crunch(t,14,600,2600,.25,.14);noiseHit(t,.25,700*r,.7,.3,'lowpass')}
+   else if(kind==='wood'){knock(t,130*r,.45,2);crunch(t+.03,8,700,1800,.15,.12);blip(160*r,70,t+.05,.2,'sine',.2)}
+   else if(kind==='ice'){for(let k=0;k<5;k++)tink(t+k*.035+Math.random()*.02,(1800+Math.random()*2200)*r,.045,.4);crunch(t,8,3000,6000,.12,.1)}
+   else{knock(t,260*r,.4,2);crunch(t+.02,12,1200,4000,.18,.16);noiseHit(t,.3,500,.6,.25,'lowpass');if(kind==='metal')tink(t+.04,1100*r,.05,.7)}break;
+  case 'place':/* setting a block down: a soft thud, plus a hint of what it's made of */
+   blip(150*r,70,t,.12,'sine',.42);noiseHit(t,.06,800,1,.22,'lowpass');
+   if(kind==='hard'||kind==='metal')knock(t,340*r,.16,3);else if(kind==='wood')knock(t,200*r,.2,2.5);else if(kind==='ice')tink(t,1900*r,.035,.25);else crunch(t,4,900,1800,.1,.03);break;
+  case 'jump':whoosh(t,500,1300,.16,.08);crunch(t,3,900,1800,.06,.02);break;
+  case 'land':blip(120*r,60,t,.1,'sine',.25);crunch(t,6,700,1900,.12,.05);break;
+  case 'step':/* footsteps: snow crunches, ice skates and clicks */
+   if(mat==='ice'){noiseHit(t,.04,3200*r,4,.05);tink(t,2600*r,.008,.08)}else crunch(t,4,800*r,2000*r,.07,.035);break;
+  case 'eat':for(let k=0;k<3;k++){crunch(t+k*.13,4,1800,3600,.12,.03);blip(300*r,180,t+k*.13,.05,'sine',.05)}blip(500,700,t+.45,.12,'sine',.05);break;
+  case 'swing':whoosh(t,350*r,1100*r,.13,.07);break;
+  case 'hit':/* you hit something */knock(t,240*r,.3,2);noiseHit(t,.05,1800,1,.18);whoosh(t-.04>0?t:t,600,1200,.08,.04);break;
+  case 'hurt':/* you got hit */blip(420*r,180,t,.18,'square',.05);knock(t,150,.35,1.5);noiseHit(t,.08,600,.8,.2,'lowpass');break;
+  case 'craft':/* a little sparkle and two chime notes */voice(mtof(81),t,.005,.05,.6,'triangle',.06,sfxBus);voice(mtof(88),t+.08,.005,.05,.8,'triangle',.06,sfxBus);tink(t+.16,mtof(93),.03,.6);crunch(t,3,4000,8000,.04,.12);break;
+  case 'fire':for(let k=0;k<12;k++)noiseHit(t+Math.random()*.7,.015,2200+Math.random()*3500,2,.1+Math.random()*.12);noiseHit(t,.6,350,.7,.18,'lowpass');whoosh(t,200,600,.4,.08);break;
+  case 'cast':whoosh(t,400,2000,.32,.18);blip(500,180,t+.45,.12,'sine',.15);noiseHit(t+.45,.15,1500,.8,.12);break;
+  case 'bite':tink(t,1300,.08,.15);tink(t+.12,1600,.08,.15);noiseHit(t,.1,1200,1,.12);break;
+  case 'splash':noiseHit(t,.45,1600,.6,.35,'lowpass');crunch(t+.05,10,2000,6000,.08,.3);blip(420,160,t,.15,'sine',.18);break;
+  case 'click':blip(1500,1150,t,.03,'triangle',.05);noiseHit(t,.01,3000,2,.04);break}}
 function audioTick(dt){if(!AC)return;musicTick();
  if(windG){const v=sfxOn?bliz*.5:0;windG.gain.setTargetAtTime(v,AC.currentTime,.4);windF.frequency.setTargetAtTime(380+bliz*500+Math.sin(time*.7)*160*bliz,AC.currentTime,.3)}
  /* footsteps: soft crunches while you walk on the ground */
@@ -2131,6 +2238,7 @@ function touchTick(){stickAim();const on=!!(cur&&!menuOpen&&!invOpen&&!getPad())
 /* ---------- info screen ---------- */
 const DAY_SECS=150;
 function biomeAt(i,j){if(TESTW)return 'Test world';const t=tile(i,j);
+ if(GEN>=7){const b=gen7(i,j)[2];return b==='sea'?'Ice sea':b==='hills'?'Hills':'Plains'}
  if(GEN<2)return t.g<2?'Frozen lake':t.o?'Snowy forest':'Snowy plains';
  const cont=fbm(i*.006+50,j*.006+50,SEED+201);
  if(cont<.42)return t.g===5?'Iceberg':'Frozen ocean';
@@ -2145,7 +2253,7 @@ function biomeAt(i,j){if(TESTW)return 'Test world';const t=tile(i,j);
  let trees=0;for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const o=tile(i+a,j+b).o;if(o===1||o===2)trees++}
  return trees>=6?'Snowy forest':t.base>=2?'Snowy hills':'Snowy plains'}
 const fmtTime=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return(h?h+'h ':'')+(h||m?m+'m ':'')+x+'s'};
-const MAT_NAME={brick:'Brick',clay:'Clay',snow:'Snow',stone:'Stone',ice:'Ice',wood:'Wood',mvraw:'Mervanum ore',mv:'Mervanum block'};
+const MAT_NAME={planks:'Planks',brick:'Brick',clay:'Clay',snow:'Snow',stone:'Stone',ice:'Ice',wood:'Wood',mvraw:'Mervanum ore',mv:'Mervanum block'};
 /* Options: the info screen can stay on (remembered), and can show everything or just the basics */
 let infoOn=store.get('frostbound:info')==='on',infoBasic=store.get('frostbound:infomode')==='basic',fpsN=0,fpsT=0,fps=0,infoT=0;
 function infoUI(){document.getElementById('infoOpt').textContent='Info screen (F3): '+(infoOn?'On':'Off');document.getElementById('infoMode').textContent='Info shows: '+(infoBasic?'Basics':'Everything')}
@@ -2159,7 +2267,7 @@ function updInfo(){if(!infoOn)return;document.getElementById('info').style.visib
  const under=groundAt(i,j,pl.z)-1,um=solid(i,j,under)?MAT_NAME[matOf(i,j,under)]||'Snow':'Air';
  const look=hov?(hov.tree?'Tree':(MAT_NAME[matOf(hov.i,hov.j,hov.L)]||'Snow')+' at '+hov.i+', '+hov.j+', height '+hov.L):'Nothing';
  const nearPens=pens.filter(p=>Math.hypot(p.x-pl.x,p.y-pl.y)<12).length;
- const mode=share?(share.role==='host'?'Hosting (code '+share.code+')':'Joined a friend'):cur.srv?'Server':'Singleplayer';
+ const mode=share?(share.role==='host'?'Hosting (code '+share.code+')':'Joined a friend'):cur.srv?'Server':CREATIVE?'Creative':'Singleplayer';
  const rows=[['Position','X '+pl.x.toFixed(1)+'  Y '+pl.y.toFixed(1)],['Height',String(z)+(z<t.base?' ('+(t.base-z)+' below the surface)':'')],['Facing',{up:'North',down:'South',left:'West',right:'East'}[pl.dir]||'South'],
   ['Biome',biomeAt(i,j)],['Standing on',um],['Looking at',look],
   ['Time',String(hr).padStart(2,'0')+':'+String(mn).padStart(2,'0')+' ('+part+')'],['Day',String(cur.days||1)],['Played',fmtTime(cur.playT||0)],
