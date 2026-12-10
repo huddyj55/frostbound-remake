@@ -131,6 +131,10 @@ canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:10
 #skdef,#skprev,#skedit{image-rendering:pixelated;background:repeating-conic-gradient(#2a3a4a 0 25%,#203040 0 50%) 0 0/16px 16px;border:3px solid var(--ink)}
 #skdef{width:80px;height:112px}#skprev{width:40px;height:56px}#skedit{width:180px;height:252px;cursor:crosshair;touch-action:none}
 .skarrow{font-size:34px;color:var(--frost)}
+.cgrid{display:grid;grid-template-columns:repeat(6,44px);gap:4px;justify-content:center;margin:6px 0}
+.menu .cslot{width:44px;height:44px;padding:0;position:relative;background:var(--deep);border:3px solid var(--ink);box-shadow:none}
+.cslot canvas{width:32px;height:32px;image-rendering:pixelated;position:absolute;left:3px;top:3px}
+.cslot span{position:absolute;right:2px;bottom:0;font-size:11px;color:var(--snow)}
 .okb{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;background:var(--deep);border:3px solid var(--ink);padding:8px;display:flex;flex-direction:column;gap:6px;max-width:calc(100vw - 20px)}
 .okb[hidden]{display:none}
 .okbtxt{background:var(--ink);color:var(--snow);padding:6px 8px;min-height:20px;font-size:14px;word-break:break-all}
@@ -318,6 +322,15 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
   <button type="button" class="mbtn" data-go="main">Done</button>
  </div>
  <!-- controls -->
+ <!-- a chest's contents -->
+ <div class="scr" data-scr="chest">
+  <h2>Chest</h2>
+  <p class="sub">Click something in the chest to take it. Click something of yours to put it in.</p>
+  <div class="cgrid" id="chestgrid" aria-label="In the chest"></div>
+  <h2 style="font-size:16px;margin-top:10px">Your things</h2>
+  <div class="cgrid" id="chestinv" aria-label="Your things"></div>
+  <button type="button" class="mbtn" id="chestclose">Close</button>
+ </div>
  <!-- paint your own skin -->
  <div class="scr" data-scr="skin">
   <h2>Customize Skin</h2>
@@ -360,6 +373,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Swords</b><span>Make a stone sword from 2 stone and 1 wood, or a mervanum sword from 2 ingots and 1 wood. Swords hit harder: a stone sword does 2, a mervanum sword 3 (your hand and pickaxes do 1).</span>
    <b>Deer</b><span>Deer live in the snowy forests. They're shy and run if you get close. Click one 4 times for 2 or 3 raw meat.</span>
    <b>Planks</b><span>In your bag, click wood: 1 wood makes 4 planks, a building block.</span>
+   <b>Chests</b><span>Click planks in your bag: 8 planks make a chest. Pick it in your hotbar and right click the ground to set it down. Right click a chest to open it and store things (18 spaces); left click to pick it up with everything inside.</span>
    <b>Clay and bricks</b><span>Clay (orange) runs in veins through the stone underground. Next to a campfire or furnace, click clay in your bag to bake it into a brick. Bricks are also a building block: pick them in your hotbar and right click to build.</span>
    <b>Pickaxes</b><span>Hold one in your hotbar to break blocks faster. Wooden: 5 wood (1.6x faster). Stone: click stone, 3 stone + 2 wood (2.2x). Mervanum: click ingots, 3 ingots + 2 wood (3.2x).</span>
    <b>Furnace</b><span>In your bag, click your bricks: 8 bricks make a furnace. Pick it in your hotbar and right click the ground. Stand next to it and click raw mervanum in your bag to melt it into an ingot (a campfire isn't hot enough). Left click it to pick it back up.</span>
@@ -447,9 +461,10 @@ const MV={};for(const n in MVSRC){const im=new Image();im.onload=()=>{MV[n]=im;i
 for(const [n,src] of [['brT',"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAW0lEQVR42mMMZ2H/z4AElv7axRDN5saADrCJk6IWlzgTwwADxj//Dv4fUAeEs7D/p3ewI4uPRgHjaC4YzQWjUTCaC0ZzwWgUjOaC0VwwGgWjuWA0F4xGwYjPBQDWFuibXIUrlgAAAABJRU5ErkJggg=="],['brS',"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAGCAYAAACij5zfAAAANElEQVR42mMMZ2H/zwAFS3/tYohmc2NAB7QUZ2IYYMD459/B/wPpABYGBga6Bzuy+GgUAAB/kyeIjVVlkwAAAABJRU5ErkJggg=="]]){const im=new Image();im.onload=()=>{MV[n]=im;if(n==='brS')for(const [k,f] of [['brL',.9],['brR',.78]]){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,im.width,im.height);for(let q=0;q<d.data.length;q+=4){d.data[q]*=f;d.data[q+1]*=f;d.data[q+2]*=f}x.putImageData(d,0,0);MV[k]=c}};im.src=src}
 const MVTEX={mvraw:['rawT','rawL','rawR'],mv:['mvT','mvL','mvR']};
 /* whole blocks Kenji drew on the 32x22 block template (top, left side, right side), used pixel for pixel */
+const BLOCKART2_SRC={"isofrost": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAABQElEQVR4Xq1W0QqDMAyMWhD2sGf//7P2BXsebDBQNlJXiTGXxumBD9omuSaXVKID6NPw4eeAC2r+MUZB3+N9t79dBtHT7iESIoACJ7rSSA+YxAiR5JXAOzEH77oL0UQmCV6nRFkfHhEzA9FUowwUctP0WpGziKwI1ALXUi7h7ZVEMoFaYAY6lYYVGJFhIk0keIF2ZL2zLmTqPeK85opQQyreEmFeV6K0vsmMtrpuHrKyf2DHWmQMqy3RN7bPBOZUzG0lg2hyel1nBIF99t2w8c327ZJKIvNEhRA6sUwnIm/Zlr1J10gKS9cZTT1UZwmkn1UbWord0/sWvGH1HG/NZhBFA0b6PTIRw6PYKk2k36VddRRrlCEVLY038XCHOFgY861mDZgKItcxZGYhcj1zWVhcNXIF4Y0SZ/6SHcIZP6VfsGvla5Ocq1oAAAAASUVORK5CYII=", "chest": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAcCAYAAAAAwr0iAAAA9ElEQVR4Xs2XwQ2DMAxFQ8UiHYQhOgMH7j310GMPXYED0zBMx2iVtJZC5BjbcRq+hISE4v/smGCcK9AyDW9/FYRwnWZxznScV3E80QJuthIQFgDXOBUHhATQGktAUAArYw7IBqCWMQUSAP5ljIF0rcxBJ805YKn2AOO8WiYkkvful2kIN79mFAXQKvbrY+PaIFj8AADy1fCyAnmdLyHe/XbNVngDUAsEEsOEApSCQAUfz28FKIkOor2t2XsurkCqXI9ojEHkFuRk2aztP0bJa1g0YHIVT0rHGkiQpjOpCDUbHnso1VaEyjgVqwJcEImxiSx+zT4Hj35V9vgWVQAAAABJRU5ErkJggg=="};
 const BLOCKART_SRC={"brick": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAABIUlEQVR4Xr1WQQ6CMBCkhqNc/I9v4DXGNxhf4xv8jxc9q9maMWXcbbdAnYQICJ3ZWTpt1y3AYbt7ybFgiC7MedkiPT9u1eP1NQIs4tP98hlmGKMbNUJcikvEx2FU6/AIyToAYlQIIr5m1DiiOuCtuFaY5shEgJfYqthqBQtNhUQB/yJmiJBeI/f22Ftx9hsRAc/XNQaK/OK89TV4gpyIQqsaQQtHMGaQSi2CFsRcUBSAHmmEco/d8QpjZ7X3JkEkRPKQ15FSDuD/bzApre5lKvBM4MQD2AlPMqYOpkKwZkQHEAwlId5WlFr0E0SMVsGkRbG6GFmOoIe53rPNpeU5uxrObQ2gVcxw7QcACa1cYGGOb8LePa77wRRrbskWYY1N6Rt1kUf+Xx1jdwAAAABJRU5ErkJggg==", "wood": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAAB0klEQVR4Xq2WvUoDQRSF78qi6UJQ8IdAyAMoNtpprxams/UHTGGt9dZaW0QQbe1iER9Au9gIPoAIkigoIZ2KsHJmucvsOLM7k/FASLI7M+ebc+9OQuShuH0Q4+WxBAWjTDaZBo1T5/WcJqjGZ9f3gn9/cymzDxcQK4AiYx+QXIAiY1WjgGgBbIzZjCWXwQUkA+BirNZdZ2oDIgBsjCEsqBrrymADB6FZx1o7y17PsY/gHTBAtVan9cWpzHousbqOhd/L8xNlAHAhHJ+g3bUFaxCXJmRIeMzMzpkBfr6/tAeMqalYpvsnl49Urnym42SAUN7qcFCiyek4jefm4V1QclPxu2pkMsb8134P7SZsYPzxFggP/p4CwIiopO0pGMg9YgJRk8AcFj4nMCQS5nKHzYtu2gcmgZwfQ0hNRDWGkGa1lv+M7LXuApEAIPB+3FiNuf4QKLksspAIrh9uz6dggMQ11JqBTWI/UQZ50FH7VoB0orrxbOAGGg76f45jVUlZicqV5A52rI7JALA2oisxUD6keDGddCnJSnbc1c7VArA4qvPmSuFpmZQu28Ry1CblArA4OjkR+blWpYvaJKs/JKo60VYsl4Sbz2bH/yok4vtj9guO2yLSr2PkqwAAAABJRU5ErkJggg==", "planks": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAAA30lEQVR4Xs1W0QkDIQz1wCU6Q3+6RwfoOrdOB+ge/ekMHaOHQiANib5oLH1wCIp5L88zJqUJPPbbp3wTIdI2stkive53dzzXBov49XzXPM6XUx09QiABKLEEIqQpYJTY44gqIIoYceRLwCriliNVwK+INUc2jVwqlohczzx4ZGANWvxcJun+0rgyY5lwLqRW5qsc4XHrEVDmkjDaEfUIuCWWEMKoI619U9ewJ6wnuJTqqUI0+u/wN+K/SrEEWiERq62+w1zgQIUgj48EJICAtl9IH0BwCegJ8RCHIKIpPQCe4NmrF3tm4wAAAABJRU5ErkJggg=="};
 const BLOCKART={};
-for(const [m,src] of Object.entries(BLOCKART_SRC)){const im=new Image();im.onload=()=>{
+for(const [m,src] of Object.entries(BLOCKART_SRC).concat([['isofrost',BLOCKART2_SRC.isofrost]])){const im=new Image();im.onload=()=>{
  const part=(sx,sy,w,h,keep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,sx,sy,w,h,0,0,w,h);
   /* keep only that face's pixels (the template's shape), so the faces don't overlap each other */
   const d=g.getImageData(0,0,w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!keep(x+sx,y+sy))d.data[(y*w+x)*4+3]=0}g.putImageData(d,0,0);return c};
@@ -461,8 +476,8 @@ const MVCOL={mvraw:{T:'rgb(132,136,142)',L:'rgb(119,122,128)',R:'rgb(103,106,111
 const clayAt=(i,j,L,t)=>L<t.stone-1&&Math.abs(fbm(i*.07+L*.11,j*.07-L*.09,SEED+901)-.5)<.014;
 const CLAYC={T:'rgb(208,134,70)',L:'rgb(187,121,63)',R:'rgb(162,105,55)'};
 const oreAt=(i,j,L,t)=>L<t.stone&&hsh(i>>1,j>>1,SEED+777+(L>>1)*131)<.016&&/* rarer again: was .06, then .045, then .027 */hsh(i,j,SEED+778+L*17)<.65;
-const matOf=(i,j,L)=>{const m=mats.get(i+','+j+','+L);if(m)return m;const t=tile(i,j);if(t.g<2)return 'ice';return L<=t.stone?(oreAt(i,j,L,t)?'mvraw':clayAt(i,j,L,t)?'clay':'stone'):'snow'};
-const topMatOf=(i,j,L)=>{const m=mats.get(i+','+j+','+L);if(m)return m;const t=tile(i,j);if(t.g<2)return 'ice';return L+1<=t.stone?(oreAt(i,j,L,t)?'mvraw':clayAt(i,j,L,t)?'clay':'stone'):'snow'};
+const matOf=(i,j,L)=>{const m=mats.get(i+','+j+','+L);if(m)return m;const t=tile(i,j);if(t.g<2)return 'ice';return L<=t.stone?(oreAt(i,j,L,t)?'mvraw':clayAt(i,j,L,t)?'clay':'stone'):t.iso?'isofrost':'snow'};
+const topMatOf=(i,j,L)=>{const m=mats.get(i+','+j+','+L);if(m)return m;const t=tile(i,j);if(t.g<2)return 'ice';return L+1<=t.stone?(oreAt(i,j,L,t)?'mvraw':clayAt(i,j,L,t)?'clay':'stone'):t.iso?'isofrost':'snow'};
 function setMat(i,j,L,m){const k=i+','+j+','+L;/* a placed block always remembers what it is, so it can't turn into the ore that used to be there */if(m)mats.set(k,m);else mats.delete(k)}
 /* wood blocks: no wood block art yet, so they use the most common brown in Kenji's tree trunk, shaded like the snow sides */
 let WOOD=null;
@@ -590,7 +605,17 @@ function gen7(i,j){
  const coast=s01((cont-.42)/.08),ha=hillAmt(i,j);
  const hgt=coast*(ha*Math.max(0,hillShape(i,j)-.25)*22+(1-ha)*(vnoise(i*.05+5300,j*.05+5300,SEED+704)>.7?1:0));
  const l=cl(Math.floor(hgt),0,13);
- return[l>=9?4:coast<.3?2:3,l,ha>.5||l>=3?'hills':'plains']}
+ const iso=isoAt(i,j)&&coast>.15;
+ return[l>=9?4:coast<.3?2:3,l,iso?'isofrost':ha>.5||l>=3?'hills':'plains',iso]}
+/* Isofrost: the world is split into big 520x520 squares, and about 1 in 5 of them has one big round-ish Isofrost area (260-400 squares across) with a wobbly edge.
+   So it's rare, and when you find it, it's big: never thin strips */
+const ISO_C=520;
+const ISO_ON=false;/* the Isofrost biome is switched off for now: set this to true to bring it back */
+function isoAt(i,j){if(!ISO_ON)return false;const ci=Math.floor(i/ISO_C),cj=Math.floor(j/ISO_C);let wob=null;
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=ci+dx,y=cj+dy;if(hsh(x,y,SEED+705)>=.2)continue;
+  const cx=(x+.3+.4*hsh(x,y,SEED+706))*ISO_C,cy=(y+.3+.4*hsh(x,y,SEED+707))*ISO_C,r=130+70*hsh(x,y,SEED+708),d=Math.hypot(i-cx,j-cy);
+  if(d>r+25)continue;if(wob===null)wob=(fbm(i*.02+6100,j*.02+6100,SEED+709)-.5)*50;if(d<r+wob)return true}
+ return false}
 /* seed 1 is the test world: flat invisible floor at layer 0, nothing breaks, you can't die */
 let TESTW=false;const TEST=()=>TESTW;
 /* seed 2 is creative mode: a normal world, but you have every block and item, nothing runs out, blocks break instantly and you can't get hurt or cold */
@@ -613,11 +638,11 @@ function tile(i,j){const k=i+','+j;let t=tiles.get(k);if(t)return t;
  if(mt>.6)l=Math.min(10,l+Math.floor((mt-.6)*26*ramp))}
  if(l>4)o=0;/* no trees up on the mountains */
  if(GEN<7&&g2&&g2[2]>.35)o=0;/* no trees in the flat tundra */
- if(GEN>=7&&g2&&g2[2]==='plains')o=0;/* the plains are open: trees only grow in the hills */
+ if(GEN>=7&&g2&&(g2[2]==='plains'||g2[2]==='isofrost'))o=0;/* no trees on isofrost either *//* the plains are open: trees only grow in the hills */
  const berg=!!(GEN<7&&g2&&g2[0]===5&&fbm(i*.006+50,j*.006+50,SEED+201)<.42);if(berg)o=0;/* no trees on icebergs */
  let base=l,cave=null;
  if(GEN>=4&&g>=2&&!berg){const cv=caveLayers(i,j,base);cave=cv.layers;if(cv.open!=null){base=cv.open;o=0}}/* a sinkhole drops the ground into the cave below */
- t={cave,g,o,e,base,l:base+(dug.get(k)||0),stone:g>=2&&!berg?base-(2+Math.floor(hsh(i,j,SEED+321)*3)):-99};/* icebergs are snow and ice all the way down */tiles.set(k,t);
+ t={cave,g,o,e,base,l:base+(dug.get(k)||0),stone:g>=2&&!berg?base-(2+Math.floor(hsh(i,j,SEED+321)*3)):-99,iso:!!(g2&&g2[3])};/* icebergs are snow and ice all the way down */tiles.set(k,t);
  if(tiles.size>60000)tiles.clear();
  return t}
 let broken=new Set();/* trees you've chopped in this world, as "i,j" */
@@ -633,9 +658,14 @@ const fireLayer=(i,j)=>{const k=i+','+j;return fireL.has(k)?fireL.get(k):tile(i,
 let furnaces=new Set();/* furnaces, as "i,j" */
 let furnDir=new Map();/* which way each furnace's front (door) faces: 0 = +i (down-right), 1 = +j (down-left), 2 = -i, 3 = -j */
 const furnAt=(i,j)=>furnaces.has(i+','+j);/* a furnace takes one square */
+/* chests: Kenji's chest, a 1-square object 2 blocks tall. "i,j" -> {L: floor height if under a roof (else null), items: 18 slots} */
+let chests=new Map();const CHEST_N=18;
+const chestAt=(i,j)=>chests.has(i+','+j);
+const chestLayer=(i,j)=>{const c=chests.get(i+','+j);return c&&Number.isInteger(c.L)?c.L:tile(i,j).l};
+const CHESTIMG=new Image();CHESTIMG.src=BLOCKART2_SRC.chest;
 let furnL=new Map();/* furnaces under a roof: "i,j" -> the floor height they stand on (others stand on the ground) */
 const furnLayer=(i,j)=>{const k=i+','+j;return furnL.has(k)?furnL.get(k):tile(i,j).l};
-const blocked=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),t=tile(i,j);if(fires.has(i+','+j)&&Math.abs(fireLayer(i,j)-pl.z)<1.5)return true;if(furnAt(i,j)&&Math.abs(furnLayer(i,j)-pl.z)<1.5)return true;if(pl.z<t.l-1.5)return false;/* trees and fires sit on the surface: underground they don't block you */const o=objAt(i,j);
+const blocked=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),t=tile(i,j);if(fires.has(i+','+j)&&Math.abs(fireLayer(i,j)-pl.z)<1.5)return true;if(furnAt(i,j)&&Math.abs(furnLayer(i,j)-pl.z)<1.5)return true;if(chestAt(i,j)&&Math.abs(chestLayer(i,j)-pl.z)<1.5)return true;if(pl.z<t.l-1.5)return false;/* trees and fires sit on the surface: underground they don't block you */const o=objAt(i,j);
  if(o===1||o===2)return Math.hypot(x-i-.5,y-j-.5)<.3;/* a tree only blocks you at its trunk, not the whole tile */
  return o===3};
 
@@ -714,7 +744,7 @@ function drawTool(){const s=inv[HOT0+sel];if(!ok(s)||!TOOLF[s.id])return;
  /* holding it: raised. Swinging: back, raised, forward */
  const f=swingP>=0?Math.min(2,Math.floor(swingP*3)):1;
  const side=pl.dir==='right'||pl.dir==='left',base=sprite(side?'right':pl.dir,0);ctx.drawImage(toolOverlay(base,s.id,f,side),-5,-14)}/* facing you or away: the pickaxe is held at your side */
-const MINE_T={planks:.7,brick:.9,clay:.5,snow:.4,ice:.6,wood:.8,stone:.85,tree:1,mvraw:1.1,mv:1.3};/* seconds to break each kind */
+const MINE_T={isofrost:1,planks:.7,brick:.9,clay:.5,snow:.4,ice:.6,wood:.8,stone:.85,tree:1,mvraw:1.1,mv:1.3};/* seconds to break each kind */
 const mineKey=h=>h.tree?'t'+h.i+','+h.j:h.i+','+h.j+','+h.L;
 const mineMat=h=>h.tree?'tree':matOf(h.i,h.j,h.L);
 function breakNow(h){if(TEST())return;if(!h.tree&&furnAt(h.i,h.j)&&(furnL.has(h.i+','+h.j)?h.L===furnLayer(h.i,h.j)-1:h.L>=tile(h.i,h.j).l-1)){toast('A furnace is standing there');return}const t=tile(h.i,h.j);sfx('break',h.tree?'tree':matOf(h.i,h.j,h.L));
@@ -722,7 +752,7 @@ function breakNow(h){if(TEST())return;if(!h.tree&&furnAt(h.i,h.j)&&(furnL.has(h.
  if(h.L>=t.l-1){if(breakableGround(h.i,h.j))dig(h.i,h.j);else toast('Too deep')}
  else cut(h.i,h.j,h.L)}/* a block lower down in a wall: cut a window */
 function mineBits(h,n){/* little chips fly off while you break it, in the block's own colour */
- const m=mineMat(h),c=m==='tree'?['#10782d','#9a5a3c']:m==='wood'&&WOOD?['rgb('+WOOD.rgb.join(',')+')']:m==='stone'?['#84888e','#6c7075']:m==='clay'?['#d08646','#a26937']:m==='brick'?['#760c12','#feffc3']:m==='planks'?['#b58057','#8a503e']:m==='mvraw'?['#84888e','#00698a','#003647']:m==='mv'?['#00698a','#005e7b']:m==='ice'&&SPR&&SPR.iceRGB?['rgb('+SPR.iceRGB.join(',')+')','#ffffff']:['#ffffff','#e4eef2'];
+ const m=mineMat(h),c=m==='tree'?['#10782d','#9a5a3c']:m==='wood'&&WOOD?['rgb('+WOOD.rgb.join(',')+')']:m==='stone'?['#84888e','#6c7075']:m==='clay'?['#d08646','#a26937']:m==='brick'?['#760c12','#feffc3']:m==='planks'?['#b58057','#8a503e']:m==='isofrost'?['#08051a','#1a0a3d']:m==='mvraw'?['#84888e','#00698a','#003647']:m==='mv'?['#00698a','#005e7b']:m==='ice'&&SPR&&SPR.iceRGB?['rgb('+SPR.iceRGB.join(',')+')','#ffffff']:['#ffffff','#e4eef2'];
  const P=scr(h.i+.5,h.j+.5),y=h.tree?P.y-tile(h.i,h.j).l*K-8:P.y-(h.L+.5)*K;
  for(let q=0;q<n;q++)parts.push({x:P.x+(Math.random()-.5)*14,y:y+(Math.random()-.5)*6,vx:(Math.random()-.5)*40,vy:-Math.random()*30,life:.35,c:c[q%c.length]})}
 function mineUpdate(dt){toolUpdate(dt);if(!mineHeld||menuOpen||invOpen||TEST()){mine=null;return}
@@ -793,6 +823,11 @@ cv.addEventListener('pointerdown',e=>{if(menuOpen||invOpen||(e.button!==0&&e.but
 /* a click (or tap, or controller trigger) on the world at screen point p. button 0 = break/hit, 2 = place/use */
 function worldPress(p,button){const e={button};
  /* right click with raw meat picked in the hotbar: eat it */
+ /* right click a chest: open it */
+ if(e.button===2){const ch=chestAtPt(p.x-lastOX,p.y-lastOY);if(ch){openChest(ch);return}}
+ if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='chest'){placeChest(pickAt(p.x-lastOX,p.y-lastOY));return}}
+ /* left click a chest: pick it up (with everything inside) */
+ if(e.button===0){const ch=chestAtPt(p.x-lastOX,p.y-lastOY);if(ch){pickChest(ch);return}}
  if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&(s.id==='meat'||s.id==='fish')){eat();return}
   if(ok(s)&&s.id==='fire'){buildFire(pickAt(p.x-lastOX,p.y-lastOY));return}
   if(ok(s)&&s.id==='furnace'){placeFurnace(pickAt(p.x-lastOX,p.y-lastOY));return}}/* campfire picked in the hotbar: right click the ground to set it down */
@@ -895,6 +930,9 @@ function applyEdit(e){const i=e.i,j=e.j,k=i+','+j,t=tile(i,j);
  else if(e.o==='x'){fires.delete(k);fireL.delete(k)}
  else if(e.o==='U'){furnaces.add(k);if(Number.isInteger(e.d))furnDir.set(k,e.d);else furnDir.delete(k);if(Number.isInteger(e.L))furnL.set(k,e.L);else furnL.delete(k)}
  else if(e.o==='u'){furnaces.delete(k);furnDir.delete(k);furnL.delete(k)}
+ else if(e.o==='H'){if(!chests.has(k))chests.set(k,{L:Number.isInteger(e.L)?e.L:null,items:new Array(CHEST_N).fill(null)})}
+ else if(e.o==='h')chests.delete(k);
+ else if(e.o==='C'){const c=chests.get(k);if(c&&Array.isArray(e.items))c.items=e.items.slice(0,CHEST_N).map(x=>x&&ITEMS[x.id]&&x.n>0?{id:x.id,n:Math.min(STACK,x.n|0)}:null);if(chestOpen===k)chestDraw()}
  if(e.o==='d'||e.o==='a'||e.o==='p'){if(t.l!==t.base)dug.set(k,t.l-t.base);else dug.delete(k)}
  editVer++;lastMini=''}
 function doEdit(e){applyEdit(e);netEdit(e)}/* netEdit sends it to the server when you're on one */
@@ -925,7 +963,7 @@ function addAt(i,j,L){if(TEST()){toast('You can\'t build in the test world');ret
  burst(i,j,-(L+.5)*K,12);toast('Block placed');sfx('place');saveProgress()}
 /* the spot a right click on h would build in (same rules as the right click itself), or null */
 function buildTarget(h){if(!h||h.tree||h.near||TEST()||mineHeld||!inReach(h))return null;
- const s=inv[HOT0+sel];if(ok(s)&&!(s.id==='snow'||s.id==='stone'||s.id==='ice'||s.id==='wood'||s.id==='mvraw'||s.id==='mv'||s.id==='clay'||s.id==='brick'||s.id==='planks'))return null;/* holding food, a fire...: right click does something else */
+ const s=inv[HOT0+sel];if(ok(s)&&!(s.id==='snow'||s.id==='stone'||s.id==='ice'||s.id==='wood'||s.id==='mvraw'||s.id==='mv'||s.id==='clay'||s.id==='brick'||s.id==='planks'||s.id==='isofrost'))return null;/* holding food, a fire...: right click does something else */
  const t=tile(h.i,h.j);
  if(h.face==='top'){if(h.L>=t.l-1){if(objAt(h.i,h.j)||fires.has(h.i+','+h.j)||furnAt(h.i,h.j))return null;const L=buildOff>0?t.l+buildOff:t.l;return L>=BUILD_TOP?null:{i:h.i,j:h.j,L,g:t.l}}
   return meIn(h.i,h.j)&&h.L+1>=pl.z-.5&&h.L+1<pl.z+2.5?null:{i:h.i,j:h.j,L:h.L+1,g:h.L+1}}
@@ -1081,7 +1119,7 @@ function treeMask(){if(TREEM)return TREEM;if(!TEX.tree)return null;
  const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(TEX.tree,0,0);TREEM=x.getImageData(0,0,32,32).data;return TREEM}
 /* it = a draw item; (x,y) in the same local coordinates the items use */
 function itemCovers(it,x,y){
- if(it[1]===4||it[1]===5||it[1]===6||it[1]===7)return false;/* penguins, fires and furnaces are small: they never hide you */
+ if(it[1]===4||it[1]===5||it[1]===6||it[1]===7||it[1]===8)return false;/* penguins, fires and furnaces are small: they never hide you */
  if(it[1]===1){/* tree */
   const i=it[2],j=it[3],X=it[4],Yt=it[5]-tile(i,j).l*K,m=treeMask();if(!m)return false;
   const mx=Math.floor(x-(X-16)),my=Math.floor(y-(Yt-21));
@@ -1137,6 +1175,7 @@ function draw(){
   const lk=lowKey.get(i+','+j);let tk=nearLow?Math.min(i+j,pl.x+pl.y-1.6):i+j;if(lk!==undefined)tk=Math.min(tk,lk);
   items.push([tk,0,i,j,X,Y]);const o=objAt(i,j);if(o)items.push([i+j+.999,1,i,j,X,Y,o]);
   if(fires.has(i+','+j)){items.push([i+j+.998,5,i,j,X,Y]);fireLights.push([X+ox,Y-fireLayer(i,j)*K+oy+4])}
+  if(chests.has(i+','+j))items.push([i+j+.997,8,i,j,X,Y]);
   if(furnaces.has(i+','+j)){items.push([i+j+.997,7,i,j,X,Y]);fireLights.push([X-8+ox,Y-furnLayer(i,j)*K+4+oy])}}
  items.push([pl.x+pl.y-.501,3],[pl.x+pl.y-.5,2]);/* -.5: blocks right next to you in front (like tunnel walls) count as in front */
  for(const p of pens)items.push([p.x+p.y-.5,4,p]);
@@ -1153,6 +1192,7 @@ function draw(){
   else if(it[1]===6)drawOther(it[2]);
   else if(it[1]===5)drawFire(it[2],it[3],it[4],it[5]);
   else if(it[1]===7)drawFurnace(it[2],it[3],it[4],it[5]);
+  else if(it[1]===8)drawChest(it[2],it[3],it[4],it[5]);
   else if(it[1]===3){parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life*2.2);ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),2,2)});ctx.globalAlpha=1}
   else{const sy=P.y-pz,py=sy-pl.h;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(P.x,sy,5,2.5,0,0,7);ctx.fill();
    const bob=pl.moving?-Math.abs(Math.sin(pl.anim*Math.PI/2))*1.2:0,img=sprite(pl.dir==='left'?'right':pl.dir,pl.moving?CYCLE[Math.floor(pl.anim)%4]:0);
@@ -1199,7 +1239,7 @@ const INVIMG=new Image();INVIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEU
 const SLOTS=[];for(let r=0;r<10;r++)for(let c=0;c<7;c++)SLOTS.push([6+c*18,6+r*18]);
 for(let r=0;r<10;r++)for(let c=0;c<3;c++)SLOTS.push([142+c*18,6+r*18]);
 const STACK=32;
-const ITEMS={planks:'Planks',snow:'Snow block',stone:'Stone block',ice:'Ice block',wood:'Wood',mvraw:'Mervanum ore',rod:'Fishing rod',furnace:'Furnace',pick_stone:'Stone pickaxe',pick_mv:'Mervanum pickaxe',sword_stone:'Stone sword',sword_mv:'Mervanum sword',clay:'Clay',brick:'Brick',mvchunk:'Raw mervanum',ingot:'Mervanum ingot',mv:'Mervanum block',meat:'Raw meat',fish:'Raw fish',fire:'Campfire'};
+const ITEMS={chest:'Chest',isofrost:'Isofrost',planks:'Planks',snow:'Snow block',stone:'Stone block',ice:'Ice block',wood:'Wood',mvraw:'Mervanum ore',rod:'Fishing rod',furnace:'Furnace',pick_stone:'Stone pickaxe',pick_mv:'Mervanum pickaxe',sword_stone:'Stone sword',sword_mv:'Mervanum sword',clay:'Clay',brick:'Brick',mvchunk:'Raw mervanum',ingot:'Mervanum ingot',mv:'Mervanum block',meat:'Raw meat',fish:'Raw fish',fire:'Campfire'};
 const LOG=new Image();LOG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAGCAYAAADKfB7nAAAAXUlEQVR4XmNkgID/UJpUwMgI0hykKsSgKCZAUHPv0XsMT1dVMWzfcIjBM8COQTqsjYEFpuv+qw8EDYABkGaQISDARLQuHADuAmK8wHD7HdgYmBcYlh1hAIUBRYEIAL9sGED0b4XqAAAAAElFTkSuQmCC";/* Kenji's log art, cut to the log and shrunk to 16x6 */
 /* Kenji's raw meat art (6x6), drawn 2x in the slots */
 const MEAT=new Image();MEAT.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGCAYAAADgzO9IAAAAPklEQVR4XmNkYGBg6Aqw+w+iQaBswyFGEM0IErR/8AsmznBQgQ0syQQXQQMYEiDdIFOYQNpA2tEB2CJsDgAA07YWClJ03eAAAAAASUVORK5CYII=";
@@ -1222,7 +1262,7 @@ function toHotbar(id){let q=-1;for(let k=0;k<HOTN;k++)if(ok(inv[HOT0+k])&&inv[HO
 const count=id=>inv.reduce((a,s)=>a+(ok(s)&&s.id===id?s.n:0),0);
 function take(id){if(CREATIVE)return true;/* creative: nothing gets used up */for(let q=inv.length-1;q>=0;q--){const s=inv[q];if(ok(s)&&s.id===id){if(--s.n<=0)inv[q]=null;return true}}return false}
 /* placing or filling uses a snow block, or a stone one if you have no snow */
-const BLOCK_IDS=['snow','stone','ice','wood','mvraw','mv','clay','brick','planks'];
+const BLOCK_IDS=['snow','stone','ice','wood','mvraw','mv','clay','brick','planks','isofrost'];
 /* can you build right now? You need a block picked in your hotbar, or an empty hand and some snow or stone in your bag.
    Holding anything else (a furnace, a pickaxe, food...) never puts down a snow block */
 function buildOK(){const s=inv[HOT0+sel];if(ok(s))return BLOCK_IDS.includes(s.id)||(toast(ITEMS[s.id]?'You can\'t build with '+ITEMS[s.id].toLowerCase()+'. Pick a block in your hotbar':'Pick a block in your hotbar'),false);
@@ -1230,7 +1270,7 @@ function buildOK(){const s=inv[HOT0+sel];if(ok(s))return BLOCK_IDS.includes(s.id
  const q=[...Array(HOTN).keys()].find(k=>ok(inv[HOT0+k])&&(inv[HOT0+k].id==='furnace'||inv[HOT0+k].id==='fire'));
  toast(q!=null?'To put down your '+ITEMS[inv[HOT0+q].id].toLowerCase()+', pick it in your hotbar (press '+(q+1)+')':'You have no blocks. Dig some snow first');return false}
 function useBlock(){/* uses the block picked in your hotbar; with an empty hand, snow then stone from the bag */
- const s=inv[HOT0+sel];if(ok(s)&&(s.id==='snow'||s.id==='stone'||s.id==='ice'||s.id==='wood'||s.id==='mvraw'||s.id==='mv'||s.id==='clay'||s.id==='brick'||s.id==='planks')){const m=s.id;if(!CREATIVE&&--s.n<=0)inv[HOT0+sel]=null;if(invOpen)drawInv();return m}
+ const s=inv[HOT0+sel];if(ok(s)&&(s.id==='snow'||s.id==='stone'||s.id==='ice'||s.id==='wood'||s.id==='mvraw'||s.id==='mv'||s.id==='clay'||s.id==='brick'||s.id==='planks'||s.id==='isofrost')){const m=s.id;if(!CREATIVE&&--s.n<=0)inv[HOT0+sel]=null;if(invOpen)drawInv();return m}
  if(take('snow'))return 'snow';if(take('stone'))return 'stone';return null}
 /* block icons (snow, stone, ice): a little block built from the game's own top and side pictures, made once and shrunk to 16x16 */
 const BICON={};
@@ -1251,6 +1291,7 @@ function mvIcon(id){if(BICON[id])return BICON[id];const t=MVTEX[id];if(!MV[t[0]]
 const MVCHUNK=new Image();MVCHUNK.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAfElEQVR42m2QsQ2EMBAEZ90DEZJTF4BEASTUTAt0QIpERBFH8P+Wvc9Gq9No9+7ANa/BvIaPk0MaRjSMOJwcilyIXP7g1EI/6Tw+Zloq3FVHLhVqPYDaSp0HkUufCsR92TEOfPftqj3Nk1V/Ny2v+8V9wb5J3aPftG8CeACQMTwaLGmatQAAAABJRU5ErkJggg==";const INGOT=new Image();INGOT.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAlUlEQVR42nWOsQ2DMBBF30es4MpS2gyAxAA0FN6CwdiCgoYBIjEALRKVh7gUJA4yzq++7p7eHZTS9kbb23VUlyA5jz2eAMZrFkD1D9K+Ief5muscuqXpAKxOPzUd7FuyfU7DuiDn0dWUlnDC8UDOY9OoSs5j8UimEgRQ2TRKzsO6JFsOAfxKGMzicfYMukVhMIXBSrs3fJdGc+I3IIgAAAAASUVORK5CYII=";
 const dropOf=m=>m==='mvraw'?'mvchunk':m;
 function icon(id,x,y,c=ictx){/* item pictures come from your own art, scaled down */
+ if(id==='chest'&&CHESTIMG.complete){c.imageSmoothingEnabled=false;c.drawImage(CHESTIMG,x,y+1,16,14);return}
  if(id==='mvchunk'&&MVCHUNK.complete){c.drawImage(MVCHUNK,x+3,y+3);return}
  if(id==='ingot'&&INGOT.complete){c.drawImage(INGOT,x+3,y+3);return}
  if((id==='mvraw'||id==='mv')&&mvIcon(id)){c.drawImage(BICON[id],x,y,16,16);return}
@@ -1258,7 +1299,7 @@ function icon(id,x,y,c=ictx){/* item pictures come from your own art, scaled dow
  else if(id==='wood'&&LOG.complete)c.drawImage(LOG,x,y+5);
  else if(PICKI[id]){if(PICKI[id].complete)c.drawImage(PICKI[id],x,y)}
  else if(id==='clay'){if(!BICON.clay){const cc=document.createElement('canvas');cc.width=cc.height=16;const g=cc.getContext('2d');const P=(col,pts)=>{g.fillStyle=col;g.beginPath();g.moveTo(pts[0],pts[1]);for(let k=2;k<pts.length;k+=2)g.lineTo(pts[k],pts[k+1]);g.closePath();g.fill()};P(CLAYC.T,[8,1,15,4.5,8,8,1,4.5]);P(CLAYC.L,[1,4.5,8,8,8,15,1,11.5]);P(CLAYC.R,[8,8,15,4.5,15,11.5,8,15]);BICON.clay=cc}c.drawImage(BICON.clay,x,y)}
- else if((id==='brick'||id==='planks')&&BLOCKART[id]){c.save();c.imageSmoothingEnabled=false;c.drawImage(BLOCKART[id].full,x,y+2,16,11);c.restore()}/* his block, half size */
+ else if((id==='brick'||id==='planks'||id==='isofrost')&&BLOCKART[id]){c.save();c.imageSmoothingEnabled=false;c.drawImage(BLOCKART[id].full,x,y+2,16,11);c.restore()}/* his block, half size */
  else if(id==='brick'&&BRICKI.complete)c.drawImage(BRICKI,x,y)
  else if(id==='furnace'&&furnIcon()){c.drawImage(BICON.furnace,x,y,16,16)}
  else if(id==='rod'&&LOG.complete){/* fishing rod: your log art, tipped on its side (until you draw a rod) */for(let k=0;k<14;k++)c.drawImage(LOG,k+1,2,1,2,x+1+k,y+13-k,1,2)}/* a diagonal stick made of 1-pixel slices of your log, no stretching */
@@ -1293,7 +1334,7 @@ icv.addEventListener('pointerdown',e=>{e.preventDefault();invMouse=invXY(e);cons
  if(q>=0&&e.button===0&&!held_&&ok(inv[q])&&recipesOf(inv[q].id).length){openCraft(q,e.clientX,e.clientY);return}
  closeCraft();if(q>=0)slotClick(q,e.button===2);drawInv()});
 /* what you can make: click the item in your bag */
-const RECIPE={wood:[{out:'planks',n:1,make:4,what:'wood',msg:'Made 4 planks'},{out:'fire',n:3,what:'wood',msg:'Made a campfire'},{out:'rod',n:2,what:'wood',msg:'Made a fishing rod'}],
+const RECIPE={planks:{out:'chest',n:8,what:'planks',msg:'Made a chest'},wood:[{out:'planks',n:1,make:4,what:'wood',msg:'Made 4 planks'},{out:'fire',n:3,what:'wood',msg:'Made a campfire'},{out:'rod',n:2,what:'wood',msg:'Made a fishing rod'}],
  stone:[{out:'pick_stone',n:3,what:'stone',also:[{id:'wood',n:2}],msg:'Made a stone pickaxe'},{out:'sword_stone',n:2,what:'stone',also:[{id:'wood',n:1}],msg:'Made a stone sword'}],clay:{out:'brick',n:1,what:'clay',msg:'Baked a brick',heat:true},brick:{out:'furnace',n:8,what:'bricks',msg:'Made a furnace'},mvchunk:{out:'ingot',n:1,what:'raw mervanum',msg:'Smelted a mervanum ingot',furnace:true},ingot:[{out:'mv',n:3,what:'mervanum ingots',msg:'Made a mervanum block'},{out:'pick_mv',n:3,what:'mervanum ingots',also:[{id:'wood',n:2}],msg:'Made a mervanum pickaxe'},{out:'sword_mv',n:2,what:'mervanum ingots',also:[{id:'wood',n:1}],msg:'Made a mervanum sword'}]};
 let craftSlot=-1;
 const recipesOf=id=>RECIPE[id]?[].concat(RECIPE[id]):[];
@@ -1314,7 +1355,7 @@ const nearOk=R=>(!R.fire||nearFire())&&(!R.furnace||nearFurnace())&&(!R.heat||ne
 const canMake=(id,R)=>count(id)>=R.n&&(R.also||[]).every(a=>count(a.id)>=a.n)&&nearOk(R);
 const alsoTxt=R=>(R.also||[]).map(a=>' + '+a.n+' '+(ITEMS[a.id]||a.id).toLowerCase()).join('');
 function makeIt(id,R){if(!canMake(id,R))return false;for(let n=0;n<R.n;n++)take(id);for(const a of R.also||[])for(let n=0;n<a.n;n++)take(a.id);give(R.out,R.make||1);
- const hb=(R.out==='fire'||R.out==='furnace'||R.out==='rod'||PICK_SPEED[R.out])&&toHotbar(R.out);/* things you place or use go straight into your hotbar, picked */
+ const hb=(R.out==='fire'||R.out==='furnace'||R.out==='chest'||R.out==='rod'||PICK_SPEED[R.out])&&toHotbar(R.out);/* things you place or use go straight into your hotbar, picked */
  toast(R.msg+(hb?' (picked in your hotbar)':''));sfx('craft');
  /* the crafting box stays open (with the new counts) so you can keep making things */
  const q=craftSlot;if(q>=0&&ok(inv[q])&&inv[q].id===id)openCraft(q,craftXY[0],craftXY[1]);else{const q2=inv.findIndex(x=>ok(x)&&x.id===id);if(q2>=0&&!document.getElementById('craft').hidden)openCraft(q2,craftXY[0],craftXY[1]);else closeCraft()}
@@ -1364,6 +1405,20 @@ hcv.addEventListener('contextmenu',e=>e.preventDefault());
 hcv.addEventListener('pointerdown',e=>{e.preventDefault();hotMouse=hotXY(e);const k=hotSlot(hotMouse.x,hotMouse.y);if(k<0)return;
  if(invOpen){slotClick(HOT0+k,e.button===2);drawInv()}else sel=k});
 addEventListener('keydown',e=>{if(menuOpen)return;const d=+e.key;if(d>=1&&d<=9&&e.key.length===1){sel=d-1}});
+/* type i z o while playing: you get taken to the nearest Isofrost biome */
+let izoKeys='';
+addEventListener('keydown',e=>{if(menuOpen||invOpen||!cur||e.key.length!==1)return;izoKeys=(izoKeys+e.key.toLowerCase()).slice(-3);if(ISO_ON&&izoKeys==='izo'){izoKeys='';goIsofrost()}});
+function goIsofrost(){if(GEN<7){toast('This world is too old to have Isofrost: make a new world');return}
+ const ci=Math.floor(pl.x),cj=Math.floor(pl.y);
+ if(biomeAt(ci,cj)==='Isofrost'){toast('You are already in Isofrost');return}
+ for(let r=8;r<=4000;r+=8){const n=Math.max(8,Math.round(r*6.283/8));
+  for(let q=0;q<n;q++){const a=q/n*6.283,i=Math.round(ci+Math.cos(a)*r),j=Math.round(cj+Math.sin(a)*r);
+   if(biomeAt(i,j)!=='Isofrost')continue;
+   /* step a few squares further in so you land inside it, not on the edge */
+   let bi=i,bj=j;const ux=Math.cos(a),uy=Math.sin(a);for(let k=1;k<=12;k++){const ti=Math.round(i+ux*k),tj=Math.round(j+uy*k);if(biomeAt(ti,tj)==='Isofrost'){bi=ti;bj=tj}else break}
+   const t=tile(bi,bj);pl.x=bi+.5;pl.y=bj+.5;pl.z=t.l;if(pl.vz!==undefined)pl.vz=0;
+   toast('Welcome to Isofrost ('+r+' squares away)');sfx('swing');saveProgress();return}}
+ toast('No Isofrost found nearby')}
 /* heat: you cool down outside, faster at night. Standing under a roof (any block above your head) warms you up.
    Too cold and you lose health; warm enough and health comes back */
 function nearFire(){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);for(let j=cj-3;j<=cj+3;j++)for(let i=ci-3;i<=ci+3;i++)if(fires.has(i+','+j)&&Math.hypot(i+.5-pl.x,j+.5-pl.y)<=2.6&&Math.abs(tile(i,j).l-pl.z)<=2)return true;return false}
@@ -1487,6 +1542,40 @@ function placeFurnace(h){if(TEST()){toast('You can\'t build in the test world');
  doEdit(under?{o:'U',i:h.i,j:h.j,d,L:h.L+1}:{o:'U',i:h.i,j:h.j,d});toast('Furnace placed');sfx('place');saveProgress()}
 function pickFurnace(f){if(TEST())return;if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}
  doEdit({o:'u',i:f[0],j:f[1]});give('furnace',1);toHotbar('furnace');sfx('break','stone');toast('Picked up the furnace');saveProgress()}
+/* ---------- chests ---------- */
+function drawChest(i,j,X,Y){const L=chestLayer(i,j),Yt=Y-L*K,a0=ctx.globalAlpha;if(ghost(L))ctx.globalAlpha=a0*.12;
+ ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X,Yt+8,13,6,0,0,7);ctx.fill();
+ if(CHESTIMG.complete){ctx.imageSmoothingEnabled=false;ctx.drawImage(CHESTIMG,X-16,Yt-12)}ctx.globalAlpha=a0}
+function chestAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=null;
+ for(let j=cj-9;j<=cj+8;j++)for(let i=ci-9;i<=ci+8;i++){if(!chests.has(i+','+j)||ghost(chestLayer(i,j)))continue;const X=(i-j)*16,Yt=(i+j)*8-chestLayer(i,j)*K;
+  if(lx>=X-16&&lx<=X+16&&ly>=Yt-12+Math.abs(lx-X)/2&&ly<=Yt+16-Math.abs(lx-X)/2&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best}
+function placeChest(h){if(TEST()){toast('You can\'t build in the test world');return}
+ if(!h||h.tree){toast('Point at the ground');return}
+ const t=tile(h.i,h.j),k=h.i+','+h.j,under=h.face==='top'&&h.L<t.l-1;
+ if(h.face!=='top'||(!under&&t.g<2)||(under&&(solid(h.i,h.j,h.L+1)||solid(h.i,h.j,h.L+2)))){toast(under?'There\'s no room for a chest there':'Point at the top of the ground');return}
+ if(!inReach(h)){toast('Too far away');return}
+ if((!under&&objAt(h.i,h.j))||fires.has(k)||furnAt(h.i,h.j)||chestAt(h.i,h.j)){toast('Something is in the way');return}
+ if(meIn(h.i,h.j)){toast('Not on yourself');return}
+ {const s=inv[HOT0+sel];if(ok(s)&&s.id==='chest'){if(!CREATIVE&&--s.n<=0)inv[HOT0+sel]=null}else if(!take('chest'))return}
+ doEdit(under?{o:'H',i:h.i,j:h.j,L:h.L+1}:{o:'H',i:h.i,j:h.j});toast('Chest placed: right click it to open it');sfx('place','wood');saveProgress()}
+function pickChest(f){if(TEST())return;if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}
+ const c=chests.get(f[0]+','+f[1]);if(!c)return;
+ /* everything inside goes into your bag first; if it doesn't all fit, the chest stays with what's left */
+ const left=c.items.map(x=>{if(!x)return null;const r=give(x.id,x.n,true);return r>0?{id:x.id,n:r}:null});
+ if(left.some(x=>x)){doEdit({o:'C',i:f[0],j:f[1],items:left});toast('Your bag is full: some things are still in the chest');saveProgress();return}
+ doEdit({o:'h',i:f[0],j:f[1]});give('chest',1,true);sfx('break','wood');toast('Picked up the chest');saveProgress()}
+let chestOpen=null;
+function openChest(f){if(!chests.has(f[0]+','+f[1]))return;if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}
+ chestOpen=f[0]+','+f[1];openMenu();showScr('chest');chestDraw();sfx('place','wood')}
+function chestSlotBtn(x,tag,q){const b=document.createElement('button');b.type='button';b.className='cslot';b.dataset[tag]=q;
+ if(x){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.imageSmoothingEnabled=false;icon(x.id,0,0,g);b.appendChild(c);
+  const n=document.createElement('span');n.textContent=x.n>1?x.n:'';b.appendChild(n);b.setAttribute('aria-label',ITEMS[x.id]+(x.n>1?' x'+x.n:''))}else b.setAttribute('aria-label','Empty');return b}
+function chestDraw(){const c=chests.get(chestOpen);if(!c){if(curScr==='chest')closeMenu();return}
+ const a=$('chestgrid');a.innerHTML='';c.items.forEach((x,q)=>a.appendChild(chestSlotBtn(x,'c',q)));
+ const b=$('chestinv');b.innerHTML='';inv.forEach((x,q)=>{if(ok(x))b.appendChild(chestSlotBtn(x,'v',q))});
+ if(!b.children.length)b.innerHTML='<span style="grid-column:1/-1;text-align:center">Your bag is empty</span>'}
+function chestSave(){const c=chests.get(chestOpen);if(!c)return;const [i,j]=chestOpen.split(',').map(Number);doEdit({o:'C',i,j,items:c.items});saveProgress();chestDraw()}
+/* click a stack in the chest: it goes into your bag. Click a stack of yours: it goes into the chest */
 function nearFurnace(){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);for(let j=cj-4;j<=cj+3;j++)for(let i=ci-4;i<=ci+3;i++)if(furnaces.has(i+','+j)&&Math.hypot(i+.5-pl.x,j+.5-pl.y)<=2.6&&Math.abs(furnLayer(i,j)-pl.z)<=2)return true;return false}
 /* ---------- campfires: Kenji's 4-frame fire (7x7), drawn 2x. Build with 3 wood, stand near to warm up ---------- */
 let fireLights=[];
@@ -1606,10 +1695,10 @@ async function cloudPull(){if(!acctToken)return;const t=acctToken,me=user;cloudM
  catch(e){cloudMsg('Could not reach your account right now; your worlds are still saved on this device.')}}
 addEventListener('visibilitychange',()=>{if(document.hidden&&acctToken){saveProgress();clearTimeout(cloudT);cloudPush()}});
 function saveProgress(){if(!cur)return;cur.upd=Date.now();cur.x=pl.x;cur.y=pl.y;cur.z=pl.z;cur.dayT=dayT;
- if(!cur.srv){cur.broken=[...broken];cur.dug=[...dug];cur.cuts=[...cuts];cur.fires=[...fires];cur.fireL=[...fireL];cur.furnL=[...furnL];cur.furn=[...furnaces];cur.furnD=[...furnDir];cur.mats=[...mats];cur.fills=[...fills]}cur.inv=inv;cur.hp=hp;cur.th=th;saveData()}
+ if(!cur.srv){cur.broken=[...broken];cur.dug=[...dug];cur.cuts=[...cuts];cur.fires=[...fires];cur.fireL=[...fireL];cur.furnL=[...furnL];cur.chests=[...chests];cur.furn=[...furnaces];cur.furnD=[...furnDir];cur.mats=[...mats];cur.fills=[...fills]}cur.inv=inv;cur.hp=hp;cur.th=th;saveData()}
 const updateWho=()=>{who.textContent=(user||'Guest')+(cur?' \u00b7 '+cur.name+(cur.srv?' (server)':''):'')};
 
-function loadWorld(w){netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cuts=[];w.fires=[];w.fireL=[];w.furnL=[];w.furn=[];w.furnD=[];w.mats=[];w.fills=[]}/* a server's world comes from the server */cur=w;TESTW=String(w.seed)==='1';CREATIVE=String(w.seed)==='2'&&!w.srv;GEN=w.gen||1;fires=new Set(Array.isArray(w.fires)?w.fires:[]);fireL=new Map(Array.isArray(w.fireL)?w.fireL:[]);furnL=new Map(Array.isArray(w.furnL)?w.furnL:[]);if(TESTW&&fires.delete('8,-3'))fires.add('11,-3');furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);furnDir=new Map(Array.isArray(w.furnD)?w.furnD:[]);if(TESTW)furnaces.add('13,-3');/* the test world shows a furnace at the end of its row */fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tiles.clear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(x&&x.id==='pick_wood'){x={id:'wood',n:5*(x.n||1)}}/* wooden pickaxes are gone: you get the wood back */if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
+function loadWorld(w){netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cuts=[];w.fires=[];w.fireL=[];w.furnL=[];w.chests=[];w.furn=[];w.furnD=[];w.mats=[];w.fills=[]}/* a server's world comes from the server */cur=w;TESTW=String(w.seed)==='1';CREATIVE=String(w.seed)==='2'&&!w.srv;GEN=w.gen||1;fires=new Set(Array.isArray(w.fires)?w.fires:[]);fireL=new Map(Array.isArray(w.fireL)?w.fireL:[]);furnL=new Map(Array.isArray(w.furnL)?w.furnL:[]);chests=new Map(Array.isArray(w.chests)?w.chests:[]);if(TESTW&&fires.delete('8,-3'))fires.add('11,-3');furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);furnDir=new Map(Array.isArray(w.furnD)?w.furnD:[]);if(TESTW)furnaces.add('13,-3');/* the test world shows a furnace at the end of its row */fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tiles.clear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(x&&x.id==='pick_wood'){x={id:'wood',n:5*(x.n||1)}}/* wooden pickaxes are gone: you get the wood back */if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
   /* older saves kept the hotbar separately (slots 100-108): move those items into the right side */
   w.inv.slice(SLOTS.length).forEach((x,k)=>{if(ok(x)){if(!ok(inv[HOT0+k]))inv[HOT0+k]=x;else give(x.id,x.n)}})}held_=null;hp=typeof w.hp==='number'?w.hp:10;th=typeof w.th==='number'?w.th:10;pl.vx=pl.vy=0;pl.h=0;pl.vz=0;
  if(typeof w.x==='number'&&typeof w.y==='number'){pl.x=w.x;pl.y=w.y;if(hit(pl.x,pl.y))spawn()}else spawn();
@@ -1617,7 +1706,7 @@ function loadWorld(w){netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cu
  if(CREATIVE)creativeBag();
  data.last=w.srv||w.guest?null:w.id;w.played=Date.now();saveData();updateWho();if(w.srv)netJoin(w)}
 /* creative mode: a full stack of everything; blocks in the hotbar first */
-const CREATIVE_HOT=['snow','stone','ice','wood','planks','brick','clay','mv','mvraw'];
+const CREATIVE_HOT=['snow','stone','ice','wood','planks','brick','clay','mv','isofrost'];
 function creativeBag(){inv.fill(null);
  CREATIVE_HOT.forEach((id,q)=>{inv[HOT0+q]={id,n:STACK}});
  let q=0;for(const id of Object.keys(ITEMS)){if(CREATIVE_HOT.includes(id))continue;while(q<HOT0&&inv[q])q++;if(q>=HOT0)break;inv[q]={id,n:STACK}}
@@ -1698,7 +1787,14 @@ $('skdel').addEventListener('click',()=>{const q=SK.slot;if(q<0||!SKS.list[q])re
  skPick(SKS.list.length?Math.min(q,SKS.list.length-1):-1);$('skmsg').textContent=nm+' deleted.'});
 $('skdefault').addEventListener('click',()=>{SKS.eq=-1;skinsSave();skSlots();$('skmsg').textContent='You are wearing the default skin again. Your skins are still saved.';toast('Default skin')});
 setInterval(()=>{if(menuOpen&&curScr==='skin'&&SK.work)skDraw()},150);/* animate the little preview */
-function menuBack(){const up={worlds:'main',servers:'main',options:'main',controls:'main',skin:'main',create:'worlds',addsrv:'servers'}[curScr];if(up){if(curScr==='options')commitUser();showScr(up)}else closeMenu()}
+$('chestgrid').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');const c=chests.get(chestOpen);if(!b||!c)return;const q=+b.dataset.c,x=c.items[q];if(!x)return;
+ const r=give(x.id,x.n,true);c.items[q]=r>0?{id:x.id,n:r}:null;if(r>0)toast('Your bag is full');sfx('click');chestSave()});
+$('chestinv').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');const c=chests.get(chestOpen);if(!b||!c)return;const q=+b.dataset.v,x=inv[q];if(!ok(x))return;
+ let n=x.n;for(let k=0;k<CHEST_N&&n>0;k++){const y=c.items[k];if(y&&y.id===x.id&&y.n<STACK){const m=Math.min(n,STACK-y.n);y.n+=m;n-=m}}
+ for(let k=0;k<CHEST_N&&n>0;k++)if(!c.items[k]){c.items[k]={id:x.id,n};n=0}
+ if(n===x.n){toast('The chest is full');return}if(n>0)x.n=n;else inv[q]=null;sfx('click');chestSave()});
+$('chestclose').addEventListener('click',()=>{chestOpen=null;closeMenu()});
+function menuBack(){if(curScr==='chest'){chestOpen=null;closeMenu();return}const up={worlds:'main',servers:'main',options:'main',controls:'main',skin:'main',create:'worlds',addsrv:'servers'}[curScr];if(up){if(curScr==='options')commitUser();showScr(up)}else closeMenu()}
 menu.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-go]');if(!b)return;if(curScr==='options')commitUser();showScr(b.dataset.go)});
 function closeMenu(){if(!cur)return;menuOpen=false;menu.classList.remove('open');document.body.classList.remove('inmenu');cv.focus()}
 
@@ -1909,7 +2005,7 @@ function sendPos(st,chan,dt){st.skinT=(st.skinT||0)-dt;if(st.skinT<=0){st.skinT=
  if(k===st.lastPos&&(st.keep-=.1)>0){st.sendT=.1;return}
  st.lastPos=k;st.keep=1;st.sendT=.1;try{chan.send({type:'broadcast',event:'pos',payload:q})}catch(e){}}
 function worldSnap(acct){const me=acct&&cur.guests?cur.guests[acct]:null;/* a friend who's been here before gets their bag and spot back */
- return JSON.stringify({me:me||null,wid:cur.id,name:cur.name,seed:cur.seed,gen:cur.gen||1,dayT,broken:[...broken],dug:[...dug],cuts:[...cuts],fills:[...fills],mats:[...mats],fires:[...fires],fireL:[...fireL],furnL:[...furnL],furn:[...furnaces],furnD:[...furnDir]})}
+ return JSON.stringify({me:me||null,wid:cur.id,name:cur.name,seed:cur.seed,gen:cur.gen||1,dayT,broken:[...broken],dug:[...dug],cuts:[...cuts],fills:[...fills],mats:[...mats],fires:[...fires],fireL:[...fireL],furnL:[...furnL],chests:[...chests],furn:[...furnaces],furnD:[...furnDir]})}
 async function shareStart(){if(!cur||cur.srv||cur.guest)return;if(share&&share.role==='host'){renderInvite();return}
  $('invmsg').textContent='Opening your world...';
  try{const c=await sbc();const code=newCode(),sh={role:'host',code,seen:new Set(),n:0,sendT:0,chan:null,who:new Map()};
@@ -1990,7 +2086,7 @@ async function joinCode(){commitUser();if(!user||!acctToken){showScr('account');
    .on('broadcast',{event:'snap'},({payload:q})=>{if(got||!q||q.to!==uid)return;parts[q.k]=q.part;
      if(parts.filter(x=>x!=null).length===q.n){got=true;clearTimeout(timer);let st;try{st=JSON.parse(parts.join(''))}catch(e){$('jmsg').textContent='Something went wrong, try again';return}
       const me=st.me||{};
-      const w={guest:true,inv:Array.isArray(me.inv)?me.inv:undefined,x:me.x,y:me.y,z:me.z,id:'guest-'+code,name:st.name+' (friend)',seed:String(st.seed),gen:st.gen,broken:st.broken,dug:st.dug,cuts:st.cuts,fills:st.fills,mats:st.mats,fires:st.fires,fireL:st.fireL,furnL:st.furnL,furn:st.furn,furnD:st.furnD,dayT:st.dayT,hp:typeof me.hp==='number'?me.hp:10,th:typeof me.th==='number'?me.th:10,created:Date.now()};
+      const w={guest:true,inv:Array.isArray(me.inv)?me.inv:undefined,x:me.x,y:me.y,z:me.z,id:'guest-'+code,name:st.name+' (friend)',seed:String(st.seed),gen:st.gen,broken:st.broken,dug:st.dug,cuts:st.cuts,fills:st.fills,mats:st.mats,fires:st.fires,fireL:st.fireL,furnL:st.furnL,chests:st.chests,furn:st.furn,furnD:st.furnD,dayT:st.dayT,hp:typeof me.hp==='number'?me.hp:10,th:typeof me.th==='number'?me.th:10,created:Date.now()};
       loadWorld(w);share=sh;$('jmsg').textContent='';closeMenu();toast(st.me?'Back in '+st.name+' with your things':'Joined '+st.name)}})
    .on('broadcast',{event:'pos'},({payload:q})=>{if(share===sh)onPos(q)})
    .on('broadcast',{event:'edit'},({payload:q})=>{if(share!==sh||!q||sh.seen.has(q.id))return;sh.seen.add(q.id);if(validEdit(q.e))applyEdit(q.e)})
@@ -2097,9 +2193,9 @@ function noiseHit(t,dur,freq,q,vol,type){const src=AC.createBufferSource(),f=AC.
  src.connect(f);f.connect(g);g.connect(sfxBus);src.start(t,Math.random()*.5);src.stop(t+dur+.02)}
 function blip(f0,f1,t,dur,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+dur+.02)}
-const MAT_SND={planks:[800,2.5,.08],brick:[2200,3,.06],clay:[700,.8,.09],snow:[1500,.9,.09],ice:[3200,6,.07],stone:[2400,3,.06],wood:[700,2.5,.08],tree:[700,2.5,.08],mvraw:[2600,4,.06],mv:[1900,5,.07]};
+const MAT_SND={isofrost:[2600,4,.06],planks:[800,2.5,.08],brick:[2200,3,.06],clay:[700,.8,.09],snow:[1500,.9,.09],ice:[3200,6,.07],stone:[2400,3,.06],wood:[700,2.5,.08],tree:[700,2.5,.08],mvraw:[2600,4,.06],mv:[1900,5,.07]};
 /* what each material sounds like: soft (snow, clay), hard (stone, brick, mervanum), wood, or ice */
-const MAT_KIND={planks:'wood',snow:'soft',clay:'soft',stone:'hard',brick:'hard',mvraw:'hard',mv:'metal',wood:'wood',tree:'wood',ice:'ice'};
+const MAT_KIND={isofrost:'metal',planks:'wood',snow:'soft',clay:'soft',stone:'hard',brick:'hard',mvraw:'hard',mv:'metal',wood:'wood',tree:'wood',ice:'ice'};
 /* small building blocks for sounds (all made live, nothing to load) */
 function crunch(t,n,lo,hi,vol,spread){/* lots of tiny bits of noise close together: snow crunching */for(let k=0;k<n;k++)noiseHit(t+Math.random()*(spread||.05),.012+Math.random()*.02,lo+Math.random()*(hi-lo),1.4,vol*(.5+Math.random()*.6))}
 function knock(t,f,vol,q){/* a short pitched thump with a click on top: wood or stone being hit */
@@ -2238,7 +2334,7 @@ function touchTick(){stickAim();const on=!!(cur&&!menuOpen&&!invOpen&&!getPad())
 /* ---------- info screen ---------- */
 const DAY_SECS=150;
 function biomeAt(i,j){if(TESTW)return 'Test world';const t=tile(i,j);
- if(GEN>=7){const b=gen7(i,j)[2];return b==='sea'?'Ice sea':b==='hills'?'Hills':'Plains'}
+ if(GEN>=7){const b=gen7(i,j)[2];return b==='sea'?'Ice sea':b==='hills'?'Hills':b==='isofrost'?'Isofrost':'Plains'}
  if(GEN<2)return t.g<2?'Frozen lake':t.o?'Snowy forest':'Snowy plains';
  const cont=fbm(i*.006+50,j*.006+50,SEED+201);
  if(cont<.42)return t.g===5?'Iceberg':'Frozen ocean';
@@ -2253,7 +2349,7 @@ function biomeAt(i,j){if(TESTW)return 'Test world';const t=tile(i,j);
  let trees=0;for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const o=tile(i+a,j+b).o;if(o===1||o===2)trees++}
  return trees>=6?'Snowy forest':t.base>=2?'Snowy hills':'Snowy plains'}
 const fmtTime=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return(h?h+'h ':'')+(h||m?m+'m ':'')+x+'s'};
-const MAT_NAME={planks:'Planks',brick:'Brick',clay:'Clay',snow:'Snow',stone:'Stone',ice:'Ice',wood:'Wood',mvraw:'Mervanum ore',mv:'Mervanum block'};
+const MAT_NAME={isofrost:'Isofrost',planks:'Planks',brick:'Brick',clay:'Clay',snow:'Snow',stone:'Stone',ice:'Ice',wood:'Wood',mvraw:'Mervanum ore',mv:'Mervanum block'};
 /* Options: the info screen can stay on (remembered), and can show everything or just the basics */
 let infoOn=store.get('frostbound:info')==='on',infoBasic=store.get('frostbound:infomode')==='basic',fpsN=0,fpsT=0,fps=0,infoT=0;
 function infoUI(){document.getElementById('infoOpt').textContent='Info screen (F3): '+(infoOn?'On':'Off');document.getElementById('infoMode').textContent='Info shows: '+(infoBasic?'Basics':'Everything')}
