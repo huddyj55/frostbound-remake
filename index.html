@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.00)</title>
+<title>Frostbound (Version 1.00.01)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
 <style>
@@ -145,6 +145,7 @@ canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:10
 #skdef,#skprev,#skedit{image-rendering:pixelated;background:repeating-conic-gradient(#2a3a4a 0 25%,#203040 0 50%) 0 0/16px 16px;border:3px solid var(--ink)}
 #skdef{width:80px;height:112px}#skprev{width:40px;height:56px}#skedit{width:180px;height:252px;cursor:crosshair;touch-action:none}
 .skarrow{font-size:34px;color:var(--frost)}
+.zoomval{align-self:center;min-width:130px;text-align:center;font-size:14px}
 .bindgrid{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;text-align:left}
 .bindgrid span{font-size:13px}
 .menu .bindgrid button{min-width:120px;padding:4px 10px;font-size:13px}
@@ -227,7 +228,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.00</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.01</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -304,6 +305,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
   <h2>Options</h2>
   <input id="uname" type="hidden">
   <p class="sub" id="acctLine">Logged in</p>
+  <div class="half"><button type="button" class="mbtn" id="zoomOut" aria-label="Zoom out">-</button><span class="zoomval" id="zoomVal">Zoom: 100%</span><button type="button" class="mbtn" id="zoomIn" aria-label="Zoom in">+</button></div>
   <button type="button" class="mbtn" id="musicOpt">Music: On</button>
   <button type="button" class="mbtn" id="sfxOpt">Sound effects: On</button>
   <button type="button" class="mbtn" id="infoOpt">Info screen (F3): Off</button>
@@ -379,6 +381,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Hold left click</b><span>Break the block or tree you point at. Cracks spread, then it breaks. Snow is quick, stone is slowest. On a phone, hold your finger on it.</span>
    <b>Right click</b><span>Place a block on top, or on the side of a wall. Also fills holes back in. A see-through blue block shows where it will go before you click. Jump and right click yourself to put a block under your feet.</span>
    <b>Z / X</b><span>Z breaks (hold it) and X places, on what the mouse points at, just like left and right click.</span>
+   <b>= / -</b><span>Zoom in and out (or Ctrl + mouse wheel, or Options). The normal view is the farthest out.</span>
    <b>R / F</b><span>Build height up and down (or the mouse wheel). Lets you place blocks floating in the air.</span>
    <b>Windows and doors</b><span>Break a block in the middle of a wall to make a window. Break 2 stacked blocks to make a doorway you can walk through.</span>
    <b>Underground</b><span>When there is ground over your head, the world is cut off at the top of your head: the ground around you shows as a flat grey floor and your tunnels are the dark holes in it. Click the ground next to you to dig sideways. To dig, point anywhere around yourself: above you digs up, below you digs down, and to a side digs that way (head height first, then your feet). The block you'll dig gets a yellow outline. After digging up, right click above yourself to climb up.</span>
@@ -448,7 +451,12 @@ addEventListener('error',e=>{const b=document.getElementById('errbox');if(b){b.s
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
 let W,H;
 let RS=2;/* canvas pixels per game pixel: the game is drawn at full screen sharpness so block edges are smooth; pixel art is still drawn crisp */
-function fit(){const sc=Math.max(2,Math.round(Math.min(innerWidth,innerHeight)/240));W=Math.ceil(innerWidth/sc);H=Math.ceil(innerHeight/sc);RS=sc*Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*RS);cv.height=Math.round(H*RS);ctx.imageSmoothingEnabled=false}
+/* zoom: 0 = the normal view (the farthest out); each step brings the camera closer, up to twice as close. Whole steps keep the pixel art sharp */
+let ZOOM=0;try{ZOOM=Math.max(0,parseInt(localStorage.getItem('fb_zoom')||'0')||0)}catch(e){}
+const zoomBase=()=>Math.max(2,Math.round(Math.min(innerWidth,innerHeight)/240)),zoomMax=()=>zoomBase();
+function setZoom(z,say){const m=zoomMax();ZOOM=Math.max(0,Math.min(m,z));try{localStorage.setItem('fb_zoom',String(ZOOM))}catch(e){}fit();
+ const pct=Math.round((zoomBase()+ZOOM)/zoomBase()*100),el=document.getElementById('zoomVal');if(el)el.textContent='Zoom: '+pct+'%';if(say&&typeof toast==='function')toast('Zoom: '+pct+'%'+(ZOOM===0?' (farthest out)':ZOOM===m?' (closest)':''))}
+function fit(){const sc=zoomBase()+Math.min(ZOOM,zoomMax());W=Math.ceil(innerWidth/sc);H=Math.ceil(innerHeight/sc);RS=sc*Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*RS);cv.height=Math.round(H*RS);ctx.imageSmoothingEnabled=false}
 fit();addEventListener('resize',fit);
 const mini=document.getElementById('mini'),mctx=mini.getContext('2d');const mImg=mctx.createImageData(64,64);
 
@@ -574,9 +582,9 @@ const CYCLE=[0,1,0,2];
 /* input */
 const keys={},touch={};
 /* change-able keys and controller buttons (Options > Controls > Change Keys). Saved on this device */
-const BIND_ACTS=[['up','Walk up'],['down','Walk down'],['left','Walk left'],['right','Walk right'],['run','Run'],['jump','Jump'],['brk','Break (hold)'],['use','Place or use'],['bag','Open bag'],['fire','Campfire'],['bup','Build height up'],['bdown','Build height down'],['drop','Drop item'],['music','Music on/off'],['info','Info']];
+const BIND_ACTS=[['up','Walk up'],['down','Walk down'],['left','Walk left'],['right','Walk right'],['run','Run'],['jump','Jump'],['brk','Break (hold)'],['use','Place or use'],['bag','Open bag'],['fire','Campfire'],['bup','Build height up'],['bdown','Build height down'],['drop','Drop item'],['zin','Zoom in'],['zout','Zoom out'],['music','Music on/off'],['info','Info']];
 const PAD_ACTS=[['jump','Jump'],['run','Run'],['brk','Break'],['use','Place or use'],['bag','Open bag'],['eat','Eat'],['prev','Hotbar left'],['next','Hotbar right'],['drop','Drop item'],['info','Info'],['menu','Menu']];
-const DEF_KEYS={up:'w',down:'s',left:'a',right:'d',run:'shift',jump:' ',brk:'z',use:'x',bag:'e',fire:'c',bup:'r',bdown:'f',drop:'q',music:'m',info:'i'};
+const DEF_KEYS={up:'w',down:'s',left:'a',right:'d',run:'shift',jump:' ',brk:'z',use:'x',bag:'e',fire:'c',bup:'r',bdown:'f',drop:'q',zin:'=',zout:'-',music:'m',info:'i'};
 const DEF_PAD={jump:0,run:1,brk:7,use:6,bag:3,eat:2,prev:4,next:5,drop:11,info:8,menu:9};
 let BINDS={k:{...DEF_KEYS},p:{...DEF_PAD}};
 try{const b=JSON.parse(localStorage.getItem('fb_binds')||'null');if(b){for(const a in DEF_KEYS)if(typeof (b.k||{})[a]==='string')BINDS.k[a]=b.k[a];for(const a in DEF_PAD)if(Number.isInteger((b.p||{})[a]))BINDS.p[a]=b.p[a]}}catch(e){}
@@ -593,6 +601,7 @@ addEventListener('keydown',e=>{if(dead){if(e.key==='Enter'&&document.activeEleme
  if(menuOpen)return;if(act==='bag'&&!e.repeat){e.preventDefault();invOpen?closeInv():openInv();return}
  if(invOpen)return;
  if(act==='fire'&&!e.repeat){e.preventDefault();buildFire(hov);return}/* set down a campfire from your bag where you point */if(act==='drop'){e.preventDefault();dropHeld(e.ctrlKey);return}
+ if((act==='zin'||lk==='+')&&!e.ctrlKey){e.preventDefault();setZoom(ZOOM+1,true);return}if(act==='zout'&&!e.ctrlKey){e.preventDefault();setZoom(ZOOM-1,true);return}
  if((act==='brk'||act==='use')&&!e.repeat){e.preventDefault();if(cur&&ptr.on)worldPress({x:ptr.x,y:ptr.y},act==='brk'?0:2);return}/* break and place where the mouse points, like the mouse buttons */if((act==='bup'||act==='bdown')&&!e.repeat){setBuild(buildOff+(act==='bup'?1:-1));e.preventDefault();return}
  const k=moveKey(lk);if(k){if(sleeping){leaveBed();e.preventDefault();return}keys[k]=true;e.preventDefault()}});
 addEventListener('keyup',e=>{const lk=e.key.toLowerCase();if(keyAct(lk)==='brk'&&mineHeld)mineStop();const k=moveKey(lk);if(k)keys[k]=false});
@@ -605,7 +614,7 @@ const held=k=>keys[k]||touch[k];
 let buildOff=0;
 function setBuild(n){buildOff=Math.max(0,Math.min(9,n));document.getElementById('bh').textContent='Build height '+buildOff}
 setBuild(0);
-addEventListener('wheel',e=>{if(menuOpen||invOpen||e.target!==document.getElementById('c'))return;e.preventDefault();setBuild(buildOff+(e.deltaY<0?1:-1))},{passive:false});
+addEventListener('wheel',e=>{if(menuOpen||invOpen||e.target!==document.getElementById('c'))return;e.preventDefault();if(e.ctrlKey){setZoom(ZOOM+(e.deltaY<0?1:-1),true);return}/* Ctrl + wheel: zoom */setBuild(buildOff+(e.deltaY<0?1:-1))},{passive:false});
 /* Xbox / standard gamepad: left stick or d-pad = move, A = jump, B or L3 = run, Start = menu (the rest is in padGame below) */
 /* PlayStation 4 (DualShock 4) and 5 (DualSense) controllers: same buttons as an Xbox pad (Cross = A, Circle = B, Square = X, Triangle = Y, L1/R1, L2/R2, Share/Create, Options).
    Most browsers already give them the standard layout. If one doesn't, its buttons and sticks are put into the standard order here */
@@ -732,7 +741,8 @@ const furnAt=(i,j)=>furnaces.has(i+','+j);/* a furnace takes one square */
 /* things dropped on the ground: "i,j" -> [{id,n,L}] (L = the floor height it lies on) */
 let drops=new Map();const myDrops=new Map();/* "i,j" -> time you dropped something there (you can't pick it straight back up) */
 /* beds: Kenji's bed, 1 square. "i,j" -> {d: 1 = picture flipped (the way you faced when you put it down), L: floor height} */
-let beds=new Map();const BEDIMG=new Image();BEDIMG.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACMAAAATCAYAAAAao7T0AAABC0lEQVR4Xs3Vuw3CMBCAYRvRM0ZaREXFCIiSkooRECMgRqCipETQUdKxQVIwQpCYwMiWLjr5dT7bBX+b4Hw+B0WIyimlVO6SMveHdj6ElJK1/qgU07atdninYS4wJsWS417TuQG8P72YPe7mUtM00b1Rk2JjAIHTIF0pKhnjQ9hRqK7rgpO77bc0JgVBoWJpBBScTA6Cg8IIaOysIEQVCH6HcD7EMJnjamH+FcvDyXF91xuflWxyOTv3xBAOBipBcRG769O8JjAQ55hgBxgFDwlNKheB07DhmELFJlUDgRsw9shsdVCLgnHbwdpUzjHFUNxSEUnpnYZ264t7v13xV7tmf4Uh4x4TuWCkH82Qj5J+wuIJAAAAAElFTkSuQmCC';/* the see-through gaps between the mattress and the frame are filled with the bed's light grey (the pillow's shade), so it's one piece */
+let beds=new Map();const BEDIMG=new Image();BEDIMG.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAATCAYAAABlcqYFAAABAElEQVR4XmNgoAD8////PzHaGYlRhA6wGc7IyIjTLCZSLLlx4wbIfKyuB0vgkCPKJycNLMAG3333lsFo12awu9TV1fG6D9lneC2BGY4MQBaBACmWYbUEm+HogJBlN2/eBGuZkhaB6hNiDCdkGQyADIcBsE/IMRyXZccUuDHkWKhhAQhgMxwGWDZLQJi+L0hJzAiwmO8HQY0sMBWkWobP8CmHLoCjIcfOAJz04ZYQaxkxhiMDkIWMNR6QjIYLwIKRVMORAdwnLTtOgL2IbikoGD98wx7usGAhBDCCC5dl6EFAyGBkgFcxzFcwnxDrcnRAUilMLqCLJQQBKMhg6Z1cAACiJXZetRW1eAAAAABJRU5ErkJggg==';/* Kenji's bed, put together the way he showed: the frame sits right under the mattress. Its two sides are shaded like block sides (left x0.9, right x0.78) */
+const BEDIMGF=new Image();BEDIMGF.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAATCAYAAABlcqYFAAABF0lEQVR4XmNgIAL8////PxHKcAJGfJqxGc7IyIhXDzbAhE0QZDgu14PEb9y4QZLPUFxFKFhu3rwJdtM5N18GZSFhMNv8wgmCPgMrIMVwEIBZgAzwWcZS42HxH+ZCdXV1FI3ILsdlOAycNLAAByE2yxhBlsAUxkxYgGIJKFgIGY4LIFuGYgkMaF17S7bh6ABkGQs2l1zTgkSq8gucDiUagIIRqyUwsFkCwvIl07LFfD/A+uGWtOyAJEXkOCLXMpjhMAA3GGYJDGCzDAZw+QzdcBRL8AFiLMNlONGWEPLZh2+QcEcGUw5dAIdQjp0BOHsQLBLQAbrPkC2BGQ4DZFuC7jOYJegWIAOspTC1AV0soQiA4gcW7vgAAO48f58U4xeAAAAAAElFTkSuQmCC';/* the bed turned the other way, shaded after turning so the light side stays on the left */
 function bedAt(i,j){return beds.has(i+','+j)?[i,j]:null}
 let chests=new Map();const CHEST_N=18;
 const chestAt=(i,j)=>chests.has(i+','+j);
@@ -1161,14 +1171,14 @@ function shadow(X,Y,w){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellip
 let UG=null;
 function undergroundCut(){const i=Math.floor(pl.x),j=Math.floor(pl.y),t=tile(i,j),z=Math.round(pl.z);
  /* only the real ground counts (below the natural surface): a roof or bridge you built over your head doesn't switch to the underground view */
- for(let L=z+2;L<Math.min(t.l,t.base);L++)if(solid(i,j,L))return z+1;return null}/* the cut is at your knees, so you can see the floor of your tunnel and the walls don't hide you */
+ for(let L=z+2;L<Math.min(t.l,t.base);L++)if(solid(i,j,L))return z+2;return null}/* the cut is just above your head: you see 2 layers of the walls around you, and the floor stays lit */
 const ghost=L=>UG!==null&&L>=UG;/* is this layer above your head while you're underground? */
 /* underground you can still dig the 2 layers just above your head when they're in reach, so you can dig your way up and out */
 /* underground, clicks only reach the layers around you: the floor under your feet, your feet, your head and one above (to dig up and out).
    Everything else (the see-through ground far above, deep layers far below) is skipped, so you hit the block you mean */
 /* underground you can only see (and click) blocks that touch air: a block with solid blocks on all 6 sides is black */
 const sealed=(i,j,L)=>solid(i+1,j,L)&&solid(i-1,j,L)&&solid(i,j+1,L)&&solid(i,j-1,L)&&solid(i,j,L+1)&&solid(i,j,L-1);
-const ghostLocked=(L,i,j)=>UG!==null&&((L<UG&&sealed(i,j,L))||L>UG+1||(L>=UG&&Math.hypot(i+.5-pl.x,j+.5-pl.y)>1.6));/* your head layer and the one above it can still be dug when close, to dig up and out */
+const ghostLocked=(L,i,j)=>UG!==null&&((L<UG&&sealed(i,j,L))||L>UG||(L===UG&&Math.hypot(i+.5-pl.x,j+.5-pl.y)>1.6));/* the layer just above your head can still be dug when close, to dig up and out */
 /* is there a tree pixel at (x,y) in the 32x32 tree picture? (with a 1 pixel margin so it isn't fiddly to hit) */
 let TMASK=null;
 function treePix(x,y){if(!TEX.tree)return true;if(!TMASK){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(TEX.tree,0,0);const d=g.getImageData(0,0,32,32).data;TMASK=new Uint8Array(1024);for(let k=0;k<1024;k++)TMASK[k]=d[k*4+3]>40?1:0}
@@ -1715,7 +1725,7 @@ function pickFurnace(f){if(TEST())return;if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y
 function drawBed(i,j,X,Y){const b=beds.get(i+','+j);if(!b||ghost(b.L))return;const im=BEDIMG;if(!im.complete)return;
  /* fitted to the square like a block: the long side of the mattress lies along the square's back edge, 5 pixels up (the legs), every pixel on the square's pixel grid */
  const Yt=Y-b.L*K;
- ctx.imageSmoothingEnabled=false;ctx.save();ctx.translate(X,Yt);if(b.d)ctx.scale(-1,1);ctx.drawImage(im,-21,-5);ctx.restore()}
+ ctx.imageSmoothingEnabled=false;if(b.d){if(BEDIMGF.complete)ctx.drawImage(BEDIMGF,X+17-BEDIMGF.width,Yt-5)}else ctx.drawImage(im,X-16,Yt-5)}
 function placeBed(h){if(TEST()){toast('You can\'t build in the test world');return}
  if(!h||h.tree||h.face!=='top'){toast('Point at the top of the ground');return}
  if(!inReach(h)){toast('Too far away');return}
@@ -2063,6 +2073,7 @@ addEventListener('keydown',e=>{if(!bindWait||bindWait.pad&&e.key!=='Escape')retu
  if(e.key==='Escape'){bindWait=null;bindDraw();$('bindmsg').textContent='Cancelled';return}
  const lk=e.key.toLowerCase();if(/^[1-9]$/.test(lk)||lk==='f3'||lk.startsWith('arrow')||lk==='meta'){$('bindmsg').textContent=keyName(lk)+' is already used for something that can\'t change. Pick another key';return}
  bindSet('k',bindWait.act,lk)},true);
+document.getElementById('zoomIn').addEventListener('click',()=>setZoom(ZOOM+1));document.getElementById('zoomOut').addEventListener('click',()=>setZoom(ZOOM-1));setZoom(ZOOM);
 function menuBack(){if(bindWait){bindWait=null;bindDraw();return}if(curScr==='chest'){chestOpen=null;closeMenu();return}const up={binds:'controls',worlds:'main',servers:'main',options:'main',controls:'main',skin:'main',create:'worlds',addsrv:'servers'}[curScr];if(up){if(curScr==='options')commitUser();showScr(up)}else closeMenu()}
 menu.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-go]');if(!b)return;if(curScr==='options')commitUser();showScr(b.dataset.go)});
 function closeMenu(){if(!cur)return;menuOpen=false;menu.classList.remove('open');document.body.classList.remove('inmenu');cv.focus()}
