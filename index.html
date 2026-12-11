@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1)</title>
+<title>Frostbound (Version 1.00.00)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
 <style>
@@ -124,10 +124,11 @@ canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:10
 .scr.on{display:flex}
 /* Minecraft-style title: big logo with a bouncing splash line */
 .logo{position:relative;margin:4px 0 22px;text-align:center}
-.splash{position:absolute;right:-18px;bottom:-14px;color:#ffcf3f;font-size:16px;line-height:24px;white-space:nowrap;text-shadow:2px 2px 0 #3a2c00;transform:rotate(-14deg);animation:splash .45s ease-in-out infinite alternate;pointer-events:none}
+.splash{position:absolute;right:-80px;bottom:-2px;color:#ffcf3f;font-size:16px;line-height:24px;white-space:nowrap;text-shadow:2px 2px 0 #3a2c00;transform:rotate(-14deg);animation:splash .45s ease-in-out infinite alternate;pointer-events:none}
+@media (max-width:560px){.splash{right:-4px;bottom:-24px;font-size:12px}}/* phones: keep it on the screen */
 @keyframes splash{to{transform:rotate(-14deg) scale(1.08)}}
 .scr h2{font-family:"Pixelify Sans",Silkscreen,monospace;font-weight:700;font-size:28px;line-height:32px;margin:0 0 6px;color:var(--snow);text-shadow:3px 3px 0 var(--deep)}
-.logo .beta{display:inline-block;margin-top:6px;padding:0 8px;font-size:16px;line-height:24px;color:var(--ink);background:var(--frost);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.logo .beta{display:inline-block;margin-top:8px;font-size:26px;line-height:32px;color:var(--snow);text-shadow:3px 3px 0 var(--deep)}/* the version number: plain text, no box */
 .code{font-size:32px;line-height:40px;letter-spacing:8px;text-align:center;color:#ffcf3f;background:var(--ink);border:3px solid var(--deep);padding:8px 0;margin:2px 0 6px}
 .who2{text-align:center;margin:-10px 0 4px!important}
 .menu .mbtn{width:100%;background:var(--deep);color:var(--snow);border:3px solid var(--ink);box-shadow:inset 0 3px 0 rgba(168,220,238,.18),inset 0 -3px 0 rgba(0,0,0,.35),3px 3px 0 var(--ink);padding:8px 12px}
@@ -226,7 +227,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.00</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -415,7 +416,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
   <div class="listbox"><div class="bindgrid" id="bindk"></div><h2 style="font-size:16px;margin:12px 0 4px">Controller</h2><div class="bindgrid" id="bindp"></div></div>
   <div class="half"><button type="button" class="mbtn" id="bindreset">Reset to Default</button><button type="button" class="mbtn" data-go="controls">Done</button></div>
  </div>
- <span class="foot l">Frostbound: Snow Island (Version 1)</span><span class="foot r">Esc: back</span>
+ <span class="foot r">Esc: back</span>
 </div>
 <canvas id="mini" width="64" height="64" aria-label="Minimap"></canvas>
 <span class="chip" id="toast"></span>
