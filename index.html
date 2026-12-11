@@ -403,6 +403,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Ice fishing</b><span>Make a fishing rod: in your bag, click your wood (2 wood). Break a hole in frozen water, pick the rod in your hotbar and right click the hole. When it says a bite, right click fast.</span>
    <b>Ice</b><span>You slide on ice. Break it to get ice blocks.</span>
    <b>Esc</b><span>This menu. On a controller, press Start.</span>
+   <b>PS4 / PS5 controller</b><span>Works the same as an Xbox controller: Cross = A (jump), Circle = B (run), Square = X (eat), Triangle = Y (bag), L1 / R1 = LB / RB, L2 / R2 = LT / RT, Create or Share = View (info), Options = Start (menu). Change Keys shows the PlayStation button names when one is plugged in.</span>
    <b>Xbox controller</b><span>Left stick: move. Right stick: aim (yellow cross). RT hold: break. LT: place or use. A: jump. B: run. LB / RB: hotbar. X: eat. Y: bag. View: info. Start: menu. In the bag: d-pad picks a slot, A picks up or puts down, X opens what you can make (d-pad and A to make, B to close). Menus: d-pad moves, A presses, B goes back; A on a text box opens a keyboard. Skin painter: move onto your skin, d-pad moves the cursor, A paints (hold A to draw), LB / RB change colour.</span>
    <b>Phone</b><span>Joystick bottom-left to move (push it all the way to run). Tap the world to use or place, hold on it to break. HIT and USE work on what you last touched, or the block in front of you. JUMP and BAG are on the right.</span>
   </div>
@@ -606,9 +607,25 @@ function setBuild(n){buildOff=Math.max(0,Math.min(9,n));document.getElementById(
 setBuild(0);
 addEventListener('wheel',e=>{if(menuOpen||invOpen||e.target!==document.getElementById('c'))return;e.preventDefault();setBuild(buildOff+(e.deltaY<0?1:-1))},{passive:false});
 /* Xbox / standard gamepad: left stick or d-pad = move, A = jump, B or L3 = run, Start = menu (the rest is in padGame below) */
-const getPad=()=>{try{const l=navigator.getGamepads?navigator.getGamepads():[];for(const g of l)if(g&&g.connected)return g}catch(e){/* blocked here (e.g. inside a frame): play without a controller */}return null};
+/* PlayStation 4 (DualShock 4) and 5 (DualSense) controllers: same buttons as an Xbox pad (Cross = A, Circle = B, Square = X, Triangle = Y, L1/R1, L2/R2, Share/Create, Options).
+   Most browsers already give them the standard layout. If one doesn't, its buttons and sticks are put into the standard order here */
+const isSony=g=>{const id=g.id||'';return /054c|dualshock|dualsense|playstation|\bps[45]\b|sony/i.test(id)||(/wireless controller/i.test(id)&&!/xbox|microsoft|045e/i.test(id))};
+let padSony=false;
+function stdPad(g){if(g.mapping==='standard'||!isSony(g))return g;
+ const rb=g.buttons,ra=g.axes,B=k=>rb[k]||{pressed:false,value:0},mk=v=>({pressed:!!v,value:v?1:0});
+ /* raw order on most systems: Square, Cross, Circle, Triangle, L1, R1, L2, R2, Share, Options, L3, R3, PS, Touchpad */
+ const b=[B(1),B(2),B(0),B(3),B(4),B(5),B(6),B(7),B(8),B(9),B(10),B(11)];
+ /* d-pad: a "hat" axis (8 directions), or 4 extra buttons */
+ let u=0,d=0,l=0,r=0;const hat=ra.length>9?ra[9]:null;
+ if(hat!==null&&hat>=-1.01&&hat<=1.01){const k=Math.round((hat+1)*3.5);u=k===0||k===1||k===7;r=k>=1&&k<=3;d=k>=3&&k<=5;l=k>=5&&k<=7}
+ else if(rb.length>=18){u=B(14).pressed;d=B(15).pressed;l=B(16).pressed;r=B(17).pressed}
+ b.push(mk(u),mk(d),mk(l),mk(r),B(12),B(13));
+ /* sticks: left X/Y, right X/Y (often axes 2 and 5; the triggers sit on 3 and 4) */
+ const axes=[ra[0]||0,ra[1]||0,ra.length>=6?ra[2]||0:ra[2]||0,ra.length>=6?ra[5]||0:ra[3]||0];
+ return{id:g.id,connected:true,mapping:'standard',buttons:b,axes}}
+const getPad=()=>{try{const l=navigator.getGamepads?navigator.getGamepads():[];for(const g of l)if(g&&g.connected){padSony=isSony(g);return stdPad(g)}}catch(e){/* blocked here (e.g. inside a frame): play without a controller */}return null};
 const btn=(g,n)=>!!(g.buttons[n]&&g.buttons[n].pressed);
-addEventListener('gamepadconnected',()=>toast('Controller connected'));
+addEventListener('gamepadconnected',e=>{const g=e.gamepad;padSony=!!(g&&isSony(g));toast(g&&/dualsense|0ce6|0df2|ps5/i.test(g.id)?'PS5 controller connected':padSony?'PlayStation controller connected':'Controller connected')});
 
 /* world generation */
 let SEED=1234;
@@ -2026,7 +2043,8 @@ $('chestclose').addEventListener('click',()=>{chestOpen=null;closeMenu()});
 /* ---------- changing keys ---------- */
 const PADNAMES=['A','B','X','Y','LB','RB','LT','RT','View','Start','Left stick press','Right stick press','D-pad up','D-pad down','D-pad left','D-pad right','Home'];
 const keyName=k=>k===' '?'Space':k==='shift'?'Shift':k==='control'?'Ctrl':k==='alt'?'Alt':k==='tab'?'Tab':k==='enter'?'Enter':k==='backspace'?'Backspace':k.startsWith('arrow')?k.slice(5)[0].toUpperCase()+k.slice(6)+' arrow':k.length===1?k.toUpperCase():k[0].toUpperCase()+k.slice(1);
-const padName=q=>PADNAMES[q]||('Button '+q);
+const PADNAMES_PS=['Cross','Circle','Square','Triangle','L1','R1','L2','R2','Share / Create','Options','L3','R3','D-pad up','D-pad down','D-pad left','D-pad right','PS button','Touchpad'];
+const padName=q=>(padSony?PADNAMES_PS:PADNAMES)[q]||('Button '+q);/* PlayStation names when a PS4 or PS5 controller is plugged in */
 let bindWait=null;
 function bindDraw(){const mk=(list,kind,el)=>{el.innerHTML='';for(const [a,label] of list){const sp=document.createElement('span');sp.textContent=label;const b=document.createElement('button');b.type='button';b.dataset.kind=kind;b.dataset.act=a;
    const w=bindWait&&bindWait.act===a&&bindWait.pad===(kind==='p');b.textContent=w?(kind==='p'?'Press a button...':'Press a key...'):kind==='p'?padName(BINDS.p[a]):keyName(BINDS.k[a]);if(w)b.classList.add('wait');el.append(sp,b)}};
