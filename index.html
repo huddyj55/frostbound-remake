@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.01)</title>
+<title>Frostbound (Version 1.00.02)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
 <style>
@@ -50,7 +50,9 @@ canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:10
 #toast.show{opacity:1}
 #joinscr{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b1726;color:#f2f7fa;font-family:Silkscreen,monospace;text-align:center;padding:16px}
 #joinscr.on{display:flex}
-#sleepmsg{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:40;display:none;color:#f2f7fa;font-family:Silkscreen,monospace;font-size:clamp(12px,2.6vmin,18px);text-align:center;pointer-events:none;max-width:90vw}
+#sleepscr{position:fixed;inset:0;z-index:40;background:#000;opacity:0;pointer-events:none;transition:opacity .9s;display:grid;place-items:center}
+#sleepscr.on{opacity:1}
+#sleepscr p{margin:0;padding:0 16px;color:#f2f7fa;font-family:Silkscreen,monospace;font-size:clamp(13px,2.8vmin,18px);letter-spacing:.08em;text-align:center}
 #deadscr{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(150,10,10,.45);color:#fff;font-family:Silkscreen,monospace;text-align:center;padding:16px}
 #deadscr.on{display:flex;animation:deadIn .6s ease-out}
 @keyframes deadIn{from{background:rgba(150,10,10,0)}}
@@ -61,6 +63,7 @@ canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:10
 #joinscr .jtitle{font-size:clamp(18px,4vmin,30px);letter-spacing:.06em}
 #joinscr .jsub{font-size:clamp(11px,2.4vmin,16px);color:#a8dcee}
 #jbar{width:min(498px,86vw);aspect-ratio:166/3;height:auto;image-rendering:pixelated;margin-top:6px}
+body.playing canvas#c{cursor:none}/* while playing, the mouse pointer is hidden (the outline on the block shows where you point) */
 #mini{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));width:clamp(72px,12vmin,120px);aspect-ratio:1;image-rendering:pixelated;background:#000;box-shadow:0 0 0 3px #99d9ea,0 0 0 6px #06101a}
 
 /* pixel buttons */
@@ -228,7 +231,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.01</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.02</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -399,9 +402,11 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Planks</b><span>In your bag, click wood: 1 wood makes 4 planks, a building block.</span>
    <b>Q</b><span>Drop 1 of what's in your hand (Ctrl+Q drops the whole stack). In your bag, pick something up and click outside the bag to drop it (right click drops just 1). Walk over things on the ground to pick them up.</span>
    <b>Beds</b><span>Click planks in your bag: 6 planks make a bed. Pick it in your hotbar and right click the ground. Right click the bed at night to sleep: the screen fades and you wake up next to your bed in the morning. It also becomes where you come back after dying. On a server, everyone has to be in bed for the night to pass (move to get back up). Left click to pick it up.</span>
+   <b>Caves</b><span>The caves are huge: tunnels on many levels and giant caverns deep down. Find a sinkhole to climb in, or dig down.</span>
+   <b>Fresh snow</b><span>A blizzard leaves a layer of snow on top of the ground. It melts during the next day.</span>
    <b>Chests</b><span>Click planks in your bag: 8 planks make a chest. Pick it in your hotbar and right click the ground to set it down. Right click a chest to open it and store things (18 spaces); left click to pick it up with everything inside.</span>
    <b>Clay and bricks</b><span>Clay (orange) runs in veins through the stone underground. Next to a campfire or furnace, click clay in your bag to bake it into a brick. Bricks are also a building block: pick them in your hotbar and right click to build.</span>
-   <b>Pickaxes</b><span>Hold one in your hotbar to break blocks faster. Wooden: 5 wood (1.6x faster). Stone: click stone, 3 stone + 2 wood (2.2x). Mervanum: click ingots, 3 ingots + 2 wood (3.2x).</span>
+   <b>Pickaxes</b><span>Hold one in your hotbar to break blocks faster. Wooden: 5 wood (1.6x faster). Stone: click stone, 3 stone + 2 wood (2.2x). Mervanum: click ingots, 3 ingots + 2 wood (3.2x). You need a pickaxe to mine mervanum ore and mervanum blocks.</span>
    <b>Furnace</b><span>In your bag, click your bricks: 8 bricks make a furnace. Pick it in your hotbar and right click the ground. Stand next to it and click raw mervanum in your bag to melt it into an ingot (a campfire isn't hot enough). Left click it to pick it back up.</span>
    <b>Ice fishing</b><span>Make a fishing rod: in your bag, click your wood (2 wood). Break a hole in frozen water, pick the rod in your hotbar and right click the hole. When it says a bite, right click fast.</span>
    <b>Ice</b><span>You slide on ice. Break it to get ice blocks.</span>
@@ -424,7 +429,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
 </div>
 <canvas id="mini" width="64" height="64" aria-label="Minimap"></canvas>
 <span class="chip" id="toast"></span>
-<div id="sleepmsg" role="status" aria-live="polite"></div>
+<div id="sleepscr" role="status" aria-live="polite"><p id="sleeptxt">Sleeping...</p></div>
 <!-- death screen -->
 <div id="deadscr" role="alertdialog" aria-labelledby="dtitle"><div class="dtitle" id="dtitle">You Died!</div><div class="dsub" id="dsub"></div>
  <button type="button" class="dbtn" id="drespawn">Respawn</button><button type="button" class="dbtn" id="dtitlebtn">Title Screen</button></div>
@@ -456,7 +461,7 @@ let ZOOM=0;try{ZOOM=Math.max(0,parseInt(localStorage.getItem('fb_zoom')||'0')||0
 const zoomBase=()=>Math.max(2,Math.round(Math.min(innerWidth,innerHeight)/240)),zoomMax=()=>zoomBase();
 function setZoom(z,say){const m=zoomMax();ZOOM=Math.max(0,Math.min(m,z));try{localStorage.setItem('fb_zoom',String(ZOOM))}catch(e){}fit();
  const pct=Math.round((zoomBase()+ZOOM)/zoomBase()*100),el=document.getElementById('zoomVal');if(el)el.textContent='Zoom: '+pct+'%';if(say&&typeof toast==='function')toast('Zoom: '+pct+'%'+(ZOOM===0?' (farthest out)':ZOOM===m?' (closest)':''))}
-function fit(){const sc=zoomBase()+Math.min(ZOOM,zoomMax());W=Math.ceil(innerWidth/sc);H=Math.ceil(innerHeight/sc);RS=sc*Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*RS);cv.height=Math.round(H*RS);ctx.imageSmoothingEnabled=false}
+function fit(){const sc=zoomBase()+Math.min(ZOOM,zoomMax());W=Math.ceil(innerWidth/sc);H=Math.ceil(innerHeight/sc);RS=2;/* draw at twice the game's pixel size (smooth block edges, no seams) and let the screen scale it up: far less to draw than full screen size, so much faster */cv.width=Math.round(W*RS);cv.height=Math.round(H*RS);ctx.imageSmoothingEnabled=false}
 fit();addEventListener('resize',fit);
 const mini=document.getElementById('mini'),mctx=mini.getContext('2d');const mImg=mctx.createImageData(64,64);
 
@@ -632,7 +637,22 @@ function stdPad(g){if(g.mapping==='standard'||!isSony(g))return g;
  /* sticks: left X/Y, right X/Y (often axes 2 and 5; the triggers sit on 3 and 4) */
  const axes=[ra[0]||0,ra[1]||0,ra.length>=6?ra[2]||0:ra[2]||0,ra.length>=6?ra[5]||0:ra[3]||0];
  return{id:g.id,connected:true,mapping:'standard',buttons:b,axes}}
-const getPad=()=>{try{const l=navigator.getGamepads?navigator.getGamepads():[];for(const g of l)if(g&&g.connected){padSony=isSony(g);return stdPad(g)}}catch(e){/* blocked here (e.g. inside a frame): play without a controller */}return null};
+/* Xbox controllers in browsers that don't give the standard layout (e.g. Firefox on Linux): A B X Y LB RB Back Start Guide L3 R3, triggers and d-pad on axes */
+const isXbox=g=>/xbox|xinput|045e|microsoft/i.test(g.id||'');
+function stdXbox(g){const rb=g.buttons,ra=g.axes,B=k=>rb[k]||{pressed:false,value:0},mk=v=>({pressed:!!v,value:v?1:0}),ax=k=>ra[k]||0;
+ const trig=k=>ra.length>5&&ax(k)>0;/* triggers rest at -1 */
+ const b=[B(0),B(1),B(2),B(3),B(4),B(5),mk(trig(2)),mk(trig(5)),B(6),B(7),B(9),B(10)];
+ const hx=ra.length>7?ax(6):0,hy=ra.length>7?ax(7):0;b.push(mk(hy<-.5),mk(hy>.5),mk(hx<-.5),mk(hx>.5),B(8));
+ return{id:g.id,connected:true,mapping:'standard',buttons:b,axes:[ax(0),ax(1),ax(3),ax(4)]}}
+/* pick the controller you're actually using: some computers list other devices as gamepads too (headsets, wheels, virtual pads), and they used to get picked first */
+let padIdx=-1;
+const getPad=()=>{try{const l=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(g=>g&&g.connected);if(!l.length){padIdx=-1;return null}
+  const used=g=>g.buttons.some(b=>b&&(b.pressed||b.value>.5))||g.axes.some((v,k)=>Math.abs(v)>.5&&!(g.mapping!=='standard'&&(k===2||k===5)&&v<-.9));
+  const score=g=>(g.mapping==='standard'?4:0)+(isSony(g)||isXbox(g)?2:0)+(g.buttons.length>=10?1:0);
+  const act=l.find(g=>used(g)&&score(g)>=1);if(act)padIdx=act.index;
+  let g=l.find(x=>x.index===padIdx);if(!g){g=l.slice().sort((a,b)=>score(b)-score(a))[0];padIdx=g.index}
+  padSony=isSony(g);if(g.mapping!=='standard'&&!isSony(g)&&isXbox(g))return stdXbox(g);return stdPad(g)}
+ catch(e){/* blocked here (e.g. inside a frame): play without a controller */}return null};
 const btn=(g,n)=>!!(g.buttons[n]&&g.buttons[n].pressed);
 addEventListener('gamepadconnected',e=>{const g=e.gamepad;padSony=!!(g&&isSony(g));toast(g&&/dualsense|0ce6|0df2|ps5/i.test(g.id)?'PS5 controller connected':padSony?'PlayStation controller connected':'Controller connected')});
 
@@ -687,7 +707,7 @@ function gen7(i,j){
 /* Isofrost: the world is split into big 520x520 squares, and about 1 in 5 of them has one big round-ish Isofrost area (260-400 squares across) with a wobbly edge.
    So it's rare, and when you find it, it's big: never thin strips */
 const ISO_C=520;
-const ISO_ON=false;/* the Isofrost biome is switched off for now: set this to true to bring it back */
+const ISO_ON=false;/* the Isofrost biome is switched off (set to true to bring it back, with the ? key and the map marker) */
 function isoAt(i,j){if(!ISO_ON)return false;const ci=Math.floor(i/ISO_C),cj=Math.floor(j/ISO_C);let wob=null;
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=ci+dx,y=cj+dy;if(hsh(x,y,SEED+705)>=.2)continue;
   const cx=(x+.3+.4*hsh(x,y,SEED+706))*ISO_C,cy=(y+.3+.4*hsh(x,y,SEED+707))*ISO_C,r=130+70*hsh(x,y,SEED+708),d=Math.hypot(i-cx,j-cy);
@@ -700,6 +720,7 @@ let CREATIVE=false;
 /* test world trees (you spawn at 0,0; the block row is at j=-3) */
 const TEST_TREES=new Set(['7,-3','-9,-4','-10,-2','-8,-1','-11,0','-9,1','10,1','12,2','11,4']);
 const TN=new Map();/* the same tiles by a number key: much faster to look up than building a text key every time */
+let snowUp=false,snowGone=new Set();/* fresh snow from blizzards (see setSnowUp) */
 function tile(i,j){const nk=i*131072+j;let t=TN.get(nk);if(t)return t;const k=i+','+j;t=tiles.get(k);if(t){TN.set(nk,t);return t}
  if(TESTW){t={cave:0,g:3,o:TEST_TREES.has(k)?1:0,e:0,base:0,l:dug.get(k)||0,stone:-99,flat:true};tiles.set(k,t);return t}
  const e=fbm(i*.035,j*.035,SEED),m=fbm(i*.07+300,j*.07+300,SEED+99),h=hsh(i,j);
@@ -722,12 +743,13 @@ function tile(i,j){const nk=i*131072+j;let t=TN.get(nk);if(t)return t;const k=i+
  let base=l,cave=null;
  if(GEN>=4&&g>=2&&!berg){const cv=caveLayers(i,j,base);cave=cv.layers;if(cv.open!=null){base=cv.open;o=0}}/* a sinkhole drops the ground into the cave below */
  t={cave,g,o,e,base,l:base+(dug.get(k)||0),stone:g>=2&&!berg?base-(2+Math.floor(hsh(i,j,SEED+321)*3)):-99,iso:!!(g2&&g2[3])};/* icebergs are snow and ice all the way down */tiles.set(k,t);
+ if(snowUp&&g>=2&&!berg&&!TESTW&&t.l===t.base&&!snowGone.has(k)&&!cuts.has(k)&&!fires.has(k)&&!chests.has(k)&&!furnaces.has(k)&&!beds.has(k)){t.base++;t.l++;t.sl=1}/* fresh snow from a blizzard: one block on top of untouched ground */
  if(tiles.size>60000){tiles.clear();TN.clear()}TN.set(nk,t);
  return t}
 let broken=new Set();/* trees you've chopped in this world, as "i,j" */
 let cuts=new Map();/* open layers through each block: "i,j" -> [layer, ...] */
 let dug=new Map();/* snow you've dug in this world: "i,j" -> how many levels lower */
-const DIG_DEPTH=32;/* deepest a hole can go below the surface it started at */
+const DIG_DEPTH=50;/* deepest a hole can go below the surface it started at */
 const objAt=(i,j)=>broken.has(i+','+j)?0:tile(i,j).o;
 const REACH=4.5;/* how far (in tiles) you can chop from */
 let ptr={on:false,x:0,y:0},hov=null,lastOX=0,lastOY=0;
@@ -757,7 +779,7 @@ const blocked=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),t=tile(i,j);if(fires
 /* player */
 const K=6;/* pixels per hill level */
 const pl={x:.5,y:.5,dir:'down',anim:0,moving:false,vx:0,vy:0,z:0,h:0,vz:0};
-const JUMP_V=104,GRAVITY=300;/* pixels per second: about an 18px hop, 0.7s in the air */
+const JUMP_V=104,GRAVITY=300;/* pixels per second: about an 18px hop (3 blocks' worth), 0.7s in the air: enough to get up 2 blocks */
 let jumpDown=false,iceT=0,stuckT=0;
 /* nights last 75% longer than days: 75 s of day, 131 s of night */
 const NIGHT_X=1.75,DAY_S=75,NIGHT_S=75*NIGHT_X,DAY_LEN=DAY_S+NIGHT_S;
@@ -790,12 +812,15 @@ function update(dt){
  const onIce=pl.h<=0&&topMatOf(Math.floor(pl.x),Math.floor(pl.y),groundAt(Math.floor(pl.x),Math.floor(pl.y),pl.z)-1)==='ice';/* any ice block, natural or placed */
  const k=Math.min(1,dt*(onIce?(len?6:3.8):12));/* a bit of slide on ice, but not too much */pl.vx+=(tvx-pl.vx)*k;pl.vy+=(tvy-pl.vy)*k;
  if(onIce&&Math.hypot(pl.vx,pl.vy)>.5){iceT-=dt;if(iceT<=0){iceT=.05;const p=scr(pl.x,pl.y);parts.push({x:p.x+(Math.random()-.5)*6,y:p.y-pl.z*K,vx:(Math.random()-.5)*10,vy:-Math.random()*6,life:.3,c:'#ffffff'})}}
- const ox=pl.x,oy=pl.y,lv=(x,y)=>groundAt(Math.floor(x),Math.floor(y),pl.z),l0=lv(ox,oy);
+ const ez=pl.z+Math.max(0,pl.h)/K,ox=pl.x,oy=pl.y,lv=(x,y)=>groundAt(Math.floor(x),Math.floor(y),ez),l0=groundAt(Math.floor(ox),Math.floor(oy),pl.z);
+ /* how high you can get onto: 1 block walking, and up to 2 blocks while you're high enough in a jump */
+ const upTo=pl.h>0?Math.min(2.1,Math.max(1.1,pl.h/K+.1)):1.1;
  const wnd={x:0,y:0};/* blizzards no longer push you around */
  /* the next square may be at most one block above where your feet are right now: running up a hill you wait that split second
     while you step up, instead of walking into the next step before you've risen (which put you inside the hill) */
- pl.x+=(pl.vx+wnd.x)*dt;if(hit(pl.x,pl.y)||lv(pl.x,pl.y)-(pl.h>0?Math.max(l0,pl.z):pl.z)>1.1){pl.x=ox;pl.vx=0}/* bumping into something stops a slide */
- pl.y+=(pl.vy+wnd.y)*dt;if(hit(pl.x,pl.y)||lv(pl.x,pl.y)-(pl.h>0?Math.max(l0,pl.z):pl.z)>1.1){pl.y=oy;pl.vy=0}
+ pl.x+=(pl.vx+wnd.x)*dt;if(hit(pl.x,pl.y)||lv(pl.x,pl.y)-(pl.h>0?Math.max(l0,pl.z):pl.z)>upTo){pl.x=ox;pl.vx=0}/* bumping into something stops a slide */
+ pl.y+=(pl.vy+wnd.y)*dt;if(hit(pl.x,pl.y)||lv(pl.x,pl.y)-(pl.h>0?Math.max(l0,pl.z):pl.z)>upTo){pl.y=oy;pl.vy=0}
+ if(pl.h>0){/* in the air over a higher block: your feet are counted from its top now, so you land on it */const g=lv(pl.x,pl.y);if(g!==null&&g!==undefined&&g>pl.z+.5&&ez>=g-.05){pl.h=Math.max(0,pl.h-(g-pl.z)*K);pl.z=g}}
  if(pl.h<=0){const g=groundAt(Math.floor(pl.x),Math.floor(pl.y),pl.z);if(g<=pl.z+1.1){pl.z+=(g-pl.z)*Math.min(1,dt*(g>pl.z?20:12));if(Math.abs(g-pl.z)<.04)pl.z=g}}/* settle exactly on the step, so the next step up counts as one step */
  {const i=Math.floor(pl.x),j=Math.floor(pl.y),zf=Math.round(pl.z);/* safety net: if you ever end up inside the ground, or far below the world, you're put back on top */
   const inside=pl.h<=0&&Math.abs(pl.z-zf)<.2&&solid(i,j,zf)&&solid(i,j,zf+1);stuckT=inside?stuckT+dt:0;
@@ -837,7 +862,7 @@ function drawTool(){const s=inv[HOT0+sel];if(!ok(s)||!TOOLF[s.id])return;
 const MINE_T={isofrost:1,planks:.7,brick:.9,clay:.5,snow:.4,ice:.6,wood:.8,stone:.85,tree:1,mvraw:1.1,mv:1.3};/* seconds to break each kind */
 const mineKey=h=>h.tree?'t'+h.i+','+h.j:h.i+','+h.j+','+h.L;
 const mineMat=h=>h.tree?'tree':matOf(h.i,h.j,h.L);
-function breakNow(h){if(TEST())return;if(!h.tree&&furnAt(h.i,h.j)&&(furnL.has(h.i+','+h.j)?h.L===furnLayer(h.i,h.j)-1:h.L>=tile(h.i,h.j).l-1)){toast('A furnace is standing there');return}const t=tile(h.i,h.j);sfx('break',h.tree?'tree':matOf(h.i,h.j,h.L));
+function breakNow(h){if(TEST()||needsPick(h))return;if(!h.tree&&furnAt(h.i,h.j)&&(furnL.has(h.i+','+h.j)?h.L===furnLayer(h.i,h.j)-1:h.L>=tile(h.i,h.j).l-1)){toast('A furnace is standing there');return}const t=tile(h.i,h.j);sfx('break',h.tree?'tree':matOf(h.i,h.j,h.L));
  if(h.tree){chop(h);return}
  if(h.L>=t.l-1){if(breakableGround(h.i,h.j))dig(h.i,h.j);else toast('Too deep')}
  else cut(h.i,h.j,h.L)}/* a block lower down in a wall: cut a window */
@@ -846,15 +871,39 @@ function mineBits(h,n){/* little chips fly off while you break it, in the block'
  const P=scr(h.i+.5,h.j+.5),y=h.tree?P.y-tile(h.i,h.j).l*K-8:P.y-(h.L+.5)*K;
  for(let q=0;q<n;q++)parts.push({x:P.x+(Math.random()-.5)*14,y:y+(Math.random()-.5)*6,vx:(Math.random()-.5)*40,vy:-Math.random()*30,life:.35,c:c[q%c.length]})}
 const holdingSword=()=>{const s=inv[HOT0+sel];return ok(s)&&(s.id==='sword_stone'||s.id==='sword_mv')};
-function mineUpdate(dt){toolUpdate(dt);if(!mineHeld||menuOpen||invOpen||TEST()||holdingSword()){mine=null;return}/* swords are for fighting: they don't break blocks */
+/* campfires, beds, chests and furnaces: hold the button to break them (cracks grow, like blocks) */
+const OBJ_T={fire:.7,bed:.6,chest:.8,furnace:1.2};
+let objBrk=null;
+function objStart(kind,f){if(TEST())return;if(holdingSword()){toast('Swords can\'t break blocks');return}
+ objBrk={kind,f,t:0,need:CREATIVE?.05:OBJ_T[kind],pt:0};mineHeld=true;mine=null}
+function objStill(o){const lx=ptr.x-lastOX,ly=ptr.y-lastOY;let g=null;
+ if(o.kind==='chest')g=chestAtPt(lx,ly);else if(o.kind==='furnace')g=furnaceAtPt(lx,ly);else if(o.kind==='fire')g=fireAtPt(lx,ly);else{const h=pickAt(lx,ly);g=h&&!h.tree?bedAt(h.i,h.j):null}
+ return !!g&&g[0]===o.f[0]&&g[1]===o.f[1]}
+function objUpdate(dt){const o=objBrk;if(!o)return false;
+ if(!mineHeld||menuOpen||invOpen||dead||!objStill(o)){objBrk=null;return true}
+ o.t+=dt;o.pt-=dt;if(o.pt<=0){o.pt=.15;sfx('mine',o.kind==='furnace'?'stone':'wood')}
+ if(o.t>=o.need){objBrk=null;mineHeld=false;const f=o.f;
+  if(o.kind==='chest')pickChest(f);else if(o.kind==='furnace')pickFurnace(f);else if(o.kind==='fire')putOut(f);else pickBed(f)}
+ return true}
+function objCracks(){const o=objBrk;if(!o)return;const [i,j]=o.f,X=(i-j)*16,st=Math.min(4,Math.floor(o.t/o.need*5));let L,q;
+ if(o.kind==='chest'){L=chestLayer(i,j);const Y=(i+j)*8-L*K;q=[[X-15,Y-10],[X+15,Y-10],[X+15,Y+10],[X-15,Y+10]]}
+ else if(o.kind==='furnace'){L=furnLayer(i,j);const Y=(i+j)*8-L*K;q=[[X-14,Y-14],[X+14,Y-14],[X+14,Y+12],[X-14,Y+12]]}
+ else if(o.kind==='fire'){L=fireLayer(i,j);const Y=(i+j)*8-L*K;q=[[X-8,Y-6],[X+8,Y-6],[X+8,Y+12],[X-8,Y+12]]}
+ else{const b=beds.get(i+','+j);if(!b)return;L=b.L;const Y=(i+j)*8-L*K;q=[[X-14,Y-4],[X+14,Y-4],[X+14,Y+12],[X-14,Y+12]]}
+ crackFace(q,st,7)}
+function mineUpdate(dt){toolUpdate(dt);if(objUpdate(dt))return;if(!mineHeld||menuOpen||invOpen||TEST()||holdingSword()){mine=null;return}/* swords are for fighting: they don't break blocks */
  const h=hov;if(!h||!inReach(h)||(h.radial&&h.open)){mine=null;return}
  if(!h.tree&&!(h.L<tile(h.i,h.j).l-1||breakableGround(h.i,h.j))){mine=null;return}
+ if(needsPick(h)){const nk=mineKey(h);if(pickMsg!==nk){pickMsg=nk;toast('You need a pickaxe to mine mervanum')}mine=null;return}
  const k=mineKey(h);if(!mine||mine.key!==k){const s=inv[HOT0+sel],sp=!h.tree&&ok(s)&&PICK_SPEED[s.id]||1;mine={key:k,h,t:0,need:CREATIVE?.05:(MINE_T[mineMat(h)]||.5)/sp,pt:0}}/* creative: blocks break at once *//* a pickaxe in your hand breaks blocks faster */
  mine.t+=dt;mine.pt-=dt;if(mine.pt<=0){mine.pt=.12;mineBits(h,2);sfx('mine',mineMat(h))}
  if(mine.t>=mine.need){const hh=mine.h;mine=null;mineBits(hh,6);
   /* the block under your own feet: after it breaks you have to click again, so holding the button can't dig you straight down through the floor */
   const under=!hh.tree&&meIn(hh.i,hh.j)&&hh.L<pl.z;breakNow(hh);if(under)mineStop()}}/* otherwise keep holding to break the next one */
 const mineStop=()=>{mineHeld=false;mine=null};
+/* mervanum (the ore and the block) is too hard for bare hands: you need a pickaxe */
+const needsPick=h=>!h.tree&&!CREATIVE&&(mineMat(h)==='mvraw'||mineMat(h)==='mv')&&!(ok(inv[HOT0+sel])&&PICK_SPEED[inv[HOT0+sel].id]);
+let pickMsg='';
 /* cracks: chunky pixel cracks on every side of the block you're breaking that you can see (top, left and right), growing in 5 stages */
 function pixLine(x0,y0,x1,y1){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0;for(let k=0;k<=n;k++){const u=n?k/n:0;ctx.fillRect(Math.round(x0+(x1-x0)*u),Math.round(y0+(y1-y0)*u),1,1)}}
 function crackFace(q,st,seed){const cx=q.reduce((a,p)=>a+p[0],0)/q.length,cy=q.reduce((a,p)=>a+p[1],0)/q.length;
@@ -919,10 +968,10 @@ function worldPress(p,button){const e={button};
  if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='chest'){placeChest(pickAt(p.x-lastOX,p.y-lastOY));return}}
  /* beds: right click to sleep (or set where you come back to), left click to pick up, right click the ground with a bed to put it down */
  {const bh=pickAt(p.x-lastOX,p.y-lastOY),bd=bh&&!bh.tree?bedAt(bh.i,bh.j):null;
-  if(bd&&e.button===2){useBed(bd);return}if(bd&&e.button===0&&!holdingSword()){pickBed(bd);return}
+  if(bd&&e.button===2){useBed(bd);return}if(bd&&e.button===0&&!holdingSword()){objStart('bed',bd);return}
   if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='bed'){placeBed(bh);return}}}
  /* left click a chest: pick it up (with everything inside) */
- if(e.button===0){const ch=chestAtPt(p.x-lastOX,p.y-lastOY);if(ch){pickChest(ch);return}}
+ if(e.button===0){const ch=chestAtPt(p.x-lastOX,p.y-lastOY);if(ch){objStart('chest',ch);return}}
  if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&(s.id==='meat'||s.id==='fish')){eat();return}
   if(ok(s)&&s.id==='fire'){buildFire(pickAt(p.x-lastOX,p.y-lastOY));return}
   if(ok(s)&&s.id==='furnace'){placeFurnace(pickAt(p.x-lastOX,p.y-lastOY));return}}/* campfire picked in the hotbar: right click the ground to set it down */
@@ -930,8 +979,8 @@ function worldPress(p,button){const e={button};
  if(e.button===2&&fishing){reel();return}
  if(e.button===2&&ok(inv[HOT0+sel])&&inv[HOT0+sel].id==='rod'){const hf=pickAt(p.x-lastOX,p.y-lastOY);if(hf&&!hf.tree&&fishHole(hf.i,hf.j)){if(!inReach(hf)){toast('Too far away');return}cast(hf.i,hf.j);return}toast('Right click a hole in the ice to fish');return}/* fishing needs a fishing rod (2 wood) */
  /* left click a campfire: put it out (you get 2 wood back) */
- if(e.button===0){const fu=furnaceAtPt(p.x-lastOX,p.y-lastOY);if(fu){pickFurnace(fu);return}}
- if(e.button===0){const f=fireAtPt(p.x-lastOX,p.y-lastOY);if(f){putOut(f);return}}
+ if(e.button===0){const fu=furnaceAtPt(p.x-lastOX,p.y-lastOY);if(fu){objStart('furnace',fu);return}}
+ if(e.button===0){const f=fireAtPt(p.x-lastOX,p.y-lastOY);if(f){objStart('fire',f);return}}
  /* friendly fire on a server: left click another player to hit them */
  if(e.button===0&&net){const oa=otherAt(p.x-lastOX,p.y-lastOY);if(oa){hitOther(oa[0],oa[1]);return}}
  /* left click a penguin: hit it */
@@ -974,21 +1023,28 @@ function cutsOf(i,j){const t=tile(i,j);if(!t.cave||!t.cave.length){if(t.cvv!==ed
 const cutTop=(i,j,L)=>UG!==null&&L===UG-1;
 function layersAt(i,j){const vl=visLayers(i,j);if(UG===null)return vl;const L=UG-1,t=tile(i,j);
  if(L>=t.l||vl.includes(L)||!solid(i,j,L))return vl;const o=vl.filter(x=>x<L);o.push(L);for(const x of vl)if(x>L)o.push(x);return o}
-function visLayers(i,j){const t=tile(i,j);if(t.vlv===editVer)return t.vl;
+function visLayers(i,j){const t=tile(i,j);if(t.vlv===editVer&&t.vlu===UG)return t.vl;
  const nl=tile(i+1,j).l,ml=tile(i,j+1).l,set=new Set(),lo=t.l-90;
  for(let L=Math.max(lo,Math.min(nl,ml,t.l-1));L<t.l;L++)set.add(L);
- for(const c of cutsOf(i,j))set.add(c-1);for(const c of cutsOf(i+1,j))set.add(c);for(const c of cutsOf(i,j+1))set.add(c);
- t.vl=[...set].filter(L=>L<t.l&&L>=lo).sort((a,b)=>a-b);t.vlv=editVer;return t.vl}
+ /* on the surface, cave tunnels deep under the ground can't be seen: skip them (much faster with the giant caves) */
+ const seen=UG!==null?-1e9:Math.min(nl,ml,t.l-1,tile(i-1,j).l,tile(i,j-1).l)-2;
+ for(const c of cutsOf(i,j))if(c>=seen)set.add(c-1);for(const c of cutsOf(i+1,j))if(c>=seen)set.add(c);for(const c of cutsOf(i,j+1))if(c>=seen)set.add(c);
+ t.vl=[...set].filter(L=>L<t.l&&L>=lo).sort((a,b)=>a-b);t.vlv=editVer;t.vlu=UG;return t.vl}
 /* caves: three winding tunnels at different depths (seed-based), 2-3 blocks tall; some open up to the surface as sinkholes */
-function caveLayers(i,j,base){return{layers:[],open:null};/* caves are turned off */const layers=[];let open=null;
- const W=GEN>=5?.06:.035,OPEN=GEN>=5?.62:.67,OW=GEN>=5?.035:.02;/* worlds from gen 5 on have wider, more common caves and more sinkholes */
- for(let k=0;k<3;k++){const r=Math.abs(fbm(i*.03+k*517,j*.03+k*517,SEED+600+k)-.5);if(r>=W)continue;
-  const d=4+k*7+Math.floor(fbm(i*.02+k*91,j*.02+k*91,SEED+640+k)*6),h=r<W*.43?3:2,top=base-d,bot=top-h+1;
-  if(k===0&&fbm(i*.025+233,j*.025+233,SEED+680)>OPEN&&r<OW){open=bot;continue}
-  for(let L=bot;L<=top;L++)if(L>=base-30)layers.push(L)}
- if(open!=null){/* sinkhole: the ground goes down to the cave floor; deeper tunnels below stay */
-  return{layers:layers.filter(L=>L<open-1),open}}
- return{layers,open:null}}
+/* giant cave systems: 5 levels of winding tunnels (2-4 blocks tall) from 4 to about 40 blocks down, huge open caverns
+   (up to 12 blocks tall) deep underground, and sinkholes where the ground drops into the top tunnels so you can get in */
+function caveLayers(i,j,base){const layers=new Set();let open=null;
+ for(let k=0;k<5;k++){const W=.07,r=Math.abs(fbm(i*.028+k*517,j*.028+k*517,SEED+600+k)-.5);if(r>=W)continue;
+  const d=4+k*7+Math.floor(fbm(i*.02+k*91,j*.02+k*91,SEED+640+k)*6),h=r<W*.3?4:r<W*.65?3:2,top=base-d,bot=top-h+1;
+  if(k===0&&fbm(i*.025+233,j*.025+233,SEED+680)>.6&&r<.04){open=bot;continue}/* a sinkhole into the top tunnels */
+  for(let L=bot;L<=top;L++)layers.add(L)}
+ /* the big caverns */
+ const cv=fbm(i*.016+1500,j*.016+1500,SEED+700);
+ if(cv>.64){const sz=Math.min(1,(cv-.64)/.09),fl=base-30-Math.floor(fbm(i*.01+60,j*.01+60,SEED+710)*6)+(fbm(i*.14+90,j*.14+90,SEED+720)>.62?1:0),h=Math.round(3+sz*9);
+  for(let L=fl;L<fl+h;L++)layers.add(L)}
+ const out=[...layers].filter(L=>L>=base-48).sort((x,y)=>x-y);
+ if(open!=null)return{layers:out.filter(L=>L<open-1),open};/* sinkhole: the ground goes down to the cave floor; deeper tunnels below stay */
+ return{layers:out,open:null}}
 const cutAt=(i,j,L)=>cutsOf(i,j).includes(L);
 function solid(i,j,L){const t=tile(i,j);return L<t.l&&!cutAt(i,j,L)}
 /* lowest layer of a column that can show anything */
@@ -1035,9 +1091,21 @@ function applyEdit(e){const i=e.i,j=e.j,k=i+','+j,t=tile(i,j);
  else if(e.o==='C'){const c=chests.get(k);if(c&&Array.isArray(e.items))c.items=e.items.slice(0,CHEST_N).map(x=>x&&ITEMS[x.id]&&x.n>0?{id:x.id,n:Math.min(STACK,x.n|0)}:null);if(chestOpen===k)chestDraw()}
  if(e.o==='d'||e.o==='a'||e.o==='p'){if(t.l!==t.base)dug.set(k,t.l-t.base);else dug.delete(k)}
  editVer++;lastMini=''}
-function doEdit(e){applyEdit(e);netEdit(e)}/* netEdit sends it to the server when you're on one */
+/* ---------- fresh snow: a blizzard leaves one block of snow on top of the ground. It melts during the next day.
+   Digging it just takes the snow; building on it puts your block where the snow was ---------- */
+function snowRefresh(lift){tiles.clear();TN.clear();editVer++;lastMini='';
+ const fix=(o)=>{const i=Math.floor(o.x),j=Math.floor(o.y),g=groundAt(i,j,lift?o.z+1.2:o.z);if(g!==null&&g!==undefined)o.z=lift?Math.max(o.z,g):g};
+ if(cur){fix(pl);for(const p of pens)fix(p)}}
+function setSnowUp(v){if(snowUp===v)return;snowUp=v;if(!v)snowGone.clear();if(cur){cur.snowUp=v;cur.snowGone=[];if(v)cur.snowDay=dayNum()}snowRefresh(v)}
+function snowTick(){if(!cur||TESTW)return;
+ if(!snowUp&&blizOn&&bliz>.6){setSnowUp(true);toast('Fresh snow is piling up')}
+ else if(snowUp&&!blizOn&&dayNum()>(cur.snowDay||0)&&nightAmt()===0){setSnowUp(false);toast('The fresh snow has melted')}}
+function unsnow(i,j){const k=i+','+j,t=tile(i,j);if(!t.sl)return false;snowGone.add(k);if(cur)cur.snowGone=[...snowGone];tiles.delete(k);TN.delete(i*131072+j);editVer++;lastMini='';return true}
+function doEdit(e){/* building on fresh snow: the snow goes and your thing sits where it was */
+ if(e.i!==undefined&&e.j!==undefined&&e.o!=='d'){const t=tile(e.i,e.j);if(t.sl){const top=t.l;unsnow(e.i,e.j);if(e.L!==undefined&&e.L>=top-1)e.L--}}
+ applyEdit(e);netEdit(e)}/* netEdit sends it to the server when you're on one */
 function dig(i,j){
- const t=tile(i,j);give(dropOf(matOf(i,j,t.l-1)),1);doEdit({o:'d',i,j});
+ const t=tile(i,j);if(t.sl){give('snow',1);unsnow(i,j);burst(i,j,-(tile(i,j).l+1)*K+8,12);toast('Dug down');saveProgress();return}/* fresh snow: just the snow */give(dropOf(matOf(i,j,t.l-1)),1);doEdit({o:'d',i,j});
  burst(i,j,-(tile(i,j).l+1)*K+8,12);toast('Dug down');saveProgress()}
 function cut(i,j,L){
  const t=tile(i,j);
@@ -1132,7 +1200,7 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
  const vl=layersAt(i,j),lo=vl.length?vl[0]:t.l-1;
  const a0=ctx.globalAlpha;
  for(const L of vl){if(cutAt(i,j,L)||(t.flat&&L<0))continue;/* test world: the floor is invisible */
-  const gh=ghost(L);if(gh&&L<=UG+1)continue;/* the walls at your waist and head aren't drawn, so the tunnel reads clearly */ctx.globalAlpha=gh?a0*.12:a0;/* underground: blocks higher up are drawn see-through */
+  const gh=ghost(L);if(gh)continue;{const sy=Y-(L+1)*K+lastOY;if(sy>H||sy+16+K<0)continue}/* off the screen *//* underground: nothing above the cut is drawn (no faint ceiling or surface showing through) */ctx.globalAlpha=a0;
   const cut0=cutTop(i,j,L)&&solid(i,j,L+1),Yv=Y-(L+1)*K,m=matOf(i,j,L),st=m==='stone',wd=m==='wood'&&woodSprites(),top=!solid(i,j,L+1)||cut0,r=!solid(i+1,j,L),d=!solid(i,j+1,L),under=!solid(i,j,L-1);
   if(!gh&&UG!==null&&sealed(i,j,L)){/* underground (in a cave or hole), blocks that don't touch air are just black */
    if(r)shape('#000',[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);if(d)shape('#000',[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);if(top)shape('#000',[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8]);continue}
@@ -1166,9 +1234,14 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
   if(d){seg(X-15.5,Yv+8.5,X-15.5,Yv+8.5+K);seg(X+.5,Yv+16.5,X+.5,Yv+16.5+K);if(under)seg(X-15.5,Yv+8.5+K,X+.5,Yv+16.5+K)}
   if(segN)ctx.stroke();selHook(i,j,L)}
  ctx.globalAlpha=a0;colHook(i,j)}
+/* a full block (not a triangle): for deciding which faces of the blocks around it show */
 function shadow(X,Y,w){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(X,Y+8,w,w/2,0,0,7);ctx.fill()}
 /* UG = the first layer above your head when you're underground (in a cave or tunnel with ground over you), else null */
 let UG=null;
+/* a campfire's glow only shows when you could see it: one down in a cave or base doesn't light up the snow on the surface,
+   and one up on the surface doesn't glow while you're underground */
+function fireLit(i,j){const L=fireLayer(i,j);if(ghost(L))return false;if(UG!==null)return true;
+ const t=tile(i,j);for(let q=L;q<Math.min(t.l,t.base);q++)if(solid(i,j,q))return false;return true}
 function undergroundCut(){const i=Math.floor(pl.x),j=Math.floor(pl.y),t=tile(i,j),z=Math.round(pl.z);
  /* only the real ground counts (below the natural surface): a roof or bridge you built over your head doesn't switch to the underground view */
  for(let L=z+2;L<Math.min(t.l,t.base);L++)if(solid(i,j,L))return z+2;return null}/* the cut is just above your head: you see 2 layers of the walls around you, and the floor stays lit */
@@ -1183,7 +1256,7 @@ const ghostLocked=(L,i,j)=>UG!==null&&((L<UG&&sealed(i,j,L))||L>UG||(L===UG&&Mat
 let TMASK=null;
 function treePix(x,y){if(!TEX.tree)return true;if(!TMASK){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(TEX.tree,0,0);const d=g.getImageData(0,0,32,32).data;TMASK=new Uint8Array(1024);for(let k=0;k<1024;k++)TMASK[k]=d[k*4+3]>40?1:0}
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const u=x+a,v=y+b;if(u>=0&&v>=0&&u<32&&v<32&&TMASK[v*32+u])return true}return false}
-function drawObj(o,i,j,X,Y){if(o===1||o===2){const a0=ctx.globalAlpha;if(ghost(tile(i,j).l))ctx.globalAlpha=a0*.12;shadow(X,Y,7);if(TEX.tree)ctx.drawImage(TEX.tree,X-16,Y-21);ctx.globalAlpha=a0}
+function drawObj(o,i,j,X,Y){if(o===1||o===2){const a0=ctx.globalAlpha;if(ghost(tile(i,j).l))return;/* underground: trees up on the surface aren't drawn */shadow(X,Y,7);if(TEX.tree)ctx.drawImage(TEX.tree,X-16,Y-21);ctx.globalAlpha=a0}
 }
 /* Which tree or tile is under local point (lx,ly)? Checks nearest-to-camera first so a tree in front wins. */
 let pickCap=1e9;
@@ -1272,11 +1345,12 @@ function draw(){
  for(const c of [...pens,...others.values()]){const a=Math.floor(c.x),b=Math.floor(c.y),key=c.x+c.y-1.6;if(Math.abs(a-ci)>R||Math.abs(b-cj)>R)continue;
   for(let jj=b-2;jj<=b+2;jj++)for(let ii=a-2;ii<=a+2;ii++){const l=tile(ii,jj).l;if((ii===a&&jj===b&&l<=c.z+1.1)||l<=c.z+.05){const k=ii+','+jj,o=lowKey.get(k);if(o===undefined||key<o)lowKey.set(k,key)}}}
  for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++){const X=(i-j)*16,Y=(i+j)*8;if(X+ox<-24||X+ox>W+24||Y+oy<-(DIG_DEPTH+4)*K-20||Y+oy>H+(BUILD_TOP+2)*K+20)continue;/* room for tall towers and deep pits */
+  {/* skip squares whose whole column (from its lowest visible block to its top, plus room for trees) is off the screen */const tt=tile(i,j),vl=layersAt(i,j),lo=vl.length?vl[0]:tt.l-1,hi=UG!==null?Math.min(tt.l,UG):tt.l;if(Y+oy-hi*K-48>H||Y+oy-lo*K+16+K<0)continue}
   /* a ground square right by you that isn't higher than your feet can never be in front of you: draw it first, so it can't cover your feet for a moment as you walk */
   const nearLow=(i===ci&&j===cj&&tile(i,j).l<=pl.z+1.1)/* the square you're stepping onto, even while you're still rising onto it */||(Math.abs(i+.5-pl.x)<2.5&&Math.abs(j+.5-pl.y)<2.5&&tile(i,j).l<=pl.z+.05);
   const lk=lowKey.get(i+','+j);let tk=nearLow?Math.min(i+j,pl.x+pl.y-1.6):i+j;if(lk!==undefined)tk=Math.min(tk,lk);
   items.push([tk,0,i,j,X,Y]);const o=objAt(i,j);if(o)items.push([i+j+.999,1,i,j,X,Y,o]);
-  if(fires.has(i+','+j)){items.push([i+j+.998,5,i,j,X,Y]);fireLights.push([X+ox,Y-fireLayer(i,j)*K+oy+4])}
+  if(fires.has(i+','+j)){items.push([i+j+.998,5,i,j,X,Y]);if(fireLit(i,j))fireLights.push([X+ox,Y-fireLayer(i,j)*K+oy+4])}
   if(chests.has(i+','+j))items.push([i+j+.997,8,i,j,X,Y]);
   if(drops.has(i+','+j))items.push([i+j+.5,9,i,j,X,Y]);
   if(beds.has(i+','+j))items.push([i+j+.997,10,i,j,X,Y]);
@@ -1307,10 +1381,10 @@ function draw(){
  if(UG!==null){const sy=P.y-pz,py=sy-pl.h,bob=pl.moving?-Math.abs(Math.sin(pl.anim*Math.PI/2))*1.2:0,img=sprite(pl.dir==='left'?'right':pl.dir,pl.moving?CYCLE[Math.floor(pl.anim)%4]:0);
   ctx.globalAlpha=.5;ctx.save();ctx.translate(Math.round(P.x),Math.round(py+bob));if(pl.dir==='left')ctx.scale(-1,1);ctx.drawImage(img,-5,-14);drawTool();ctx.restore();ctx.globalAlpha=1}/* underground: you show through the wall in front */
  drawFishing(P,pz);
- if(mine&&mine.h.tree)drawCracks();
+ if(mine&&mine.h.tree)drawCracks();objCracks();
  drawRadial();
  drawAim();
- if(sleeping){ctx.fillStyle='rgba(0,0,0,'+sleepDark().toFixed(3)+')';ctx.fillRect(0,0,W,H)}/* falling asleep and waking up */
+
  if(hurtFlash>0){hurtFlash=Math.max(0,hurtFlash-1/60);ctx.fillStyle='rgba(200,0,0,'+(hurtFlash*.6).toFixed(3)+')';ctx.fillRect(0,0,W,H)}
  /* outline the block face (or tree) under the pointer */
  if(hov&&hov.tree){const X=hov.X;let q;
@@ -1337,9 +1411,19 @@ function drawMini(){const ci=Math.floor(pl.x),cj=Math.floor(pl.y),key=ci+','+cj;
   /* a shrunken copy of the screen: same tilted view as the game */
   const sx=x-32,sy=y-32,i=Math.floor(ci+sy/2+sx/4),j=Math.floor(cj+sy/2-sx/4),t=tile(i,j);
   const tm=t.l-1,mm=mats.get(i+','+j+','+tm);
-  let c=(t.g<=1&&mm!=='snow'&&mm!=='stone'&&mm!=='wood')||mm==='ice'?[153,217,234]:(t.l<=t.stone&&mm!=='snow'?[120,124,130]:snowShade(t.l));if(t.g>1&&mats.get(i+','+j+','+(t.l-1))==='wood'&&WOOD)c=WOOD.rgb;if(mm==='mv'||mm==='mvraw')c=mm==='mv'?[0,105,137]:[90,120,135];if(t.o&&!broken.has(i+','+j))c=[16,120,45];
+  let c=(t.g<=1&&mm!=='snow'&&mm!=='stone'&&mm!=='wood')||mm==='ice'?[153,217,234]:(t.l<=t.stone&&mm!=='snow'?[120,124,130]:snowShade(t.l));if(t.g>1&&mats.get(i+','+j+','+(t.l-1))==='wood'&&WOOD)c=WOOD.rgb;if(mm==='mv'||mm==='mvraw')c=mm==='mv'?[0,105,137]:[90,120,135];if(t.iso&&t.g>1&&topMatOf(i,j,t.l-1)==='isofrost')c=isoRGB();/* Isofrost ground in the colour of Kenji's isofrost block */if(t.o&&!broken.has(i+','+j))c=[16,120,45];
   const o=(y*64+x)*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}
- mctx.putImageData(mImg,0,0);mctx.fillStyle='#ff3b3b';mctx.fillRect(31,31,3,3)}
+ mctx.putImageData(mImg,0,0);
+ /* the nearest Isofrost: if it's off the edge of the map, a little marker on the edge points the way */
+ if(ISO_ON&&GEN>=7){const n=isoNear();if(n){const di=n[0]-pl.x,dj=n[1]-pl.y,sx=(di-dj)*2,sy=di+dj,m=Math.max(Math.abs(sx),Math.abs(sy));
+  if(m>30){const k=29/m,x=Math.round(32+sx*k),y=Math.round(32+sy*k),c=isoRGB();mctx.fillStyle='#0b1016';mctx.fillRect(x-3,y-3,7,7);mctx.fillStyle='rgb('+c.join(',')+')';mctx.fillRect(x-2,y-2,5,5);mctx.fillStyle='#ffffff';mctx.fillRect(x,y,1,1)}}}
+ mctx.fillStyle='#ff3b3b';mctx.fillRect(31,31,3,3)}
+let isoRGBc=null;const isoRGB=()=>{if(isoRGBc)return isoRGBc;const T=BLOCKART.isofrost&&BLOCKART.isofrost.T;if(T){const d=T.getContext('2d').getImageData(0,0,T.width,T.height).data,n={};let best=null;
+  for(let q=0;q<d.length;q+=4){if(d[q+3]<200)continue;const k=d[q]+','+d[q+1]+','+d[q+2];n[k]=(n[k]||0)+1;if(!best||n[k]>n[best])best=k}if(best){isoRGBc=best.split(',').map(Number);return isoRGBc}}return[14,7,48]};/* the most used colour of his block's top */
+/* finding the nearest Isofrost for the map marker: looked up again after you move 64 squares */
+let isoNearC=null;function isoNear(){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);if(isoNearC&&isoNearC.w===cur&&Math.hypot(ci-isoNearC.i,cj-isoNearC.j)<64)return isoNearC.p;
+ let p=null;out:for(let r=0;r<=2000;r+=16){const n=Math.max(8,Math.round(r*6.283/16));for(let q=0;q<n;q++){const a=q/n*6.283,i=Math.round(ci+Math.cos(a)*r),j=Math.round(cj+Math.sin(a)*r);if(biomeAt(i,j)==='Isofrost'){p=[i,j];break out}}}
+ isoNearC={w:cur,i:ci,j:cj,p};return p}
 /* ---------- inventory (E) ---------- */
 const INVIMG=new Image();INVIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAYAAACtWK6eAAAExElEQVR4Xu3bTYokNxgE0Bn/rHwO453vfw7vjM/hlRnG5OAEtZIWUkgNn2ve2zZSKdXKikyo+PQJABKfm0Ffkwl4Se25aH1PZ+TbHvzwkv9eOOSnfp5ff/v90NT83/z15x9TS37lM9LvgQSBgUeCtH78+Zdo877887d5Bqrvz6xXPR+tdxMkvfhLO9Y8T5X3Z9ar/l97HrFgwA0CbhDISBCQIJCRICBBICNBQIJARoKABIGMBAEJApl3E6T/SfaKdqx5nirvz6xX/b/2hn2QnU1omWes2v7MqrbuU+tpeQeBAY3CBdWbgGmJKf3mPfV51eaZSpB00ZfKjTnX9ZTsSTLmVvl89DxiwYAbBNwgkJEgIEEgI0FAgkBGgoAEgYwEAQkCGQkCEgTeN/o1s0bhgspNwPQn65dkbDLmVm0fRzQKN+wckla1eWZVW/ep9bS8g8CARuECjcK30tJU9X2cSpD04i+VG2Ou6ynZk2TMrfL56HnEggE3CLhBICNBQIJARoKABIGMBAEJAhkJAhIEMhIEJAhkNAoXVGvCfcR6Zu2Ukz5i3afW09Mo3LDzT2lVm2dWtXWfWk/LOwgMaBQuqN6ES0tM6Tfvqc+rNs9UgqSLvlRujLmup2RPkjG3yuej5xELBtwg4AaBjAQBCQIZCQISBDISBCQIZCQISBDISBCQIJDRKFxQuQmX/mT9koxNxtwq72NPo3DDziFpVZtnVrV1n1pPyzsIDGgULtAofCstTVXfx6kESS/+Urkx5rqekj1Jxtwqn4+eRywYcIOAGwQyEgQkCGQkCEgQyEgQkCCQkSAgQSAjQUCCQEajcEHlJtxOWSgZm4y5Vd7Hnkbhhp1D0qo2z6xq6z61npZ3EBjQKFxQvQmXlpjSb95Tn1dtnqkESRd9qdwYc11PyZ4kY26Vz0fPIxYMuEHADQIZCQISBDISBCQIZCQISBDISBCQIJCRICBBIKNRuKByEy79yfolGZuMuVXex55G4YadQ9KqNs+saus+tZ6WdxAY0ChcoFH4Vlqaqr6PUwmSXvylcmPMdT0le5KMuVU+Hz2PWDDgBgE3CGQkCEgQyEgQkCCQkSAgQSAjQUCCQEaCgASBjEbhgspNuJ2yUDI2GXOrvI89jcINO4ekVW2eWdXWfWo9Le8gMKBRuKB6Ey4tMaXfvKc+r9o8UwmSLvpSuTHmup6SPUnG3Cqfj55HLBhwg4AbBDISBCQIZCQISBDISBCQIJCRICBBICNBQIJARqNwQeUmXPqT9UsyNhlzq7yPPY3CDTuHpFVtnlnV1n1qPS3vIDCgUbhAo/CttDRVfR+nEiS9+Evlxpjrekr2JBlzq3w+eh6xYMANAm4QyEgQkCCQkSAgQSAjQUCCQEaCgASBjAQBCQIZjcIFlZtwO2WhZGwy5lZ5H3sahRt2Dkmr2jyzqq371Hpa3kFgQKNwQfUmXFpiSr95T31etXmmEiRd9KVyY8x1PSV7koy5VT4fPY9YMOAGATcIZCQISBDISBCQIJCRICBBICNBQIJARoKABIGMRuGCyk249Cfrl2RsMuZWeR97GoUbdg5Jq9o8s6qt+9R6Wt5BYOBz87evdor/tOei9T2dkW97IEEAAAAAAAAAAACAD/UvxdO0bcXkB/EAAAAASUVORK5CYII=";
 /* slot spots in the panel art (1x): left panel 7x10, right panel 3x10, 16px slots on an 18px grid */
@@ -1491,7 +1575,7 @@ function bar(y,val,fx,fy,pieces=10){const n=Math.ceil(Math.max(0,val)/10*pieces-
  hctx.drawImage(HOTIMG,q<n?fx:13,q<n?fy:25,8,3,x,y,8,3)}}
 /* ---------- death ---------- */
 let dead=false;
-function die(why){if(dead)return;if(sleeping){sleeping=null;document.getElementById('sleepmsg').style.display='none'}dead=true;hp=0;closeInv();for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;if(mineHeld)mineStop();
+function die(why){if(dead)return;if(sleeping){sleeping=null;sleepScr(false)}dead=true;hp=0;closeInv();for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;if(mineHeld)mineStop();
  /* you drop everything you're carrying where you died (not in creative or the test world) */
  let dropped=0;if(cur&&!CREATIVE&&!TEST()){const i=Math.floor(pl.x),j=Math.floor(pl.y),L=Math.round(pl.z);
   for(let q=0;q<inv.length;q++){const x=inv[q];if(!ok(x))continue;doEdit({o:'I',i,j,id:x.id,n:x.n,L});dropped+=x.n;inv[q]=null}
@@ -1533,7 +1617,7 @@ hcv.addEventListener('pointerdown',e=>{e.preventDefault();hotMouse=hotXY(e);cons
 addEventListener('keydown',e=>{if(menuOpen)return;const d=+e.key;if(d>=1&&d<=9&&e.key.length===1){sel=d-1}});
 /* type i z o while playing: you get taken to the nearest Isofrost biome */
 let izoKeys='';
-addEventListener('keydown',e=>{if(menuOpen||invOpen||!cur||e.key.length!==1)return;izoKeys=(izoKeys+e.key.toLowerCase()).slice(-3);if(ISO_ON&&izoKeys==='izo'){izoKeys='';goIsofrost()}});
+addEventListener('keydown',e=>{if(menuOpen||invOpen||!cur||e.key.length!==1||dead||sleeping)return;if(ISO_ON&&e.key==='?'&&!e.repeat){e.preventDefault();goIsofrost();return}/* ? : straight to the nearest Isofrost */izoKeys=(izoKeys+e.key.toLowerCase()).slice(-3);if(ISO_ON&&izoKeys==='izo'){izoKeys='';goIsofrost()}});
 function goIsofrost(){if(GEN<7){toast('This world is too old to have Isofrost: make a new world');return}
  const ci=Math.floor(pl.x),cj=Math.floor(pl.y);
  if(biomeAt(ci,cj)==='Isofrost'){toast('You are already in Isofrost');return}
@@ -1554,7 +1638,7 @@ function sheltered(){const i=Math.floor(pl.x),j=Math.floor(pl.y),t=tile(i,j);for
  return false}
 let wasWarm=false;
 function stats(dt){if(TEST()||CREATIVE){hp=10;th=10;return}const night=Math.max(0,-Math.cos(dayT*Math.PI*2)),fire=nearFire(),warm=fire||sheltered();
- if(warm)th=Math.min(10,th+dt/4);else th=Math.max(0,th-dt*(1+night*2)*(1+bliz*2.5)/30);/* a blizzard makes you cold much faster */
+ if(warm)th=Math.min(10,th+dt/4);else th=Math.max(0,th-dt*(1+night*2)*(1+bliz*2.5)/30*1.1);/* 10% colder than before *//* a blizzard makes you cold much faster */
  if(warm&&!wasWarm&&th<9.5)toast(fire?'Warming up by the fire':'Warming up under the roof');wasWarm=warm;
  if(th<=0)hp-=dt/6;else if(th>5&&hp<10)hp=Math.min(10,hp+dt/20);
  if(hp<=0)die('You froze to death')}
@@ -1582,11 +1666,15 @@ function penSpawn(){if(TESTW){for(const [i,j,f] of TEST_PENS){const k=i+','+j;if
  for(let j=cj-18;j<=cj+18;j++)for(let i=ci-18;i<=ci+18;i++){if(pens.filter(p=>p.kind==='deer').length>=6)return;const k='d'+i+','+j;
   if(penKeys.has(k)||hsh(i,j,SEED+991)<.995)continue;const t=tile(i,j);if(t.g!==3||!penOk(i,j)||t.l>6||Math.hypot(i-ci,j-cj)<7)continue;
   penKeys.add(k);pens.push({k,kind:'deer',x:i+.5,y:j+.5,z:groundAt(i,j,99),vx:0,vy:0,t:Math.random()*2,walk:false,anim:0,face:'side',flip:false})}}
+/* keep a mob's feet on the ground. If its square has no floor it can reach (the ground got higher under it: fresh snow, a block
+   you placed), or it ends up inside blocks, it's put back on top instead of walking around inside the snow */
+function penFixZ(p,dt){const i=Math.floor(p.x),j=Math.floor(p.y);let g=groundAt(i,j,p.z);if(g===null||g===undefined)g=groundAt(i,j,p.z+3);if(g===null||g===undefined)g=groundAt(i,j,99);
+ if(g!==null&&g!==undefined){if(g<=p.z+1.01)p.z+=(g-p.z)*Math.min(1,dt*12);else if(solid(i,j,Math.floor(p.z+.1))||solid(i,j,Math.floor(p.z+.1)+1))p.z=g}}
 function penUpdate(dt){
  penScan-=dt;if(penScan<=0){penScan=1;
   pens=pens.filter(p=>{const far=Math.hypot(p.x-pl.x,p.y-pl.y)>30;if(far)penKeys.delete(p.k);return!far&&!p.gone});penSpawn();fbSpawn()}
  if(fbBiteT>0)fbBiteT-=dt;
- for(const p of pens){if(p.frozen){p.walk=false;p.anim=0;continue}p.t-=dt;
+ for(const p of pens){if(p.frozen){p.walk=false;p.anim=0;penFixZ(p,dt);continue}p.t-=dt;
   if(p.hurt>0)p.hurt-=dt;
   const deer=p.kind==='deer',fb=p.kind==='frost';
   if(fb&&fbUpdate(p,dt)){}
@@ -1595,15 +1683,23 @@ function penUpdate(dt){
   else if(p.flee>0){p.flee-=dt;if(p.t<=0){/* run away from you */const a=Math.atan2(p.y-pl.y,p.x-pl.x)+(Math.random()-.5)*1.6,v=deer?3.4:2.2;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v;p.walk=true;p.t=.4+Math.random()*.4}}
   else if(p.t<=0){p.walk=!p.walk||Math.random()<.3;p.t=1+Math.random()*2.5;
    if(p.walk){const a=Math.random()*Math.PI*2,v=deer?.9:.7;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v}else{p.vx=p.vy=0}}
-  if(p.walk){const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt,i=Math.floor(nx),j=Math.floor(ny);
-   const g0=groundAt(Math.floor(p.x),Math.floor(p.y),p.z),g1=groundAt(i,j,p.z);
-   if(penOk(i,j)&&Math.abs(g1-g0)<=1&&!(Math.floor(pl.x)===i&&Math.floor(pl.y)===j)){p.x=nx;p.y=ny}else{p.t=0;p.walk=true}/* blocked: pick a new way */
-   p.anim+=dt*(p.flee>0?12:6);
+  /* frostbites: keep out of each other's way, and ease into a new direction instead of snapping (smooth, not jittery) */
+  if(fb&&p.walk&&!(p.kb>0)&&p.ph!=='dash')for(const q of pens){if(q===p||q.kind!=='frost'||q.gone)continue;const ex=p.x-q.x,ey=p.y-q.y,d=Math.hypot(ex,ey),rr=.65;if(d<rr&&d>.001){p.vx+=ex/d*(rr-d)*4;p.vy+=ey/d*(rr-d)*4}}
+  if(fb&&!(p.kb>0)&&p.ph!=='dash'){const r=Math.min(1,dt*8);if(p.svx===undefined){p.svx=p.vx;p.svy=p.vy}p.svx+=(p.vx-p.svx)*r;p.svy+=(p.vy-p.svy)*r;if(!p.walk&&Math.hypot(p.svx,p.svy)<.08)p.svx=p.svy=0}else{p.svx=p.vx;p.svy=p.vy}
+  const mvx=fb?p.svx:p.vx,mvy=fb?p.svy:p.vy,mv=fb?Math.hypot(mvx,mvy)>.08:p.walk;
+  if(mv){const ci_=Math.floor(p.x),cj_=Math.floor(p.y),g0=groundAt(ci_,cj_,p.z);
+   const can=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);if(i===ci_&&j===cj_)return true;const g1=groundAt(i,j,p.z);return penOk(i,j)&&g1!==null&&g1!==undefined&&Math.abs(g1-g0)<=1&&!(Math.floor(pl.x)===i&&Math.floor(pl.y)===j)};
+   const nx=p.x+mvx*dt,ny=p.y+mvy*dt;
+   if(can(nx,ny)){p.x=nx;p.y=ny}else if(fb&&can(nx,p.y)){p.x=nx}else if(fb&&can(p.x,ny)){p.y=ny}/* slide along walls */else if(!fb){p.t=0;p.walk=true}/* blocked: pick a new way */
+   p.anim+=dt*(p.flee>0?12:fb?Math.min(7,3+Math.hypot(mvx,mvy)*1.6):6);
    /* which picture: screen direction of travel */
-   const sx=(p.vx-p.vy)*16,sy=(p.vx+p.vy)*8;
-   if(Math.abs(sx)>Math.abs(sy)*1.2){p.face='side';p.flip=sx<0}/* the side picture looks right, so flip it when walking left */else p.face=sy>0?'front':'back'}
+   const sx=(mvx-mvy)*16,sy=(mvx+mvy)*8;
+   if(fb){if(Math.hypot(sx,sy)>3){/* only change picture when the new way is clear (no flicking between pictures) */
+     if(p.face==='side'){if(Math.abs(sy)>Math.abs(sx)*1.6)p.face=sy>0?'front':'back';else if(Math.abs(sx)>2)p.flip=sx<0}
+     else if(Math.abs(sx)>Math.abs(sy)*1.6){p.face='side';p.flip=sx<0}else if(Math.abs(sy)>2)p.face=sy>0?'front':'back'}}
+   else if(Math.abs(sx)>Math.abs(sy)*1.2){p.face='side';p.flip=sx<0}/* the side picture looks right, so flip it when walking left */else p.face=sy>0?'front':'back'}
   else p.anim=0;
-  {const g=groundAt(Math.floor(p.x),Math.floor(p.y),p.z);if(g<=p.z+1.01)p.z+=(g-p.z)*Math.min(1,dt*12)}}}
+  penFixZ(p,dt)}}
 /* ---------- Frostbite: Kenji's little ice creature (8x10: side, front, back). Comes out at night and in blizzards, chases you and bites your heat and health. Scared of fire ---------- */
 const FBI={};for(const [n,src] of Object.entries({side:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAKCAYAAACJxx+AAAAAd0lEQVR4XmNkgIG46v9wNggsamUEUSxgTlz1/+DKFhT5tQwM/0GKWJAlo0QRatZGloA4/5lgQiDJIGEID0SvNRUAsyFWMDAwLHuN0L3uLYIPVrD2wQeGYAUBFEWoAOSD7e9RMdRXcDfgAqgKlvcwgDFWgBxQSGwAKAsu9yFC968AAAAASUVORK5CYII=',front:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAKCAYAAACJxx+AAAAAdUlEQVR4XmNkgIG46v9wNggsamUEUSxgTlz1/+DKFhT5tQwM/0GKWGCSUaIo8gxrI0tAAv+ZQCRIMkgYoQDEXmsqABYAW7HsNarudW8RYmAFax98YGBggOjADkA+2P4eFUN9BXYDPoCqYHkPAxhjBcgBhcQGAAArLPMXnCn2AAAAAElFTkSuQmCC',back:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAKCAYAAACJxx+AAAAAbklEQVR4XmNkgIG46v9wNggsamUEUSxgTlz1/+DKFhT5tQwM/0GKWGCSUaIo8gxrI0tAAv+ZQCS6JAisNRUA02AFy16j6kYWA7th7YMPDAwMEB3YAcgH29+jYqivwFbgA6gKlvcwgDFWgBxQSGwAOPkqjDWTOXAAAAAASUVORK5CYII='})){const im=new Image();im.src=src;FBI[n]=im}
 let fbN=0,fbBiteT=0;
@@ -1614,42 +1710,81 @@ function fbSpawn(){if(!cur||!fbActive())return;const n=pens.filter(p=>p.kind==='
  const a=Math.random()*Math.PI*2,r=12+Math.random()*5,i=Math.floor(pl.x+Math.cos(a)*r),j=Math.floor(pl.y+Math.sin(a)*r),t=tile(i,j);
  if(t.g<2||!penOk(i,j)||fireNear(i+.5,j+.5,5))return;
  pens.push({k:'fb'+(fbN++),kind:'frost',x:i+.5,y:j+.5,z:groundAt(i,j,99),vx:0,vy:0,t:0,walk:false,anim:0,face:'front',flip:false,hp:3})}
+/* ---------- smart attack mobs (frostbites) ----------
+   They aim where you're going (not where you were), come at you from different sides, hit and back off,
+   a hurt frostbite waits until your back is turned, they wait around a campfire you're standing by instead of running off,
+   and if they lose you they go to where they last saw you. Steering is smoothed so they walk instead of jittering. */
+const FACE_V={right:[1,-1],left:[-1,1],down:[1,1],up:[-1,-1]};
+function lead(p,sp){const d=Math.hypot(pl.x-p.x,pl.y-p.y),t=Math.min(.7,d/Math.max(1,sp)*.5);let x=pl.x+pl.vx*t,y=pl.y+pl.vy*t;
+ const g=groundAt(Math.floor(x),Math.floor(y),pl.z);if(g===null||g===undefined||Math.abs(g-pl.z)>1.1){x=pl.x;y=pl.y}return[x,y]}
+/* walk toward (tx,ty): straight if the way is clear, else along a path round things. Sets the speed it wants (smoothed later) */
+function steer(p,dt,tx,ty,tz,sp,stopR){const ex0=tx-p.x,ey0=ty-p.y,d=Math.hypot(ex0,ey0);
+ if(d<stopR){p.vx=p.vy=0;p.walk=false;p.path=null;return}
+ const ti=Math.floor(tx),tj=Math.floor(ty),pk=ti+','+tj;p.pathT=(p.pathT||0)-dt;
+ const clear=fbClearTo(p,tx,ty);let gx=tx,gy=ty;
+ if(clear)p.path=null;else{if(p.pathT<=0||p.pathFor!==pk||!p.path){p.path=fbPathTo(p,ti,tj,tz);p.pathT=.5;p.pathFor=pk}
+  if(p.path&&p.path.length){let [ni,nj]=p.path[0];if(Math.floor(p.x)===ni&&Math.floor(p.y)===nj&&Math.hypot(ni+.5-p.x,nj+.5-p.y)<.45)p.path.shift();
+   /* skip corners it can already walk straight past, so it cuts across smoothly */
+   for(let q=0;q<3&&p.path.length>1&&fbClearTo(p,p.path[1][0]+.5,p.path[1][1]+.5);q++)p.path.shift();
+   if(p.path.length){gx=p.path[0][0]+.5;gy=p.path[0][1]+.5}}}
+ const ex=gx-p.x,ey=gy-p.y,ed=Math.hypot(ex,ey)||1;p.vx=ex/ed*sp;p.vy=ey/ed*sp;p.walk=true}
 function fbUpdate(p,dt){/* returns true if it handled the movement choice */
  const dx=pl.x-p.x,dy=pl.y-p.y,dist=Math.hypot(dx,dy),fire=fireNear(p.x,p.y,3.5);
  if(p.kb>0){p.kb-=dt;p.vx*=Math.pow(.02,dt);p.vy*=Math.pow(.02,dt);p.walk=true;p.t=.1;return true}/* knocked back, then it comes right back at you */
  if(!fbActive()){p.fade=(p.fade||0)+dt/2;p.vx=p.vy=0;p.walk=false;p.t=.5;if(p.fade>=1)p.gone=true;return true}/* daytime: they fade away */
  if(p.fade>0)p.fade=Math.max(0,p.fade-dt);
- if(fire){const a=Math.atan2(p.y-fire[1],p.x-fire[0]);p.vx=Math.cos(a)*1.8;p.vy=Math.sin(a)*1.8;p.walk=true;p.t=.5;return true}/* scared of fire */
- if(fbActive()&&dist<18&&!dead&&!(UG!==null&&Math.abs(p.z-pl.z)>2)){/* chase you (a bit slower than you walk, so you can get away) */
-  if(dist>.7){/* find a way round walls, up steps and around fires; walk straight if there's nothing in the way */
-   p.pathT=(p.pathT||0)-dt;const pk=Math.floor(pl.x)+','+Math.floor(pl.y);
-   if(p.pathT<=0||p.pathFor!==pk||!p.path){p.path=fbPath(p);p.pathT=.6;p.pathFor=pk}
-   let tx=pl.x,ty=pl.y;
-   if(p.path&&p.path.length){const [ni,nj]=p.path[0];if(Math.floor(p.x)===ni&&Math.floor(p.y)===nj&&Math.hypot(ni+.5-p.x,nj+.5-p.y)<.35)p.path.shift();if(p.path.length){tx=p.path[0][0]+.5;ty=p.path[0][1]+.5}}
-   const ex=tx-p.x,ey=ty-p.y,ed=Math.hypot(ex,ey)||1;p.vx=ex/ed*1.7;p.vy=ey/ed*1.7;p.walk=true}else{p.vx=p.vy=0;p.walk=false}p.t=.3;
-  if(dist<.95&&Math.abs(p.z-pl.z)<1.2&&fbBiteT<=0&&!menuOpen){fbBiteT=1.2;p.lunge=.25;fbBite(p)}
-  if(p.lunge>0)p.lunge-=dt;
-  return true}
- return false}
+ p.t=.3;
+ if(fire){const a=Math.atan2(p.y-fire[1],p.x-fire[0]);p.vx=Math.cos(a)*2;p.vy=Math.sin(a)*2;p.walk=true;return true}/* scared of fire */
+ const sees=!dead&&Math.abs(p.z-pl.z)<=2.5&&!(UG!==null&&Math.abs(p.z-pl.z)>2);
+ if(sees&&dist<32){p.target=true;p.seen=[pl.x,pl.y,pl.z];p.mem=6}else if(!sees||dist>40)p.target=false;
+ if(!p.target){
+  if(p.mem>0&&p.seen&&!dead){p.mem-=dt;steer(p,dt,p.seen[0],p.seen[1],p.seen[2],1.9,.6);if(!p.walk)p.mem=0;return true}/* lost you: check where it last saw you */
+  p.wt=(p.wt||0)-dt;if(p.wt<=0){if(p.idle){p.idle=false;p.wt=2+Math.random()*2;p.wa=Math.random()*Math.PI*2}else{p.idle=true;p.wt=1+Math.random()*3}}
+  if(p.idle){p.vx=p.vy=0;p.walk=false}else{p.vx=Math.cos(p.wa)*.8;p.vy=Math.sin(p.wa)*.8;p.walk=true}return true}
+ const sp=2.1,fv=FACE_V[pl.dir]||[1,1],behind=fv[0]*(p.x-pl.x)+fv[1]*(p.y-pl.y)<0,plFire=fireNear(pl.x,pl.y,3);
+ const mates=pens.filter(q=>q.kind==='frost'&&q.target&&!q.gone),idx=mates.indexOf(p),n=mates.length;
+ if(p.back>0)p.back-=dt;
+ if(p.back>0){/* hit and back off a little */const a=Math.atan2(p.y-pl.y,p.x-pl.x);steer(p,dt,pl.x+Math.cos(a)*2.8,pl.y+Math.sin(a)*2.8,pl.z,2.3,.3);return true}
+ if(plFire||(p.hp<=1&&!behind)){/* you're by a fire, or it's hurt and you're facing it: circle round and wait */
+  if(p.ang===undefined)p.ang=Math.atan2(p.y-pl.y,p.x-pl.x);p.ang+=dt*.45*(idx%2?1:-1);const r=plFire?5:3.4;
+  steer(p,dt,pl.x+Math.cos(p.ang)*r,pl.y+Math.sin(p.ang)*r,pl.z,1.8,.4);return true}
+ p.ang=undefined;
+ let [tx,ty]=lead(p,sp);
+ if(dist>2.6&&n>1){/* spread out and come from different sides */const ax=(p.x-pl.x)/(dist||1),ay=(p.y-pl.y)/(dist||1),off=(idx%2?1:-1)*Math.min(2.4,dist*.35)*(1+Math.floor(idx/2)*.5);
+  const ox=tx-ay*off,oy=ty+ax*off,g=groundAt(Math.floor(ox),Math.floor(oy),pl.z);if(g!==null&&g!==undefined&&Math.abs(g-pl.z)<=1&&penOk(Math.floor(ox),Math.floor(oy))){tx=ox;ty=oy}}
+ steer(p,dt,tx,ty,pl.z,sp,dist<1.2?(p.walk?.75:1):0);
+ if(dist<.95&&Math.abs(p.z-(pl.z+pl.h/K))<.85&&!solid(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z+.1))&&fbBiteT<=0&&!menuOpen){fbBiteT=1;p.lunge=.15;fbBite(p);p.back=.45}/* bites, then steps back */
+ if(p.lunge>0)p.lunge-=dt;
+ return true}
+/* is the straight line to (tx,ty) walkable (steps of 1 block at most, no walls, objects or fires)? */
+function fbClearTo(p,tx,ty){const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy),n=Math.ceil(d*3);let z=Math.round(p.z),li=Math.floor(p.x),lj=Math.floor(p.y);const pi_=Math.floor(pl.x),pj=Math.floor(pl.y);
+ for(let q=1;q<=n;q++){const x=p.x+dx*q/n,y=p.y+dy*q/n,i=Math.floor(x),j=Math.floor(y);if(i===li&&j===lj)continue;
+  for(const [a,c] of [[i,j],[Math.floor(x+.3),j],[Math.floor(x-.3),j],[i,Math.floor(y+.3)],[i,Math.floor(y-.3)]]){if(a===pi_&&c===pj)continue;
+   if(a===li&&c===lj)continue;if(!penOk(a,c)||furnAt(a,c)||chestAt(a,c)||bedAt(a,c)||fireNear(a+.5,c+.5,2.5))return false;
+   const gz=groundAt(a,c,z);if(gz===null||gz===undefined||Math.abs(gz-z)>1||solid(a,c,gz)||solid(a,c,gz+1))return false}
+  const gz=groundAt(i,j,z);z=gz;li=i;lj=j}
+ return true}
+const fbClear=p=>fbClearTo(p,pl.x,pl.y);
 /* A* over the squares around it: steps up or down of 1 block are fine, objects and squares near a fire are not */
-function fbPath(p){const si=Math.floor(p.x),sj=Math.floor(p.y),ti=Math.floor(pl.x),tj=Math.floor(pl.y);if(si===ti&&sj===tj)return [];
+function fbPathTo(p,ti,tj,tz){const si=Math.floor(p.x),sj=Math.floor(p.y);if(si===ti&&sj===tj)return [];
  const ok2=(i,j)=>penOk(i,j)&&!furnAt(i,j)&&!chestAt(i,j)&&!bedAt(i,j)&&!fireNear(i+.5,j+.5,2.5);
  const open=[[Math.abs(ti-si)+Math.abs(tj-sj),0,si,sj,Math.round(p.z)]],came=new Map(),gs=new Map([[si+','+sj,0]]);let n=0,best=null,bestH=1e9;
- while(open.length&&n++<700){let bi=0;for(let q=1;q<open.length;q++)if(open[q][0]<open[bi][0])bi=q;const [f,g,i,j,z]=open.splice(bi,1)[0];
+ while(open.length&&n++<900){let bi=0;for(let q=1;q<open.length;q++)if(open[q][0]<open[bi][0])bi=q;const [f,g,i,j,z]=open.splice(bi,1)[0];
   const h=Math.abs(ti-i)+Math.abs(tj-j);if(h<bestH){bestH=h;best=i+','+j}
-  if(h<=1&&Math.abs(z-pl.z)<=1.2){best=i+','+j;break}
-  for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,c=j+dj;if(Math.abs(a-si)>22||Math.abs(c-sj)>22)continue;
+  if(h<=1&&Math.abs(z-tz)<=1.2){best=i+','+j;break}
+  for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,c=j+dj;if(Math.abs(a-si)>24||Math.abs(c-sj)>24)continue;
    const k=a+','+c,isP=a===ti&&c===tj;if(!isP&&!ok2(a,c))continue;const gz=groundAt(a,c,z);if(gz===null||gz===undefined||Math.abs(gz-z)>1)continue;
    if(!isP&&(solid(a,c,gz)||solid(a,c,gz+1)))continue;const ng=g+1+(gz!==z?.4:0);if(gs.has(k)&&gs.get(k)<=ng)continue;gs.set(k,ng);came.set(k,i+','+j);
    open.push([ng+Math.abs(ti-a)+Math.abs(tj-c),ng,a,c,gz])}}
  if(!best)return null;const out=[];let k=best;while(k&&k!==si+','+sj){out.push(k.split(',').map(Number));k=came.get(k)}return out.reverse()}
-function fbBite(p){if(TEST())return;if(sleeping)wakeUp(false);sfx('hurt');hurtFlash=.35;
+const fbPath=p=>fbPathTo(p,Math.floor(pl.x),Math.floor(pl.y),pl.z);
+function fbBite(p){if(TEST())return;if(sleeping)leaveBed();sfx('hurt');hurtFlash=.35;
  if(CREATIVE)toast('A frostbite bit you (creative: no damage)');else{th=Math.max(0,th-1.5);hp-=.5;toast('A frostbite bit you')}
  const dx=pl.x-p.x,dy=pl.y-p.y,d=Math.hypot(dx,dy)||1,kx=dx/d*.45,ky=dy/d*.45;if(!blocked(pl.x+kx,pl.y+ky)){pl.x+=kx;pl.y+=ky}
  if(hp<=0)die('A frostbite got you')}
 function drawFrost(p){const P=scr(p.x,p.y),sy=P.y-p.z*K;if(ghost(Math.round(p.z)))return;const im=FBI[p.face]||FBI.front;if(!im.complete)return;
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(P.x,sy,4,2,0,0,7);ctx.fill();
- const bob=(p.walk?-Math.round(Math.abs(Math.sin(p.anim*Math.PI/2))):0)-(p.lunge>0?3:0);/* jumps at you when it bites */
+ const bob=(p.walk?-(Math.floor(p.anim*2)%2):0)-(p.lunge>0?1:0);/* a steady shuffle (no hopping), and a little lurch when it hits */
  const a0=ctx.globalAlpha;ctx.globalAlpha=a0*(1-Math.min(1,p.fade||0));if(p.hurt>0&&Math.floor(p.hurt*20)%2===0)ctx.globalAlpha*=.35;
  ctx.save();ctx.translate(Math.round(P.x),Math.round(sy+bob));if(p.flip)ctx.scale(-1,1);ctx.drawImage(im,-4,-im.height+1);ctx.restore();ctx.globalAlpha=a0}
 const FROZ={};
@@ -1662,7 +1797,7 @@ function drawDeer(p){const P=scr(p.x,p.y),sy=P.y-p.z*K;if(ghost(Math.round(p.z))
  const bob=0;/* his frames already move the legs */
  const a0=ctx.globalAlpha;if(p.hurt>0&&Math.floor(p.hurt*20)%2===0)ctx.globalAlpha=a0*.35;
  ctx.save();ctx.translate(Math.round(P.x),Math.round(sy+bob));if(p.flip)ctx.scale(-1,1);ctx.drawImage(im,-Math.floor(im.width/2),-im.height+1);ctx.restore();ctx.globalAlpha=a0}
-function drawPen(p){if(p.kind==='deer')return drawDeer(p);if(p.kind==='frost')return drawFrost(p);const P=scr(p.x,p.y),sy=P.y-p.z*K,im=p.frozen?frozenImg(p.face)||PENG[p.face]:PENG[p.face];if(!im||(im.complete===false))return;if(ghost(Math.round(p.z)))return;/* penguins up on the surface are hidden while you're underground */
+function drawPen(p){if(p.gone)return;if(p.kind==='deer')return drawDeer(p);if(p.kind==='frost')return drawFrost(p);const P=scr(p.x,p.y),sy=P.y-p.z*K,im=p.frozen?frozenImg(p.face)||PENG[p.face]:PENG[p.face];if(!im||(im.complete===false))return;if(ghost(Math.round(p.z)))return;/* penguins up on the surface are hidden while you're underground */
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(P.x,sy,5,2.5,0,0,7);ctx.fill();
  const bob=p.walk?-Math.round(Math.abs(Math.sin(p.anim*Math.PI/2))):0;/* little waddle hop */
  const a0=ctx.globalAlpha;if(p.hurt>0&&Math.floor(p.hurt*20)%2===0)ctx.globalAlpha=a0*.35;/* flicker when hit */
@@ -1702,7 +1837,7 @@ function furnFaces(g,X,Yt,fr,dir=1){const T=FURN.top,dn=fr?'d2':'d1';if(!T||!FUR
  g.save();g.transform(.5,.25,0,FH/32,X-16,Yt+8-FH);g.drawImage(D,0,0);g.restore();/* front (door): the down-left side */
  g.save();g.transform(.5,-.25,0,FH/32,X,Yt+16-FH);g.drawImage(S,0,0);g.restore();/* right side: the down-right side */
  g.save();g.transform(.5,.25,-.5,.25,X,Yt-FH);g.drawImage(T,0,0);g.restore();return true}
-function drawFurnace(i,j,X,Y){const L=furnLayer(i,j),Yt=Y-L*K,a0=ctx.globalAlpha;if(ghost(L))ctx.globalAlpha=a0*.12;
+function drawFurnace(i,j,X,Y){const L=furnLayer(i,j),Yt=Y-L*K,a0=ctx.globalAlpha;if(ghost(L))return;
  ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X,Yt+9,17,7,0,0,7);ctx.fill();furnFaces(ctx,X,Yt,Math.floor(time*10/3+i*3+j)%2,furnDir.has(i+','+j)?furnDir.get(i+','+j):1);ctx.globalAlpha=a0}
 function furnIcon(){if(BICON.furnace)return BICON.furnace;if(!FURN.d1)return null;const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(FURN.d1,0,0,16,16);return BICON.furnace=c}/* the door, half size to fit a slot *//* the furnace's door, flat and full size */
 function furnaceAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=null;
@@ -1747,28 +1882,32 @@ function useBed(f){if(!cur||dead)return;if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)
  if(!isNightPhase(dayT)){toast('Spawn point set. You can only sleep at night');return}
  if(pens.some(p=>p.kind==='frost'&&!p.gone&&!p.fade&&Math.hypot(p.x-pl.x,p.y-pl.y)<8)){toast('You can\'t sleep: frostbites are nearby');return}
  if(share){toast('Spawn point set. The night can\'t be skipped in a friend\'s world');return}
- sleeping={bed:[f[0],f[1]],ph:'in',t:0};for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;if(mineHeld)mineStop();
+ sleeping={bed:[f[0],f[1]],ph:'in',t:0};sleepScr(true,'Sleeping...');for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;if(mineHeld)mineStop();
  /* lie down on the bed */const b=beds.get(f[0]+','+f[1]);pl.x=f[0]+.5;pl.y=f[1]+.5;pl.z=b.L+.4;pl.h=0;pl.vz=0;pl.vx=pl.vy=0}
-function wakeUp(morning){if(!sleeping)return;const f=sleeping.bed;sleeping=null;document.getElementById('sleepmsg').style.display='none';
+function wakeUp(morning){if(!sleeping)return;const f=sleeping.bed;sleeping=null;sleepScr(false);
  /* get up next to the bed (or on top of it if there's no room) */
  const b=beds.get(f[0]+','+f[1]);let placed=false;
  if(b)for(const [a,c] of [[f[0]+1,f[1]],[f[0],f[1]+1],[f[0]-1,f[1]],[f[0],f[1]-1],[f[0]+1,f[1]+1],[f[0]-1,f[1]-1],[f[0]+1,f[1]-1],[f[0]-1,f[1]+1]]){
   if(bedAt(a,c)||furnAt(a,c)||chestAt(a,c))continue;const g=groundAt(a,c,b.L);if(g!==null&&g!==undefined&&Math.abs(g-b.L)<=1&&!solid(a,c,g)&&!solid(a,c,g+1)){pl.x=a+.5;pl.y=c+.5;pl.z=g;placed=true;break}}
  if(!placed&&b){pl.x=f[0]+.5;pl.y=f[1]+.5;pl.z=b.L+1}/* on top of the bed */
- if(morning){th=10;for(const p of pens)if(p.kind==='frost')p.gone=true;toast('Good morning! Spawn point set')}
+ if(morning)toast('Good morning! Spawn point set')
  saveProgress();cv.focus()}
-const FADE=1.1;
-function sleepTick(dt){const el=document.getElementById('sleepmsg');if(!sleeping)return;const S=sleeping;S.t+=dt;
- if(S.ph==='in'&&S.t>=FADE){
-  if(!cur.srv){/* by yourself: the night passes straight away */dayT=.76;cur.days=(cur.days||1)+1;S.ph='out';S.t=0;S.morning=true}
+/* sleeping works like Frostbound 2: the screen fades to black ("Sleeping..."), you wake at sunrise warm, with some health back, and it shows the new day.
+   On a server it waits in the dark until everyone is in bed */
+function sleepScr(on,txt){const el=document.getElementById('sleepscr');if(txt!==undefined)document.getElementById('sleeptxt').textContent=txt;el.classList.toggle('on',!!on)}
+const dayNum=()=>{const wk=weatherKey();if(wk&&cur&&cur.srv)return Math.floor((Date.now()+(net?net.timeOff||0:0))/(DAY_LEN*1000)+wHash(wk+':day'))+1;return cur&&cur.days||1};
+function morning(S){S.ph='day';S.t=0;th=10;hp=Math.min(10,hp+4);for(const p of pens)if(p.kind==='frost')p.gone=true;sleepScr(true,cur&&cur.srv?'Good morning':'Day '+dayNum());/* (servers don't count days) */saveProgress()}
+function sleepTick(dt){if(!sleeping)return;const S=sleeping;S.t+=dt;
+ if(S.ph==='in'&&S.t>=1.4){
+  if(!cur.srv){/* by yourself: straight to sunrise */dayT=.76;cur.days=(cur.days||1)+1;morning(S)}
   else{S.ph='wait';S.t=0}}
- if(S.ph==='wait'){/* on a server: wait for everyone */const n=net;{const wk=weatherKey();if(wk)dayT=dayPhase(((Date.now()+(n?n.timeOff||0:0))/(DAY_LEN*1000)+wHash(wk+':day'))%1)}/* (the clock keeps going while you lie there) */const tot=1+others.size,asleep=1+[...others.values()].filter(o=>o.sl).length;
-  el.style.display='block';el.textContent='Sleeping... '+asleep+' of '+tot+' players in bed. Move to get up';
-  if(!isNightPhase(dayT)){S.ph='out';S.t=0;S.morning=true;el.style.display='none'}
-  else if(n&&asleep>=tot&&!n.skipBusy)netSkipNight(n)}
- if(S.ph==='out'&&S.t>=FADE*.6){wakeUp(!!S.morning);return}}
-function sleepDark(){const S=sleeping;if(!S)return 0;if(S.ph==='in')return Math.min(1,S.t/FADE)*(cur&&cur.srv?.8:1);if(S.ph==='wait')return .8;return 1}
-function leaveBed(){if(sleeping&&sleeping.ph!=='out')wakeUp(false)}
+ if(S.ph==='wait'){const n=net;{const wk=weatherKey();if(wk)dayT=dayPhase(((Date.now()+(n?n.timeOff||0:0))/(DAY_LEN*1000)+wHash(wk+':day'))%1)}/* (the clock keeps going while you lie there) */
+  const tot=1+others.size,asleep=1+[...others.values()].filter(o=>o.sl).length;
+  sleepScr(true,'Sleeping... '+asleep+' of '+tot+' players in bed (move to get up)');
+  if(!isNightPhase(dayT))morning(S);else if(n&&asleep>=tot&&!n.skipBusy)netSkipNight(n)}
+ if(S.ph==='day'&&S.t>=1.4){sleepScr(false);wakeUp(true)}}
+function sleepDark(){return 0}
+function leaveBed(){if(sleeping&&sleeping.ph!=='day'){sleepScr(false);wakeUp(false)}}
 /* where you come back after dying: next to your bed if you have one */
 function bedSpawn(){if(!cur||!cur.bed)return false;const [i,j]=cur.bed,b=beds.get(i+','+j);if(!b){cur.bed=null;return false}
  for(const [a,c] of [[i+1,j],[i,j+1],[i-1,j],[i,j-1],[i+1,j+1],[i-1,j-1]]){if(bedAt(a,c))continue;const g=groundAt(a,c,b.L);
@@ -1799,7 +1938,7 @@ function dropTick(dt){if(!cur||!drops.size)return;dropT-=dt;if(dropT>0)return;dr
    if(got>0){doEdit({o:'i',i,j,id:d.id,n:got,L:d.L});sfx('click');toast('Picked up '+(got>1?got+' ':'')+(ITEMS[d.id]||d.id).toLowerCase());saveProgress()}
    else{toast('Your bag is full');dropT=2}}}}
 /* ---------- chests ---------- */
-function drawChest(i,j,X,Y){const L=chestLayer(i,j),Yt=Y-L*K,a0=ctx.globalAlpha;if(ghost(L))ctx.globalAlpha=a0*.12;
+function drawChest(i,j,X,Y){const L=chestLayer(i,j),Yt=Y-L*K,a0=ctx.globalAlpha;if(ghost(L))return;
  ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X,Yt+8,13,6,0,0,7);ctx.fill();
  if(CHESTIMG.complete){ctx.imageSmoothingEnabled=false;ctx.drawImage(CHESTIMG,X-16,Yt-12)}ctx.globalAlpha=a0}
 function chestAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=null;
@@ -1838,7 +1977,7 @@ let fireLights=[];
 /* Kenji's new campfire: 5 frames (19x26, from his fire.gif), 150 ms each, drawn full size */
 const FIRE2=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABEklEQVR42u2TMQ4BQRSG/1kbWYVSIXROoZGNRk32FC4hTqCQOMVYN9hMNE6hkBAHUNiINQqezIwdS2JU/mrem/+9+fL2LfDXp2JFhl2pLdW4ka2sNd5PyEwiU3mEbslMomB81O7TUcVK6IasiMhUHuFXyXwzYRKVmgctzrZVzacSuiWzEZl5InS2Zw+yy/CszSAYv54Z+agOU1d7Fg0iCQCTxgbezNdfBbBY19Fv7W+zud/PezUsgzIAgMecMWoUdkOIRKCTnl6+TsXkWwZlUK1PjUyzTeQViSj+mmQOu2Hu2daYx/z2O4lEQCTCWpBHoYrHnAGAx2POKPhURPS0Z/ekVI0qqVIoVZq3FQ0iSSvzjq7693zVWBnmmgAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABLUlEQVR42u1TPWrDMBh9Uv6mbIFChsy9QqGDCT2B0dBD+AgZc4P4EKUIH8FoMBh6gs6FFDp3SoqjDvIXFEeyYnAgQ94kye89Pd4nA3d0BQsRvtmTtvdzXXo1vM9kt2vGQh0BwHj9BwDYr0ZnBnaH10nWTERpfGimnOuS9Zps6OvndEoVAOCAQWuPPDzuyrnu/DRc4jZD3sUo9O3YGU+qkw7Ga7eQeiMe6bDp+Z0dkyXbBQAgTb5wSAfYr0b1rea+t88HvD7+mHSpSff+MkOxndQOH+bRiljoaBlB5QrPv7vW24upEROvmE5A2iEZNck+EFflKjxNIkfLyLn2GctMmt9J5QoqV16BK4UNmUkGAFxmktGmKyjR2TTrQ20T7aSWUNtpLoaIhRax0Jfy/wE3NXiw1WXSFQAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABNklEQVR42sWTP07DMBTGv+dEVRg6MlSBiTMwZKmiLsxEOQUSZ0CcgAGJU5hwg8jq0qFn6FCVigMwNEIEM8BDbrDzp0rbb7Kfvvf883s2cGitvUivvUg3+USbQrb1TsWOds1eRW16ZVNYzqixWNfrmEX9OmNwv7HGi7sTa9zflaiaF5YzEi4iF1Udsejz+ZCJajvRO3vf2pevQ2cPe/0BzmlWiapxG6HYyw9Y3V5qABBP/tbEXD3jPn3dfAIAzh/ntB+yNEk1ADyEyz86PhUAXhYjXF+8waR/vjrFNBgAAGQmibhQPImhcoVx8VF7OiezbxoMwLk+F6qaXWKvylXzNNkcT2Lr2lVYZvJnACpXULlyJtgoTMlMEgAImUniTVcx0b8f8BvUptEkNRK1SdNaaZJqfjJt9A20yo0R/QTZAAAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABOUlEQVR42s2TMU7DMBSG/+dEURgYGVCrTr0CQxYUVRwARTkEE0fowAE6dOohTMQJIqtLB67AAqLiAAxEEZUZ6ENuaidulUr8k/303u/P79mAh9ZRotdRorvyhI+RbX2UWe/yveb/Ffk03qZBvaJOs0N7Y5qGbYnx9Msarx7OrPHwWKJm3aBekXARuajaiEWfb5FMVNuJwfBzZ795P3f2sNfv5Jxmk6gZtxGKk/yAt/srDQDBItyZmKtn3KfN3TcAYDR/ptOQ5VmuAWA2fP2j41MB4OnlErfjD5j0jzcXWMYRAEAWkoiN0kkKVSpcV3Xr6VzMecs4AteGbNRMdolzVam6p8nJ6SS1rl3GspC/A1ClgiqVs8BGYUoWkgBAyEISbw4VE+39gG1Qm4kmqVGoTRpv5Vmu+cn46AcNk40jp4NAqQAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABVklEQVR42s2VvUoDQRSFvx03BB8gXSSClbUpAjbL9gEJ+wqpfYW0lta+wrAI9ss0gm+QSlBYsLCxWxYjYxFvmGxmfyIqnmr2zj3nnrl3hoW/Rj6a2Hw0sW15qouQb723WJU8mJeNgmGb0GBeeveGzw/BXs58Qr5Yo1iXZvtyVJfj9aZLetPljruqoOrap7rjuoLqO0J1gqqtue7x3LWP0zhNH9kXE3eqbjJ1pKY99ZNv+P+Kbd7X4+W5BejffmxNqdqf97tTAF5v+gCUFwcAnFzfB7/jLJklFuDq6GXjTqoCFHnJ4XDtRvbfxisW9hgAneogFKEojjCZochLirFcntVW5SIv1+QzWARPm3gURwA2FCGBVKqD5C4y0z5NSY7iyLv25ZrMoFO9HoDJDCYztQTjceFCpzoAUDrVgXzsC3G08w/4Clo30XXqEK3rpjOSWWLlynTBJ47bqSF+vXjBAAAAAElFTkSuQmCC"].map(src=>{const im=new Image();im.src=src;return im});
 function drawFire(i,j,X,Y){const Yt=Y-fireLayer(i,j)*K,f=((Math.floor(time*1000/150+i*7+j*3)%5)+5)%5,im=FIRE2[f];if(!im.complete)return;
- const a0=ctx.globalAlpha;if(ghost(fireLayer(i,j)))ctx.globalAlpha=a0*.12;ctx.drawImage(im,X-9,Yt+12-26);ctx.globalAlpha=a0}
+ const a0=ctx.globalAlpha;if(ghost(fireLayer(i,j)))return;ctx.drawImage(im,X-9,Yt+12-26);ctx.globalAlpha=a0}
 function fireAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=null;
  for(let j=cj-8;j<=cj+8;j++)for(let i=ci-8;i<=ci+8;i++){if(!fires.has(i+','+j))continue;const X=(i-j)*16,Yt=(i+j)*8-fireLayer(i,j)*K;
   if(!ghost(fireLayer(i,j))&&lx>=X-9&&lx<=X+10&&ly>=Yt-14&&ly<=Yt+12&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best}
@@ -1873,7 +2012,7 @@ function weather(dt){if(TEST()){blizOn=false;bliz=0;return}
  else{blizT-=dt;
  if(blizT<=0){blizOn=!blizOn;blizT=blizOn?40+Math.random()*40:150+Math.random()*180;
   if(blizOn){windDir=Math.random()<.5?-1:1;toast('A blizzard is coming!')}else toast('The blizzard has passed')}}
- bliz+=((blizOn?1:0)-bliz)*Math.min(1,dt*.4)}
+ bliz+=((blizOn?1:0)-bliz)*Math.min(1,dt*.4);snowTick()}
 /* wind in world units per second (blows sideways across the screen, a little downward) */
 function windWorld(){const sx=windDir*24*bliz,sy=8*bliz;/* about a third of walking speed: you can still walk against it */return{x:(sx/16+sy/8)/2,y:(sy/8-sx/16)/2}}
 function drawBlizzard(dt){if(bliz<.02){flakes.length=0;return}
@@ -1954,7 +2093,7 @@ function saveProgress(){if(!cur)return;cur.upd=Date.now();cur.x=pl.x;cur.y=pl.y;
  if(!cur.srv){cur.broken=[...broken];cur.dug=[...dug];cur.cuts=[...cuts];cur.fires=[...fires];cur.fireL=[...fireL];cur.furnL=[...furnL];cur.chests=[...chests];cur.drops=[...drops];cur.beds=[...beds];cur.furn=[...furnaces];cur.furnD=[...furnDir];cur.mats=[...mats];cur.fills=[...fills]}cur.inv=inv;cur.hp=hp;cur.th=th;saveData()}
 const updateWho=()=>{who.textContent=(user||'Guest')+(cur?' \u00b7 '+cur.name+(cur.srv?' (server)':''):'')};
 
-function loadWorld(w){netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cuts=[];w.fires=[];w.fireL=[];w.furnL=[];w.chests=[];w.drops=[];w.beds=[];w.furn=[];w.furnD=[];w.mats=[];w.fills=[]}/* a server's world comes from the server */cur=w;TESTW=String(w.seed)==='1';CREATIVE=String(w.seed)==='2'&&!w.srv;GEN=w.gen||1;fires=new Set(Array.isArray(w.fires)?w.fires:[]);fireL=new Map(Array.isArray(w.fireL)?w.fireL:[]);furnL=new Map(Array.isArray(w.furnL)?w.furnL:[]);chests=new Map(Array.isArray(w.chests)?w.chests:[]);drops=new Map(Array.isArray(w.drops)?w.drops:[]);beds=new Map(Array.isArray(w.beds)?w.beds:[]);myDrops.clear();if(TESTW&&fires.delete('8,-3'))fires.add('11,-3');furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);furnDir=new Map(Array.isArray(w.furnD)?w.furnD:[]);if(TESTW)furnaces.add('13,-3');/* the test world shows a furnace at the end of its row */fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tiles.clear();TN.clear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(x&&x.id==='pick_wood'){x={id:'wood',n:5*(x.n||1)}}/* wooden pickaxes are gone: you get the wood back */if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
+function loadWorld(w){netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cuts=[];w.fires=[];w.fireL=[];w.furnL=[];w.chests=[];w.drops=[];w.beds=[];w.furn=[];w.furnD=[];w.mats=[];w.fills=[]}/* a server's world comes from the server */cur=w;TESTW=String(w.seed)==='1';CREATIVE=String(w.seed)==='2'&&!w.srv;GEN=w.gen||1;fires=new Set(Array.isArray(w.fires)?w.fires:[]);fireL=new Map(Array.isArray(w.fireL)?w.fireL:[]);furnL=new Map(Array.isArray(w.furnL)?w.furnL:[]);chests=new Map(Array.isArray(w.chests)?w.chests:[]);drops=new Map(Array.isArray(w.drops)?w.drops:[]);beds=new Map(Array.isArray(w.beds)?w.beds:[]);myDrops.clear();if(TESTW&&fires.delete('8,-3'))fires.add('11,-3');furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);furnDir=new Map(Array.isArray(w.furnD)?w.furnD:[]);if(TESTW)furnaces.add('13,-3');/* the test world shows a furnace at the end of its row */fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));snowUp=!!w.snowUp&&!w.srv;snowGone=new Set(Array.isArray(w.snowGone)?w.snowGone:[]);pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tiles.clear();TN.clear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(x&&x.id==='pick_wood'){x={id:'wood',n:5*(x.n||1)}}/* wooden pickaxes are gone: you get the wood back */if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
   /* older saves kept the hotbar separately (slots 100-108): move those items into the right side */
   w.inv.slice(SLOTS.length).forEach((x,k)=>{if(ok(x)){if(!ok(inv[HOT0+k]))inv[HOT0+k]=x;else give(x.id,x.n)}})}held_=null;hp=typeof w.hp==='number'?w.hp:10;th=typeof w.th==='number'?w.th:10;pl.vx=pl.vy=0;pl.h=0;pl.vz=0;
  if(typeof w.x==='number'&&typeof w.y==='number'){pl.x=w.x;pl.y=w.y;if(!w.srv&&hit(pl.x,pl.y))spawn()}else spawn();/* on a server you come back exactly where you logged off (checked once the builds there have loaded) */
@@ -2133,6 +2272,9 @@ function padFrame(){const gp=getPad();if(!gp)return;
   if(!a){a=items[0]}else{const dir=up?[0,-1]:dn?[0,1]:lf?[-1,0]:[1,0],r0=a.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height/2;let best=null,bd=1e9;
    for(const b of items){if(b===a)continue;const r=b.getBoundingClientRect(),dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy,along=dx*dir[0]+dy*dir[1];if(along<=4)continue;if(dir[0]&&Math.abs(dy)>r0.height*.6)continue;/* left/right stays on the same row */
     const d=along+Math.abs(dx*dir[1]-dy*dir[0])*(dir[0]?3:1.5);if(d<bd){bd=d;best=b}}
+   if(!best){/* nothing straight that way: take the closest button anywhere in that direction, so every button can be reached */
+    for(const b of items){if(b===a)continue;const r=b.getBoundingClientRect(),dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy,along=dx*dir[0]+dy*dir[1];if(along<=4)continue;const d=Math.hypot(dx,dy);if(d<bd){bd=d;best=b}}}
+   if(!best&&(up||dn)){/* top or bottom of the screen: go round to the other end */const q=items.indexOf(a);best=items[(q+(dn?1:-1)+items.length)%items.length]}
    if(best)a=best}
   if(a){a.focus({preventScroll:true});a.scrollIntoView({block:'nearest'})}}
  if(edge('a',btn(gp,0))){if(!a&&items[0]){items[0].focus();menu.classList.add('padnav')}else if(a&&a.tagName==='BUTTON')a.click();else if(a&&a.tagName==='INPUT')okbOpen(a);else if(a&&a.id==='skedit'){skPaintAt(SK.cur[0],SK.cur[1]);skDraw()}}
@@ -2710,7 +2852,8 @@ function infoTick(dt){fpsN++;fpsT+=dt;if(fpsT>=1){fps=Math.round(fpsN/fpsT);fpsN
 let heldShown=null;
 function heldTick(){if(!cur||menuOpen)return;const s=inv[HOT0+sel],id=ok(s)?s.id:'';const k=sel+':'+id;if(heldShown===null){heldShown=k;return}
  if(k!==heldShown){const same=heldShown.split(':')[0]===String(sel);heldShown=k;if(!(same&&!id))toast(id?ITEMS[id]||id:'Empty hand')}}/* (not when the thing you held just ran out) *//* when you pick another hotbar slot, its name shows */
-function loop(t){heldTick();infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur&&!joinLoad&&!dead){stats(dt)}sleepTick(dt);if(!menuOpen&&!invOpen&&!joinLoad&&(dead||sleeping))netTick(dt);/* still tell others where you are (and that you're asleep) */if(!menuOpen&&!invOpen&&!joinLoad&&!dead&&!sleeping){update(dt);dropTick(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();requestAnimationFrame(loop)}
+function loop(t){heldTick();infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur&&!joinLoad&&!dead){stats(dt)}sleepTick(dt);if(!menuOpen&&!invOpen&&!joinLoad&&(dead||sleeping))netTick(dt);/* still tell others where you are (and that you're asleep) */if(!menuOpen&&!invOpen&&!joinLoad&&!dead&&!sleeping){update(dt);dropTick(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();{const pl_=!!cur&&!menuOpen&&!invOpen&&!dead&&!joinLoad;if(pl_!==playingCls){playingCls=pl_;document.body.classList.toggle('playing',pl_)}}requestAnimationFrame(loop)}
+let playingCls=false;
 requestAnimationFrame(loop);
 }
 </script>
