@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.02)</title>
+<title>Frostbound (Version 1.00.03)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
 <style>
@@ -64,6 +64,11 @@ canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:10
 #joinscr .jsub{font-size:clamp(11px,2.4vmin,16px);color:#a8dcee}
 #jbar{width:min(498px,86vw);aspect-ratio:166/3;height:auto;image-rendering:pixelated;margin-top:6px}
 body.playing canvas#c{cursor:none}/* while playing, the mouse pointer is hidden (the outline on the block shows where you point) */
+#mini{cursor:pointer}
+#wmap{position:fixed;inset:0;z-index:55;background:rgba(6,16,26,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}#wmap[hidden]{display:none}
+#wmapc{width:min(94vw,calc((100vh - 170px)*1.5));aspect-ratio:3/2;image-rendering:pixelated;box-shadow:0 0 0 3px #99d9ea,0 0 0 6px #06101a;cursor:grab;touch-action:none;background:#99d9ea}#wmapc.drag{cursor:grabbing}
+.wmbar .newbtn{position:static;left:auto;top:auto;bottom:auto}
+.wmbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.wmhelp{color:#cfe6ee;font-size:11px;text-align:center;max-width:90vw}
 #mini{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));width:clamp(72px,12vmin,120px);aspect-ratio:1;image-rendering:pixelated;background:#000;box-shadow:0 0 0 3px #99d9ea,0 0 0 6px #06101a}
 
 /* pixel buttons */
@@ -231,7 +236,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.02</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.03</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -397,12 +402,14 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Green bar</b><span>Health. You lose it when you are freezing. Eat food to get it back.</span>
    <b>Penguins</b><span>Click a penguin 3 times to get raw meat. Pick the meat in your hotbar and right click to eat it.</span>
    <b>Swords</b><span>Make a stone sword from 2 stone and 1 wood, or a mervanum sword from 2 ingots and 1 wood. Swords hit harder: a stone sword does 2, a mervanum sword 3 (your hand and pickaxes do 1).</span>
-   <b>Frostbites</b><span>Little ice creatures that come out at night and in blizzards. They chase you and their bite makes you colder and hurts. Hitting one knocks it back, but it comes straight back for you. They're a bit slower than you, they're scared of campfires and furnaces, and 3 hits shatter one (you get ice). In the morning they fade away. Nights are long, so stay near a fire.</span>
+   <b>Frostbites</b><span>Little ice creatures that come out at night, in blizzards and in fog. They chase you and their bite makes you colder and hurts. Hitting one knocks it back, but it comes straight back for you. They're a bit slower than you, they're scared of campfires and furnaces, and 3 hits shatter one (you get ice). In the morning they fade away. Nights are long, so stay near a fire.</span>
    <b>Deer</b><span>Deer live in the snowy forests. They're shy and run if you get close. Click one 4 times for 2 or 3 raw meat.</span>
    <b>Planks</b><span>In your bag, click wood: 1 wood makes 4 planks, a building block.</span>
    <b>Q</b><span>Drop 1 of what's in your hand (Ctrl+Q drops the whole stack). In your bag, pick something up and click outside the bag to drop it (right click drops just 1). Walk over things on the ground to pick them up.</span>
    <b>Beds</b><span>Click planks in your bag: 6 planks make a bed. Pick it in your hotbar and right click the ground. Right click the bed at night to sleep: the screen fades and you wake up next to your bed in the morning. It also becomes where you come back after dying. On a server, everyone has to be in bed for the night to pass (move to get back up). Left click to pick it up.</span>
-   <b>Caves</b><span>The caves are huge: tunnels on many levels and giant caverns deep down. Find a sinkhole to climb in, or dig down.</span>
+   <b>World map</b><span>Click the minimap (top right), press Tab, or press LB and RB together on a controller to open the world map. North is up and you're the red square. Drag, or use WASD / the arrow keys / the left stick, to look around; mouse wheel, + and - (or LB and RB) to zoom; F or Y to find yourself again. Esc or B closes it. The game waits while it's open (in servers the world keeps going).</span>
+   <b>Seed 4</b><span>Makes a world shaped like the Earth: the real continents, with the oceans frozen so you can walk across them. You start in France. Info shows where you are in latitude and longitude.</span>
+   <b>Weather</b><span>Clear, light snow (a little colder), fog (you can only see close by, and frostbites come out even in the day), a cold snap (the screen frosts over and you lose heat 2.5 times faster: stay near a fire) or a blizzard. In servers everyone gets the same weather.</span>
    <b>Fresh snow</b><span>A blizzard leaves a layer of snow on top of the ground. It melts during the next day.</span>
    <b>Chests</b><span>Click planks in your bag: 8 planks make a chest. Pick it in your hotbar and right click the ground to set it down. Right click a chest to open it and store things (18 spaces); left click to pick it up with everything inside.</span>
    <b>Clay and bricks</b><span>Clay (orange) runs in veins through the stone underground. Next to a campfire or furnace, click clay in your bag to bake it into a brick. Bricks are also a building block: pick them in your hotbar and right click to build.</span>
@@ -427,7 +434,11 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  </div>
  <span class="foot r">Esc: back</span>
 </div>
-<canvas id="mini" width="64" height="64" aria-label="Minimap"></canvas>
+<canvas id="mini" width="64" height="64" aria-label="Minimap (click for the world map)"></canvas>
+<div id="wmap" hidden><div class="wmtop"><span class="chip" id="wmtxt">World map</span></div>
+ <canvas id="wmapc" aria-label="World map"></canvas>
+ <div class="wmbar"><button class="newbtn" id="wmin" type="button">Zoom in</button><button class="newbtn" id="wmout" type="button">Zoom out</button><button class="newbtn" id="wmme" type="button">Find me</button><button class="newbtn" id="wmx" type="button">Close</button></div>
+ <div class="wmhelp">Drag (or WASD / arrows / left stick) to move around. Mouse wheel, + and - (or LB / RB) to zoom. Esc, Tab or B to close.</div></div>
 <span class="chip" id="toast"></span>
 <div id="sleepscr" role="status" aria-live="polite"><p id="sleeptxt">Sleeping...</p></div>
 <!-- death screen -->
@@ -587,9 +598,9 @@ const CYCLE=[0,1,0,2];
 /* input */
 const keys={},touch={};
 /* change-able keys and controller buttons (Options > Controls > Change Keys). Saved on this device */
-const BIND_ACTS=[['up','Walk up'],['down','Walk down'],['left','Walk left'],['right','Walk right'],['run','Run'],['jump','Jump'],['brk','Break (hold)'],['use','Place or use'],['bag','Open bag'],['fire','Campfire'],['bup','Build height up'],['bdown','Build height down'],['drop','Drop item'],['zin','Zoom in'],['zout','Zoom out'],['music','Music on/off'],['info','Info']];
+const BIND_ACTS=[['up','Walk up'],['down','Walk down'],['left','Walk left'],['right','Walk right'],['run','Run'],['jump','Jump'],['brk','Break (hold)'],['use','Place or use'],['bag','Open bag'],['fire','Campfire'],['bup','Build height up'],['bdown','Build height down'],['map','World map'],['drop','Drop item'],['zin','Zoom in'],['zout','Zoom out'],['music','Music on/off'],['info','Info']];
 const PAD_ACTS=[['jump','Jump'],['run','Run'],['brk','Break'],['use','Place or use'],['bag','Open bag'],['eat','Eat'],['prev','Hotbar left'],['next','Hotbar right'],['drop','Drop item'],['info','Info'],['menu','Menu']];
-const DEF_KEYS={up:'w',down:'s',left:'a',right:'d',run:'shift',jump:' ',brk:'z',use:'x',bag:'e',fire:'c',bup:'r',bdown:'f',drop:'q',zin:'=',zout:'-',music:'m',info:'i'};
+const DEF_KEYS={up:'w',down:'s',left:'a',right:'d',run:'shift',jump:' ',brk:'z',use:'x',bag:'e',fire:'c',bup:'r',bdown:'f',map:'tab',drop:'q',zin:'=',zout:'-',music:'m',info:'i'};
 const DEF_PAD={jump:0,run:1,brk:7,use:6,bag:3,eat:2,prev:4,next:5,drop:11,info:8,menu:9};
 let BINDS={k:{...DEF_KEYS},p:{...DEF_PAD}};
 try{const b=JSON.parse(localStorage.getItem('fb_binds')||'null');if(b){for(const a in DEF_KEYS)if(typeof (b.k||{})[a]==='string')BINDS.k[a]=b.k[a];for(const a in DEF_PAD)if(Number.isInteger((b.p||{})[a]))BINDS.p[a]=b.p[a]}}catch(e){}
@@ -607,7 +618,7 @@ addEventListener('keydown',e=>{if(dead){if(e.key==='Enter'&&document.activeEleme
  if(invOpen)return;
  if(act==='fire'&&!e.repeat){e.preventDefault();buildFire(hov);return}/* set down a campfire from your bag where you point */if(act==='drop'){e.preventDefault();dropHeld(e.ctrlKey);return}
  if((act==='zin'||lk==='+')&&!e.ctrlKey){e.preventDefault();setZoom(ZOOM+1,true);return}if(act==='zout'&&!e.ctrlKey){e.preventDefault();setZoom(ZOOM-1,true);return}
- if((act==='brk'||act==='use')&&!e.repeat){e.preventDefault();if(cur&&ptr.on)worldPress({x:ptr.x,y:ptr.y},act==='brk'?0:2);return}/* break and place where the mouse points, like the mouse buttons */if((act==='bup'||act==='bdown')&&!e.repeat){setBuild(buildOff+(act==='bup'?1:-1));e.preventDefault();return}
+ if((act==='brk'||act==='use')&&!e.repeat){e.preventDefault();if(cur&&ptr.on)worldPress({x:ptr.x,y:ptr.y},act==='brk'?0:2);return}/* break and place where the mouse points, like the mouse buttons */if(act==='map'&&!e.repeat){e.preventDefault();openMap();return}if((act==='bup'||act==='bdown')&&!e.repeat){setBuild(buildOff+(act==='bup'?1:-1));e.preventDefault();return}
  const k=moveKey(lk);if(k){if(sleeping){leaveBed();e.preventDefault();return}keys[k]=true;e.preventDefault()}});
 addEventListener('keyup',e=>{const lk=e.key.toLowerCase();if(keyAct(lk)==='brk'&&mineHeld)mineStop();const k=moveKey(lk);if(k)keys[k]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
@@ -696,8 +707,19 @@ function tundraAt(i,j){/* 0 = not tundra, 1 = deep in the tundra (with a soft ed
 function hillShape(i,j){/* smooth, slow noise (2 layers) so the slopes stay gentle */
  return vnoise(i*.011+5100,j*.011+5100,SEED+701)*.75+vnoise(i*.022+5200,j*.022+5200,SEED+702)*.25}/* low and slow: wide, long hills */
 function hillAmt(i,j){return s01((fbm(i*.005+4400,j*.005+4400,SEED+703)-.47)/.12)}/* 0 = plains, 1 = hill country */
+/* seed 4 is the Earth: the land is shaped like the real continents (a rough map, 5 degrees per square, with wobbly coasts),
+   and the oceans are frozen, so you can walk across them. 5 squares per degree; you start in France.
+   Each row is 5 degrees of latitude (from the North Pole down), each letter 5 degrees of longitude (from 180 W) */
+const EARTH_ROWS=["........................................................................", "..................##############.............####......##...............", "............####################......####.....###.....###.....###......", "#..........##########...########........##....##..######################", "########################.#######......##################################", "#################...####..##...##....###################################", "...##############....###...........#.###########################...##...", "..........###############.........##.############################..#....", "...........##############..........############################.#.......", "...........###########............###.####..#..###############..#.......", "...........##########.............#####.######.#############.###........", "............#########.............########.#################..#.........", ".............####..#.............#############.#############............", "...............##..##............##########.####..##########............", "...............###...##..........##############...###..###..#...........", "..................#..............#############.....#....##..#...........", "...................#####.........#############..........#...#...........", "....................######........##########...........######...........", "....................#########.........######............#####.####......", "....................#########.........######.............##.....##......", ".....................########..........#####.#................#.#.......", ".....................#######..........######.#..............###.#.......", "......................######...........####..#.............#######......", "......................####.............####................########.....", "......................####..............##.................##..####.....", ".....................####.......................................##.....#", ".....................##..........................................#....#.", ".....................##..............................................#..", ".....................##.................................................", "........................................................................", ".......................##...............................................", "......................###...................#########################...", "........################........######################################..", "......#################.......######################################....", "########################################################################", "########################################################################"];
+const EARTH_S=5;let EARTH=false;
+const earthLL=(i,j)=>[46-j/EARTH_S,i/EARTH_S+2];/* [latitude, longitude] of a square */
+function earthCont(i,j){const [lat,lon]=earthLL(i,j);if(lon<-180||lon>180||lat<-90||lat>90)return .3;
+ const fx=(lon+180)/5-.5,fy=(90-lat)/5-.5,x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0;
+ const v=(x,y)=>{x=(x+72)%72;if(y<0)return 0;if(y>35)return 1;return EARTH_ROWS[y][x]==='#'?1:0};
+ const m=(v(x0,y0)*(1-tx)+v(x0+1,y0)*tx)*(1-ty)+(v(x0,y0+1)*(1-tx)+v(x0+1,y0+1)*tx)*ty,n=(fbm(i*.03+70,j*.03+70,SEED+202)-.5)*.55;
+ return .42+(m+n-.5)*.4}
 function gen7(i,j){
- const cont=fbm(i*.006+50,j*.006+50,SEED+201);
+ const cont=EARTH?earthCont(i,j):fbm(i*.006+50,j*.006+50,SEED+201);
  if(cont<.42)return[cont<.38?0:1,0,'sea'];/* ice sea */
  const coast=s01((cont-.42)/.08),ha=hillAmt(i,j);
  const hgt=coast*(ha*Math.max(0,hillShape(i,j)-.25)*22+(1-ha)*(vnoise(i*.05+5300,j*.05+5300,SEED+704)>.7?1:0));
@@ -749,7 +771,7 @@ function tile(i,j){const nk=i*131072+j;let t=TN.get(nk);if(t)return t;const k=i+
 let broken=new Set();/* trees you've chopped in this world, as "i,j" */
 let cuts=new Map();/* open layers through each block: "i,j" -> [layer, ...] */
 let dug=new Map();/* snow you've dug in this world: "i,j" -> how many levels lower */
-const DIG_DEPTH=50;/* deepest a hole can go below the surface it started at */
+const DIG_DEPTH=32;/* deepest a hole can go below the surface it started at */
 const objAt=(i,j)=>broken.has(i+','+j)?0:tile(i,j).o;
 const REACH=4.5;/* how far (in tiles) you can chop from */
 let ptr={on:false,x:0,y:0},hov=null,lastOX=0,lastOY=0;
@@ -1030,21 +1052,8 @@ function visLayers(i,j){const t=tile(i,j);if(t.vlv===editVer&&t.vlu===UG)return 
  const seen=UG!==null?-1e9:Math.min(nl,ml,t.l-1,tile(i-1,j).l,tile(i,j-1).l)-2;
  for(const c of cutsOf(i,j))if(c>=seen)set.add(c-1);for(const c of cutsOf(i+1,j))if(c>=seen)set.add(c);for(const c of cutsOf(i,j+1))if(c>=seen)set.add(c);
  t.vl=[...set].filter(L=>L<t.l&&L>=lo).sort((a,b)=>a-b);t.vlv=editVer;t.vlu=UG;return t.vl}
-/* caves: three winding tunnels at different depths (seed-based), 2-3 blocks tall; some open up to the surface as sinkholes */
-/* giant cave systems: 5 levels of winding tunnels (2-4 blocks tall) from 4 to about 40 blocks down, huge open caverns
-   (up to 12 blocks tall) deep underground, and sinkholes where the ground drops into the top tunnels so you can get in */
-function caveLayers(i,j,base){const layers=new Set();let open=null;
- for(let k=0;k<5;k++){const W=.07,r=Math.abs(fbm(i*.028+k*517,j*.028+k*517,SEED+600+k)-.5);if(r>=W)continue;
-  const d=4+k*7+Math.floor(fbm(i*.02+k*91,j*.02+k*91,SEED+640+k)*6),h=r<W*.3?4:r<W*.65?3:2,top=base-d,bot=top-h+1;
-  if(k===0&&fbm(i*.025+233,j*.025+233,SEED+680)>.6&&r<.04){open=bot;continue}/* a sinkhole into the top tunnels */
-  for(let L=bot;L<=top;L++)layers.add(L)}
- /* the big caverns */
- const cv=fbm(i*.016+1500,j*.016+1500,SEED+700);
- if(cv>.64){const sz=Math.min(1,(cv-.64)/.09),fl=base-30-Math.floor(fbm(i*.01+60,j*.01+60,SEED+710)*6)+(fbm(i*.14+90,j*.14+90,SEED+720)>.62?1:0),h=Math.round(3+sz*9);
-  for(let L=fl;L<fl+h;L++)layers.add(L)}
- const out=[...layers].filter(L=>L>=base-48).sort((x,y)=>x-y);
- if(open!=null)return{layers:out.filter(L=>L<open-1),open};/* sinkhole: the ground goes down to the cave floor; deeper tunnels below stay */
- return{layers:out,open:null}}
+/* caves are turned off: the ground is solid all the way down (you can still dig your own tunnels) */
+function caveLayers(i,j,base){return{layers:[],open:null}}
 const cutAt=(i,j,L)=>cutsOf(i,j).includes(L);
 function solid(i,j,L){const t=tile(i,j);return L<t.l&&!cutAt(i,j,L)}
 /* lowest layer of a column that can show anything */
@@ -1401,17 +1410,70 @@ function draw(){
   /* campfires glow at night, in the orange from your fire art */
   for(const [fx,fy] of fireLights){const fl=1+Math.sin(time*9+fx)*.06,gr=ctx.createRadialGradient(fx,fy,2,fx,fy,46*fl);gr.addColorStop(0,`rgba(255,173,59,${(night*.45).toFixed(3)})`);gr.addColorStop(1,'rgba(255,173,59,0)');ctx.fillStyle=gr;ctx.fillRect(fx-50,fy-50,100,100)}}
  const dusk=Math.max(0,1-Math.abs(Math.cos(dayT*Math.PI*2))*3);if(dusk>0){ctx.fillStyle=`rgba(255,120,60,${(dusk*.12).toFixed(3)})`;ctx.fillRect(0,0,W,H)}
- drawBlizzard(Math.min(.033,lastDt));
+ drawBlizzard(Math.min(.033,lastDt));drawWeatherFx();
  document.getElementById('clock').textContent=bliz>.5?'Blizzard':night>.5?'Night':dusk>.3?(dayT<.5?'Dusk':'Dawn'):'Day';/* the sun sets on the way to dayT .5 (midnight) */
 }
 const snowShade=l=>{if(l<=0)return[255,255,255];const v=255-Math.min(l,10)*9;return[v,Math.min(255,v+4),Math.min(255,v+8)]};/* snow, darker on higher ground */
 let lastMini='';
+/* the colour of a square on the maps (water, stone, snow by height, wood, mervanum, trees) */
+function tileRGB(i,j,t){
+  const tm=t.l-1,mm=mats.get(i+','+j+','+tm);
+  let c=(t.g<=1&&mm!=='snow'&&mm!=='stone'&&mm!=='wood')||mm==='ice'?[153,217,234]:(t.l<=t.stone&&mm!=='snow'?[120,124,130]:snowShade(t.l));if(t.g>1&&mats.get(i+','+j+','+(t.l-1))==='wood'&&WOOD)c=WOOD.rgb;if(mm==='mv'||mm==='mvraw')c=mm==='mv'?[0,105,137]:[90,120,135];if(t.iso&&t.g>1&&topMatOf(i,j,t.l-1)==='isofrost')c=isoRGB();/* Isofrost ground in the colour of Kenji's isofrost block */if(t.o&&!broken.has(i+','+j))c=[16,120,45];
+ return c}
+/* ---------- the world map: click the minimap. North is up. Drag to look around, zoom in and out. The game waits while it's open (in servers the world keeps going) ---------- */
+let mapOpen=false;const WMW=300,WMH=200,WM_S=[.25,.5,1,2,4,8,16,32];
+const WM={cx:0,cy:0,z:2,row:0,key:'',keys:{},drag:null};
+const wmc=document.getElementById('wmapc'),wmx=wmc.getContext('2d');wmc.width=WMW;wmc.height=WMH;const wmImg=wmx.createImageData(WMW,WMH);
+/* a square's colour without making the whole square (fast): what you've seen or changed comes from the real square, the rest from the world's shape */
+function wmRGB(i,j){const t=tiles.get(i+','+j);if(t)return tileRGB(i,j,t);if(TESTW)return[255,255,255];
+ const g2=GEN>=7?gen7(i,j):GEN>=2?gen2(i,j):null;if(!g2)return tileRGB(i,j,tile(i,j));
+ if(g2[0]<2)return[153,217,234];return snowShade(g2[1])}
+function openMap(){if(!cur||dead||menuOpen)return;if(invOpen)closeInv();mapOpen=true;WM.cx=pl.x;WM.cy=pl.y;WM.z=EARTH?5:2;WM.key='';WM.keys={};document.getElementById('wmap').hidden=false;mineStop&&mineStop()}
+function closeMap(){mapOpen=false;document.getElementById('wmap').hidden=true;WM.drag=null}
+function wmZoom(d){WM.z=Math.max(0,Math.min(WM_S.length-1,WM.z+d))}
+function wmTick(dt){if(!mapOpen)return;const s=WM_S[WM.z],k=WM.keys,sp=160*s*dt;
+ if(k.arrowleft||k.a)WM.cx-=sp;if(k.arrowright||k.d)WM.cx+=sp;if(k.arrowup||k.w)WM.cy-=sp;if(k.arrowdown||k.s)WM.cy+=sp;
+ if(EARTH){/* don't wander off the edge of the Earth */WM.cx=Math.max((-190-2)*EARTH_S,Math.min((190-2)*EARTH_S,WM.cx));WM.cy=Math.max((46-95)*EARTH_S,Math.min((46+95)*EARTH_S,WM.cy))}
+ const key=Math.round(WM.cx/s)+','+Math.round(WM.cy/s)+','+WM.z+','+editVer;if(key!==WM.key){WM.key=key;WM.row=0}
+ /* draw a few rows each frame, so the game never freezes while a big area is worked out */
+ const d=wmImg.data,t0=performance.now(),x0=WM.cx-WMW/2*s,y0=WM.cy-WMH/2*s;
+ while(WM.row<WMH&&performance.now()-t0<7){const y=WM.row++,j=Math.floor(y0+(y+.5)*s);
+  for(let x=0;x<WMW;x++){const i=Math.floor(x0+(x+.5)*s),c=wmRGB(i,j),o=(y*WMW+x)*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}}
+ wmx.putImageData(wmImg,0,0);
+ /* not worked out yet: shown dark */
+ if(WM.row<WMH){wmx.fillStyle='#0b1016';wmx.fillRect(0,WM.row,WMW,WMH-WM.row)}
+ const at=(x,y)=>[(x-x0)/s,(y-y0)/s];
+ for(const o of others.values()){const [px,py]=at(o.x,o.y);wmx.fillStyle='#0b1016';wmx.fillRect(Math.round(px)-2,Math.round(py)-2,5,5);wmx.fillStyle='#ffffff';wmx.fillRect(Math.round(px)-1,Math.round(py)-1,3,3)}
+ {const [px,py]=at(pl.x,pl.y),X=Math.round(Math.max(3,Math.min(WMW-4,px))),Y=Math.round(Math.max(3,Math.min(WMH-4,py)));wmx.fillStyle='#0b1016';wmx.fillRect(X-3,Y-3,7,7);wmx.fillStyle='#ff3b3b';wmx.fillRect(X-2,Y-2,5,5)}/* you (on the edge if you're off the map) */
+ let txt='World map · '+(s<1?Math.round(1/s)+' dots = 1 square':s===1?'1 dot = 1 square':'1 dot = '+s+' squares');
+ if(EARTH){const [a,o]=earthLL(WM.cx,WM.cy);txt+=' · '+Math.abs(a).toFixed(0)+(a>=0?'N':'S')+' '+Math.abs(o).toFixed(0)+(o>=0?'E':'W')}else txt+=' · X '+Math.round(WM.cx)+' Y '+Math.round(WM.cy);
+ const el=document.getElementById('wmtxt');if(el.textContent!==txt)el.textContent=txt}
+mini.addEventListener('click',e=>{e.stopPropagation();openMap()});
+document.getElementById('wmx').addEventListener('click',closeMap);
+document.getElementById('wmin').addEventListener('click',()=>wmZoom(-1));
+document.getElementById('wmout').addEventListener('click',()=>wmZoom(1));
+document.getElementById('wmme').addEventListener('click',()=>{WM.cx=pl.x;WM.cy=pl.y});
+wmc.addEventListener('pointerdown',e=>{WM.drag={x:e.clientX,y:e.clientY,cx:WM.cx,cy:WM.cy};wmc.classList.add('drag');wmc.setPointerCapture(e.pointerId)});
+wmc.addEventListener('pointermove',e=>{const g=WM.drag;if(!g)return;const k=WMW/wmc.getBoundingClientRect().width*WM_S[WM.z];WM.cx=g.cx-(e.clientX-g.x)*k;WM.cy=g.cy-(e.clientY-g.y)*k});
+const wmUp=()=>{WM.drag=null;wmc.classList.remove('drag')};wmc.addEventListener('pointerup',wmUp);wmc.addEventListener('pointercancel',wmUp);
+wmc.addEventListener('wheel',e=>{e.preventDefault();wmZoom(e.deltaY>0?1:-1)},{passive:false});
+/* while the map is open, the keys move the map instead of you */
+addEventListener('keydown',e=>{if(!mapOpen)return;const k=e.key.toLowerCase();e.stopImmediatePropagation();
+ if(k==='escape'||k==='enter'||k==='tab'){e.preventDefault();closeMap();return}
+ if(k==='+'||k==='='){wmZoom(-1);e.preventDefault();return}if(k==='-'||k==='_'){wmZoom(1);e.preventDefault();return}
+ if(k==='f'){WM.cx=pl.x;WM.cy=pl.y;return}
+ if(['arrowleft','arrowright','arrowup','arrowdown','w','a','s','d'].includes(k)){WM.keys[k]=true;e.preventDefault()}},true);
+addEventListener('keyup',e=>{if(!mapOpen)return;WM.keys[e.key.toLowerCase()]=false;e.stopImmediatePropagation()},true);
+/* controller on the map: left stick moves, LB / RB zoom, Y finds you, B (or Start) closes */
+function padMap(gp,dt){const s=WM_S[WM.z],ax=gp.axes[0]||0,ay=gp.axes[1]||0,sp=180*s*dt;
+ if(Math.abs(ax)>.2)WM.cx+=ax*sp;if(Math.abs(ay)>.2)WM.cy+=ay*sp;if(btn(gp,14))WM.cx-=sp;if(btn(gp,15))WM.cx+=sp;if(btn(gp,12))WM.cy-=sp;if(btn(gp,13))WM.cy+=sp;
+ if(edge('wm_lb',btn(gp,4)))wmZoom(-1);if(edge('wm_rb',btn(gp,5)))wmZoom(1);if(edge('wm_y',btn(gp,3))){WM.cx=pl.x;WM.cy=pl.y}
+ if(edge('wm_b',btn(gp,1))||edge('wm_st',btn(gp,9)))closeMap()}
 function drawMini(){const ci=Math.floor(pl.x),cj=Math.floor(pl.y),key=ci+','+cj;if(key===lastMini)return;lastMini=key;
  const d=mImg.data;for(let y=0;y<64;y++)for(let x=0;x<64;x++){
   /* a shrunken copy of the screen: same tilted view as the game */
   const sx=x-32,sy=y-32,i=Math.floor(ci+sy/2+sx/4),j=Math.floor(cj+sy/2-sx/4),t=tile(i,j);
-  const tm=t.l-1,mm=mats.get(i+','+j+','+tm);
-  let c=(t.g<=1&&mm!=='snow'&&mm!=='stone'&&mm!=='wood')||mm==='ice'?[153,217,234]:(t.l<=t.stone&&mm!=='snow'?[120,124,130]:snowShade(t.l));if(t.g>1&&mats.get(i+','+j+','+(t.l-1))==='wood'&&WOOD)c=WOOD.rgb;if(mm==='mv'||mm==='mvraw')c=mm==='mv'?[0,105,137]:[90,120,135];if(t.iso&&t.g>1&&topMatOf(i,j,t.l-1)==='isofrost')c=isoRGB();/* Isofrost ground in the colour of Kenji's isofrost block */if(t.o&&!broken.has(i+','+j))c=[16,120,45];
+  const c=tileRGB(i,j,t);
   const o=(y*64+x)*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}
  mctx.putImageData(mImg,0,0);
  /* the nearest Isofrost: if it's off the edge of the map, a little marker on the edge points the way */
@@ -1638,7 +1700,7 @@ function sheltered(){const i=Math.floor(pl.x),j=Math.floor(pl.y),t=tile(i,j);for
  return false}
 let wasWarm=false;
 function stats(dt){if(TEST()||CREATIVE){hp=10;th=10;return}const night=Math.max(0,-Math.cos(dayT*Math.PI*2)),fire=nearFire(),warm=fire||sheltered();
- if(warm)th=Math.min(10,th+dt/4);else th=Math.max(0,th-dt*(1+night*2)*(1+bliz*2.5)/30*1.1);/* 10% colder than before *//* a blizzard makes you cold much faster */
+ if(warm)th=Math.min(10,th+dt/4);else th=Math.max(0,th-dt*(1+night*2)*(1+bliz*2.5)*(1+coldA*1.5)*(1+lsA*.2)/30*1.1);/* a cold snap: 2.5x colder; light snow: a little colder *//* 10% colder than before *//* a blizzard makes you cold much faster */
  if(warm&&!wasWarm&&th<9.5)toast(fire?'Warming up by the fire':'Warming up under the roof');wasWarm=warm;
  if(th<=0)hp-=dt/6;else if(th>5&&hp<10)hp=Math.min(10,hp+dt/20);
  if(hp<=0)die('You froze to death')}
@@ -1704,7 +1766,7 @@ function penUpdate(dt){
 const FBI={};for(const [n,src] of Object.entries({side:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAKCAYAAACJxx+AAAAAd0lEQVR4XmNkgIG46v9wNggsamUEUSxgTlz1/+DKFhT5tQwM/0GKWJAlo0QRatZGloA4/5lgQiDJIGEID0SvNRUAsyFWMDAwLHuN0L3uLYIPVrD2wQeGYAUBFEWoAOSD7e9RMdRXcDfgAqgKlvcwgDFWgBxQSGwAKAsu9yFC968AAAAASUVORK5CYII=',front:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAKCAYAAACJxx+AAAAAdUlEQVR4XmNkgIG46v9wNggsamUEUSxgTlz1/+DKFhT5tQwM/0GKWGCSUaIo8gxrI0tAAv+ZQCRIMkgYoQDEXmsqABYAW7HsNarudW8RYmAFax98YGBggOjADkA+2P4eFUN9BXYDPoCqYHkPAxhjBcgBhcQGAAArLPMXnCn2AAAAAElFTkSuQmCC',back:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAKCAYAAACJxx+AAAAAbklEQVR4XmNkgIG46v9wNggsamUEUSxgTlz1/+DKFhT5tQwM/0GKWGCSUaIo8gxrI0tAAv+ZQCS6JAisNRUA02AFy16j6kYWA7th7YMPDAwMEB3YAcgH29+jYqivwFbgA6gKlvcwgDFWgBxQSGwAOPkqjDWTOXAAAAAASUVORK5CYII='})){const im=new Image();im.src=src;FBI[n]=im}
 let fbN=0,fbBiteT=0;
 const nightAmt=()=>Math.max(0,-Math.cos(dayT*Math.PI*2));
-const fbActive=()=>!TESTW&&(nightAmt()>.25||bliz>.4);
+const fbActive=()=>!TESTW&&(nightAmt()>.25||bliz>.4||fogA>.5);/* fog brings them out in the day too */
 const fireNear=(x,y,r)=>{const ci=Math.floor(x),cj=Math.floor(y);for(const k of fires){const [i,j]=k.split(',').map(Number);if(Math.abs(i-ci)<=r&&Math.abs(j-cj)<=r&&Math.hypot(i+.5-x,j+.5-y)<=r)return [i+.5,j+.5]}for(const k of furnaces){const [i,j]=k.split(',').map(Number);if(Math.hypot(i+.5-x,j+.5-y)<=r)return [i+.5,j+.5]}return null};
 function fbSpawn(){if(!cur||!fbActive())return;const n=pens.filter(p=>p.kind==='frost').length,max=bliz>.4?5:4;if(n>=max||Math.random()>.35)return;
  const a=Math.random()*Math.PI*2,r=12+Math.random()*5,i=Math.floor(pl.x+Math.cos(a)*r),j=Math.floor(pl.y+Math.sin(a)*r),t=tile(i,j);
@@ -2003,27 +2065,44 @@ let blizOn=false,bliz=0,blizT=90+Math.random()*90,windDir=1,flakes=[];
    players share (the server, or the invite code), so every player works out the same blizzard at the same moment */
 function weatherKey(){if(!cur)return null;if(cur.srv)return 'srv:'+cur.srv;if(share&&share.code)return 'share:'+share.code;return null}
 function wHash(str){let h=2166136261;for(let q=0;q<str.length;q++){h^=str.charCodeAt(q);h=Math.imul(h,16777619)}return (h>>>0)/4294967296}
-function sharedStorm(key){/* 5-minute blocks: each has one blizzard 40-80 s long, starting somewhere in the block */
- const t=Date.now()/1000,n=Math.floor(t/300),off=t-n*300,r1=wHash(key+':'+n+'a'),r2=wHash(key+':'+n+'b'),r3=wHash(key+':'+n+'c');
- const len=40+r2*40,start=r1*(300-len);return{on:off>=start&&off<start+len,dir:r3<.5?-1:1}}
-function weather(dt){if(TEST()){blizOn=false;bliz=0;return}
+/* weather: clear, light snow, fog, a cold snap or a blizzard.
+   light snow: gentle flakes, a little colder.  fog: you can only see close by, and frostbites come out even in the day.
+   cold snap: the edges of the screen frost over and you lose heat much faster.  blizzard: as before */
+const WX_NAME={clear:'Clear',snow:'Light snow',fog:'Fog',cold:'Cold snap',blizzard:'Blizzard'};
+const WX_IN={snow:'It\'s starting to snow',fog:'A thick fog rolls in',cold:'A cold snap! Stay near a fire',blizzard:'A blizzard is coming!'};
+const WX_OUT={snow:'The snow has stopped',fog:'The fog lifts',cold:'The cold snap is over',blizzard:'The blizzard has passed'};
+const wxPick=r=>r<.35?'snow':r<.55?'fog':r<.75?'cold':'blizzard';
+const wxLen=w=>w==='snow'?60+Math.random()*60:w==='fog'?60+Math.random()*40:w==='cold'?45+Math.random()*45:40+Math.random()*40;
+let wx='clear',fogA=0,lsA=0,coldA=0;
+function sharedStorm(key){/* 5-minute blocks: each has one spell of weather 40-80 s long (which kind comes from the key too), starting somewhere in the block */
+ const t=Date.now()/1000,n=Math.floor(t/300),off=t-n*300,r1=wHash(key+':'+n+'a'),r2=wHash(key+':'+n+'b'),r3=wHash(key+':'+n+'c'),r4=wHash(key+':'+n+'d');
+ const len=40+r2*40,start=r1*(300-len);return{on:off>=start&&off<start+len,dir:r3<.5?-1:1,type:wxPick(r4)}}
+function setWx(w){if(w===wx)return;if(wx!=='clear')toast(WX_OUT[wx]);wx=w;if(w!=='clear')toast(WX_IN[w])}
+function weather(dt){if(TEST()){blizOn=false;bliz=0;wx='clear';fogA=lsA=coldA=0;return}
  const wk=weatherKey();
- if(wk){const st=sharedStorm(wk);if(st.on!==blizOn){blizOn=st.on;if(blizOn){windDir=st.dir;toast('A blizzard is coming!')}else toast('The blizzard has passed')}if(blizOn)windDir=st.dir}
+ if(wk){const st=sharedStorm(wk);setWx(st.on?st.type:'clear');windDir=st.dir}
  else{blizT-=dt;
- if(blizT<=0){blizOn=!blizOn;blizT=blizOn?40+Math.random()*40:150+Math.random()*180;
-  if(blizOn){windDir=Math.random()<.5?-1:1;toast('A blizzard is coming!')}else toast('The blizzard has passed')}}
- bliz+=((blizOn?1:0)-bliz)*Math.min(1,dt*.4);snowTick()}
+  if(blizT<=0){if(wx==='clear'){const w=wxPick(Math.random());if(w==='blizzard')windDir=Math.random()<.5?-1:1;setWx(w);blizT=wxLen(w)}else{setWx('clear');blizT=120+Math.random()*120}}}
+ blizOn=wx==='blizzard';const k=Math.min(1,dt*.4);
+ bliz+=((blizOn?1:0)-bliz)*k;fogA+=((wx==='fog'?1:0)-fogA)*k*.7;lsA+=((wx==='snow'?1:0)-lsA)*k;coldA+=((wx==='cold'?1:0)-coldA)*k;
+ snowTick()}
+/* fog and frost over the picture */
+function drawWeatherFx(){const cx=W/2,cy=H/2+10-pl.h;
+ if(fogA>.02){const g=ctx.createRadialGradient(cx,cy,18,cx,cy,Math.max(W,H)*.55);g.addColorStop(0,'rgba(226,234,238,'+(fogA*.15).toFixed(3)+')');g.addColorStop(.35,'rgba(226,234,238,'+(fogA*.6).toFixed(3)+')');g.addColorStop(1,'rgba(226,234,238,'+(fogA*.95).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+ if(coldA>.02){const ic=(SPR&&SPR.iceRGB)||[153,217,234],c=ic.join(','),g=ctx.createRadialGradient(cx,cy,Math.min(W,H)*.22,cx,cy,Math.max(W,H)*.62);/* the frost is the colour of Kenji's ice */
+  g.addColorStop(0,'rgba('+c+',0)');g.addColorStop(.5,'rgba('+c+','+(coldA*.4).toFixed(3)+')');g.addColorStop(1,'rgba(255,255,255,'+(coldA*.9).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}}
 /* wind in world units per second (blows sideways across the screen, a little downward) */
 function windWorld(){const sx=windDir*24*bliz,sy=8*bliz;/* about a third of walking speed: you can still walk against it */return{x:(sx/16+sy/8)/2,y:(sy/8-sx/16)/2}}
-function drawBlizzard(dt){if(bliz<.02){flakes.length=0;return}
- const want=Math.floor(W*H/260*bliz);while(flakes.length<want)flakes.push({x:Math.random()*W,y:Math.random()*H,s:.6+Math.random()*.8,l:2+Math.floor(Math.random()*4)});
+function drawBlizzard(dt){const amt=Math.max(bliz,lsA*.3);if(amt<.02){flakes.length=0;return}
+ const want=Math.floor(W*H/260*amt);while(flakes.length<want)flakes.push({x:Math.random()*W,y:Math.random()*H,s:.6+Math.random()*.8,l:2+Math.floor(Math.random()*4)});
  if(flakes.length>want)flakes.length=want;
  /* white haze: you can't see as far */
  ctx.fillStyle=`rgba(255,255,255,${(bliz*.38).toFixed(3)})`;ctx.fillRect(0,0,W,H);
  ctx.fillStyle='#ffffff';
- for(const f of flakes){f.x+=windDir*260*f.s*dt;f.y+=90*f.s*dt;
+ const xs=windDir*(25+235*bliz),ys=35+55*bliz;/* light snow drifts down slowly; a blizzard blows sideways */
+ for(const f of flakes){f.x+=xs*f.s*dt;f.y+=ys*f.s*dt;
   if(f.x<-6)f.x+=W+12;else if(f.x>W+6)f.x-=W+12;if(f.y>H+4){f.y-=H+8;f.x=Math.random()*W}
-  ctx.globalAlpha=.55+.45*f.s/1.4;ctx.fillRect(Math.round(f.x),Math.round(f.y),f.l,1)}
+  ctx.globalAlpha=.55+.45*f.s/1.4;ctx.fillStyle='rgba(60,80,95,.18)';ctx.fillRect(Math.round(f.x),Math.round(f.y)+1,f.l,1);ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(f.x),Math.round(f.y),f.l,1)}/* a faint shadow so the flakes show against the snow */
  ctx.globalAlpha=1}
 /* ---------- ice fishing: dig a hole in frozen water, then right click it with an empty hand to cast.
    Wait for a bite, then right click again quickly to pull the fish out ---------- */
@@ -2093,7 +2172,7 @@ function saveProgress(){if(!cur)return;cur.upd=Date.now();cur.x=pl.x;cur.y=pl.y;
  if(!cur.srv){cur.broken=[...broken];cur.dug=[...dug];cur.cuts=[...cuts];cur.fires=[...fires];cur.fireL=[...fireL];cur.furnL=[...furnL];cur.chests=[...chests];cur.drops=[...drops];cur.beds=[...beds];cur.furn=[...furnaces];cur.furnD=[...furnDir];cur.mats=[...mats];cur.fills=[...fills]}cur.inv=inv;cur.hp=hp;cur.th=th;saveData()}
 const updateWho=()=>{who.textContent=(user||'Guest')+(cur?' \u00b7 '+cur.name+(cur.srv?' (server)':''):'')};
 
-function loadWorld(w){netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cuts=[];w.fires=[];w.fireL=[];w.furnL=[];w.chests=[];w.drops=[];w.beds=[];w.furn=[];w.furnD=[];w.mats=[];w.fills=[]}/* a server's world comes from the server */cur=w;TESTW=String(w.seed)==='1';CREATIVE=String(w.seed)==='2'&&!w.srv;GEN=w.gen||1;fires=new Set(Array.isArray(w.fires)?w.fires:[]);fireL=new Map(Array.isArray(w.fireL)?w.fireL:[]);furnL=new Map(Array.isArray(w.furnL)?w.furnL:[]);chests=new Map(Array.isArray(w.chests)?w.chests:[]);drops=new Map(Array.isArray(w.drops)?w.drops:[]);beds=new Map(Array.isArray(w.beds)?w.beds:[]);myDrops.clear();if(TESTW&&fires.delete('8,-3'))fires.add('11,-3');furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);furnDir=new Map(Array.isArray(w.furnD)?w.furnD:[]);if(TESTW)furnaces.add('13,-3');/* the test world shows a furnace at the end of its row */fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));snowUp=!!w.snowUp&&!w.srv;snowGone=new Set(Array.isArray(w.snowGone)?w.snowGone:[]);pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tiles.clear();TN.clear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(x&&x.id==='pick_wood'){x={id:'wood',n:5*(x.n||1)}}/* wooden pickaxes are gone: you get the wood back */if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
+function loadWorld(w){netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cuts=[];w.fires=[];w.fireL=[];w.furnL=[];w.chests=[];w.drops=[];w.beds=[];w.furn=[];w.furnD=[];w.mats=[];w.fills=[]}/* a server's world comes from the server */cur=w;TESTW=String(w.seed)==='1';EARTH=String(w.seed)==='4'&&(w.gen||1)>=7;CREATIVE=String(w.seed)==='2'&&!w.srv;GEN=w.gen||1;fires=new Set(Array.isArray(w.fires)?w.fires:[]);fireL=new Map(Array.isArray(w.fireL)?w.fireL:[]);furnL=new Map(Array.isArray(w.furnL)?w.furnL:[]);chests=new Map(Array.isArray(w.chests)?w.chests:[]);drops=new Map(Array.isArray(w.drops)?w.drops:[]);beds=new Map(Array.isArray(w.beds)?w.beds:[]);myDrops.clear();if(TESTW&&fires.delete('8,-3'))fires.add('11,-3');furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);furnDir=new Map(Array.isArray(w.furnD)?w.furnD:[]);if(TESTW)furnaces.add('13,-3');/* the test world shows a furnace at the end of its row */fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));snowUp=!!w.snowUp&&!w.srv;snowGone=new Set(Array.isArray(w.snowGone)?w.snowGone:[]);pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tiles.clear();TN.clear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(x&&x.id==='pick_wood'){x={id:'wood',n:5*(x.n||1)}}/* wooden pickaxes are gone: you get the wood back */if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
   /* older saves kept the hotbar separately (slots 100-108): move those items into the right side */
   w.inv.slice(SLOTS.length).forEach((x,k)=>{if(ok(x)){if(!ok(inv[HOT0+k]))inv[HOT0+k]=x;else give(x.id,x.n)}})}held_=null;hp=typeof w.hp==='number'?w.hp:10;th=typeof w.th==='number'?w.th:10;pl.vx=pl.vy=0;pl.h=0;pl.vz=0;
  if(typeof w.x==='number'&&typeof w.y==='number'){pl.x=w.x;pl.y=w.y;if(!w.srv&&hit(pl.x,pl.y))spawn()}else spawn();/* on a server you come back exactly where you logged off (checked once the builds there have loaded) */
@@ -2231,7 +2310,7 @@ function createWorld(){commitUser();
  const w={gen:7,id:Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36),name,seed,created:Date.now(),played:Date.now()};
  if(seed==='1'&&!wnameI.value.trim())w.name='Test World';
  data.worlds.push(w);w.hp=10;w.th=10;wnameI.value='';wseedI.value='';loadWorld(w);closeMenu();
- if(seed==='1')testWorld();else toast('Seed: '+seed)}
+ if(seed==='1')testWorld();else toast(seed==='4'?'Seed 4: the Earth! You start in France':'Seed: '+seed)}
 /* seed 1 is a test world: a row of every block in the game next to you (2 high, a gap between each) and a campfire */
 const ALLBLOCKS=['snow','stone','ice','wood','mvraw','mv'];
 function testWorld(){const i0=Math.floor(pl.x),j0=Math.floor(pl.y)-3;
@@ -2250,7 +2329,7 @@ addEventListener('visibilitychange',()=>{if(document.hidden)saveProgress()});
 
 /* controller in the menu: Start opens/closes, d-pad or stick up/down moves, A presses, B goes back */
 const padEdge={};const edge=(n,v)=>{const r=v&&!padEdge[n];padEdge[n]=v;return r};
-function padFrame(){const gp=getPad();if(!gp)return;
+function padFrame(){const gp=getPad();if(!gp)return;if(mapOpen){padMap(gp,1/60);return}
  if(bindWait&&bindWait.pad){/* waiting for you to press the new controller button */
   for(let q=0;q<gp.buttons.length;q++){const d=btn(gp,q);if(d&&!bindWait.held.has(q)){bindSet('p',bindWait.act,q);padEdge['a']=padEdge['b']=true;return}if(!d)bindWait.held.delete(q)}return}
  if(dead){if(edge('a',btn(gp,0)))respawn();else if(edge('b',btn(gp,1)))$('dtitlebtn').click();return}
@@ -2731,7 +2810,7 @@ addEventListener('mousemove',()=>{if(lastInput==='pad')lastInput='mouse'});
 function aimFront(){/* point just in front of you (used by the phone buttons and the controller when nothing is aimed) */
  const P=scr(pl.x,pl.y),d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[pl.dir]||[1,0];
  ptr.on=true;ptr.x=P.x+lastOX+d[0]*26;ptr.y=P.y-pl.z*K-pl.h-7+lastOY+d[1]*20}
-function padGame(dt){const gp=getPad();if(!gp||menuOpen)return;
+function padGame(dt){const gp=getPad();if(!gp||menuOpen||mapOpen)return;
  if(invOpen){padInv(gp);return}
  let rx=gp.axes[2]||0,ry=gp.axes[3]||0;const rm=Math.hypot(rx,ry);
  const any=rm>.25||btn(gp,PB('use'))||btn(gp,PB('brk'))||btn(gp,PB('prev'))||btn(gp,PB('next'))||Math.hypot(gp.axes[0]||0,gp.axes[1]||0)>.3;
@@ -2745,7 +2824,7 @@ function padGame(dt){const gp=getPad();if(!gp||menuOpen)return;
  if(edge('lb',btn(gp,PB('prev'))))sel=(sel+8)%9;if(edge('rb',btn(gp,PB('next'))))sel=(sel+1)%9;
  if(edge('x',btn(gp,PB('eat')))){const q=[...Array(HOTN).keys()].map(k=>HOT0+k).find(q=>ok(inv[q])&&(inv[q].id==='meat'||inv[q].id==='fish'));if(q!=null){const s0=sel;sel=q-HOT0;eat();sel=s0}else toast('No food in your hotbar')}
  if(edge('drop',btn(gp,PB('drop'))))dropHeld(false);
- if(edge('view',btn(gp,PB('info'))))setInfo(!infoOn)}
+ if(edge('view',btn(gp,PB('info'))))setInfo(!infoOn);if(edge('mapb',btn(gp,PB('prev'))&&btn(gp,PB('next')))){/* LB and RB together: the world map */openMap();padEdge['wm_b']=padEdge['wm_st']=true}}
 function padInv(gp){const sx=gp.axes[0]||0,sy=gp.axes[1]||0;
  const cbox=document.getElementById('craft');
  if(!cbox.hidden){const bs=[...cbox.querySelectorAll('button')].filter(b=>!b.disabled||true);let q=bs.indexOf(document.activeElement);
@@ -2837,10 +2916,10 @@ function updInfo(){if(!infoOn)return;document.getElementById('info').style.visib
  const look=hov?(hov.tree?'Tree':(MAT_NAME[matOf(hov.i,hov.j,hov.L)]||'Snow')+' at '+hov.i+', '+hov.j+', height '+hov.L):'Nothing';
  const nearPens=pens.filter(p=>Math.hypot(p.x-pl.x,p.y-pl.y)<12).length;
  const mode=share?(share.role==='host'?'Hosting (code '+share.code+')':'Joined a friend'):cur.srv?'Server':CREATIVE?'Creative':'Singleplayer';
- const rows=[['Position','X '+pl.x.toFixed(1)+'  Y '+pl.y.toFixed(1)],['Height',String(z)+(z<t.base?' ('+(t.base-z)+' below the surface)':'')],['Facing',{up:'North',down:'South',left:'West',right:'East'}[pl.dir]||'South'],
+ const rows=[['Position','X '+pl.x.toFixed(1)+'  Y '+pl.y.toFixed(1)+(EARTH?(()=>{const [a,o]=earthLL(pl.x,pl.y);return '  ('+Math.abs(a).toFixed(1)+(a>=0?'N':'S')+' '+Math.abs(o).toFixed(1)+(o>=0?'E':'W')+')'})():'')],['Height',String(z)+(z<t.base?' ('+(t.base-z)+' below the surface)':'')],['Facing',{up:'North',down:'South',left:'West',right:'East'}[pl.dir]||'South'],
   ['Biome',biomeAt(i,j)],['Standing on',um],['Looking at',look],
   ['Time',String(hr).padStart(2,'0')+':'+String(mn).padStart(2,'0')+' ('+part+')'],['Day',String(cur.days||1)],['Played',fmtTime(cur.playT||0)],
-  ['Weather',bliz>.3?'Blizzard':'Clear'],['Health',(Math.round(hp*10)/10)+' / 10'],['Heat',(Math.round(th*10)/10)+' / 10'],
+  ['Weather',WX_NAME[wx]||'Clear'],['Health',(Math.round(hp*10)/10)+' / 10'],['Heat',(Math.round(th*10)/10)+' / 10'],
   ['Underground',UG!==null?'Yes':'No'],['Build height',String(buildOff)],['Penguins near',String(nearPens)],
   ['World',cur.name],['Seed',String(cur.seed)],['Mode',mode],['FPS',String(fps)]];
  const BASIC=['Position','Height','Facing','Biome','Time','Day','Played'];
@@ -2852,7 +2931,7 @@ function infoTick(dt){fpsN++;fpsT+=dt;if(fpsT>=1){fps=Math.round(fpsN/fpsT);fpsN
 let heldShown=null;
 function heldTick(){if(!cur||menuOpen)return;const s=inv[HOT0+sel],id=ok(s)?s.id:'';const k=sel+':'+id;if(heldShown===null){heldShown=k;return}
  if(k!==heldShown){const same=heldShown.split(':')[0]===String(sel);heldShown=k;if(!(same&&!id))toast(id?ITEMS[id]||id:'Empty hand')}}/* (not when the thing you held just ran out) *//* when you pick another hotbar slot, its name shows */
-function loop(t){heldTick();infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur&&!joinLoad&&!dead){stats(dt)}sleepTick(dt);if(!menuOpen&&!invOpen&&!joinLoad&&(dead||sleeping))netTick(dt);/* still tell others where you are (and that you're asleep) */if(!menuOpen&&!invOpen&&!joinLoad&&!dead&&!sleeping){update(dt);dropTick(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();{const pl_=!!cur&&!menuOpen&&!invOpen&&!dead&&!joinLoad;if(pl_!==playingCls){playingCls=pl_;document.body.classList.toggle('playing',pl_)}}requestAnimationFrame(loop)}
+function loop(t){heldTick();infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur&&!joinLoad&&!dead){stats(dt)}sleepTick(dt);if(!menuOpen&&!invOpen&&!joinLoad&&(dead||sleeping||mapOpen))netTick(dt);/* still tell others where you are (and that you're asleep) */wmTick(Math.min(.05,lastDt||dt));if(!menuOpen&&!invOpen&&!joinLoad&&!dead&&!sleeping&&!mapOpen){update(dt);dropTick(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();{const pl_=!!cur&&!menuOpen&&!invOpen&&!dead&&!joinLoad&&!mapOpen;if(pl_!==playingCls){playingCls=pl_;document.body.classList.toggle('playing',pl_)}}requestAnimationFrame(loop)}
 let playingCls=false;
 requestAnimationFrame(loop);
 }
