@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.04)</title>
+<title>Frostbound (Version 1.00.05)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
 <style>
@@ -103,7 +103,7 @@ canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:10
 
 /* inventory (E): Kenji's panel art, drawn at 1x on a canvas and scaled up whole */
 #invwrap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:8;background:rgba(7,13,20,.55)}
-#invwrap.open{display:flex}
+#invwrap.open{display:flex}#invwrap{flex-direction:column;gap:6px}#store{image-rendering:pixelated}#store[hidden]{display:none}
 #inv{image-rendering:pixelated;cursor:pointer;touch-action:none}
 #craft{position:fixed;z-index:12;width:min(340px,94vw);background:rgba(11,23,38,.97);border:3px solid #070d14;box-shadow:0 0 0 3px #132b42,4px 4px 0 3px rgba(0,0,0,.45);padding:10px;display:flex;flex-direction:column;gap:6px;color:#f2f7fa}
 #craft[hidden]{display:none}#craft .csub{display:block;font-size:16px;line-height:22px;color:#c9e3ee}
@@ -235,7 +235,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.04</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.05</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -406,8 +406,12 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Planks</b><span>In your bag, click wood: 1 wood makes 4 planks, a building block.</span>
    <b>Q</b><span>Drop 1 of what's in your hand (Ctrl+Q drops the whole stack). In your bag, pick something up and click outside the bag to drop it (right click drops just 1). Walk over things on the ground to pick them up.</span>
    <b>Beds</b><span>Click planks in your bag: 6 planks make a bed. Pick it in your hotbar and right click the ground. Right click the bed at night to sleep: the screen fades and you wake up next to your bed in the morning. It also becomes where you come back after dying. On a server, everyone has to be in bed for the night to pass (move to get back up). Left click to pick it up.</span>
-   <b>World map</b><span>Click the minimap (top right), press Tab, or press LB and RB together on a controller to open the world map. North is up and you're the red square. Drag, or use WASD / the arrow keys / the left stick, to look around; mouse wheel, + and - (or LB and RB) to zoom; F or Y to find yourself again. Esc or B closes it. The game waits while it's open (in servers the world keeps going).</span>
+   <b>World map</b><span>Click the minimap (top right), press N, or press LB and RB together on a controller to open the world map. North is up and you're the red square. Drag, or use WASD / the arrow keys / the left stick, to look around; mouse wheel, + and - (or LB and RB) to zoom; F or Y to find yourself again. Esc or B closes it. The game waits while it's open (in servers the world keeps going).</span>
    <b>Updates</b><span>Every hour the game checks for a newer version of Frostbound. If there is one, it saves your game and reloads, so everyone in a server is on the same version.</span>
+   <b>Coal and iron</b><span>Coal ore and iron ore are in the stone underground (iron a little deeper). Coal ore gives coal; iron ore needs a pickaxe and gives raw iron. Smelt raw iron in a furnace for iron ingots, and click 3 iron ingots in your bag to make an iron block. Click an iron block or a mervanum block to turn it back into 3 ingots. Coal + 1 wood makes a campfire.</span>
+   <b>Rails</b><span>Click an iron ingot in your bag to make 4 rails. Pick them in your hotbar and right click the top of a block to lay one. Like in Minecraft, a new rail turns to join the rails next to it (and a rail on its own turns to join the new one); with no rails nearby it runs away from you. Left click a rail to pick it up.</span>
+   <b>Carts</b><span>Click an iron ingot in your bag to make 2 wheels. Right click a rail to put a wheel on it. 4 wheels make a cart: a 2x2 square on two tracks side by side, or 4 in a row on one track. Walk into a cart to push it along the track. Carts touching end to end join up and move together. Jump onto a cart to ride it while someone pushes. Right click a cart with a block to build on it: the first block on a square goes down between the wheels, the next ones stack on top, and your build goes with the cart. Put a furnace on a cart (it faces you when you put it down), right click it and put coal or wood in (either slot): the cart rolls the way the back of the furnace points until the fuel runs out. Each square of a cart can have a furnace: the more furnaces pulling (on one cart or on carts joined together), the faster it goes. Left click to take a block or the furnace off, or to pick up an empty cart and get its wheels back.</span>
+   <b>Chests and furnaces</b><span>Open your bag next to a chest or furnace (or right click it) and its slots show above your bag. Click to move things, shift+click to send a whole stack across. A furnace smelts one thing every 5 seconds while it has fuel, even when you walk away: raw mervanum, raw iron or clay in the left slot, coal (lasts 8 things), wood or planks in the middle, and the results come out on the right.</span>
    <b>Seed 4</b><span>Makes a world shaped like the Earth: the real continents and islands, with the oceans frozen so you can walk across them. You start in France. Info shows where you are in latitude and longitude.</span>
    <b>Weather</b><span>Clear, light snow (a little colder), fog (you can only see close by, and frostbites come out even in the day), a cold snap (the screen frosts over and you lose heat 2.5 times faster: stay near a fire) or a blizzard. In servers everyone gets the same weather.</span>
    <b>Fresh snow</b><span>A blizzard leaves a layer of snow on top of the ground. It melts during the next day.</span>
@@ -438,7 +442,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
 <div id="wmap" hidden><div class="wmtop"><span class="chip" id="wmtxt">World map</span></div>
  <canvas id="wmapc" aria-label="World map"></canvas>
  <div class="wmbar"><button class="newbtn" id="wmin" type="button">Zoom in</button><button class="newbtn" id="wmout" type="button">Zoom out</button><button class="newbtn" id="wmme" type="button">Find me</button><button class="newbtn" id="wmx" type="button">Close</button></div>
- <div class="wmhelp">Drag (or WASD / arrows / left stick) to move around. Mouse wheel, + and - (or LB / RB) to zoom. Esc, Tab or B to close.</div></div>
+ <div class="wmhelp">Drag (or WASD / arrows / left stick) to move around. Mouse wheel, + and - (or LB / RB) to zoom. Esc, N or B to close.</div></div>
 <span class="chip" id="toast"></span>
 <div id="sleepscr" role="status" aria-live="polite"><p id="sleeptxt">Sleeping...</p></div>
 <!-- death screen -->
@@ -450,7 +454,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
 <button class="newbtn bagbtn" id="bagbtn">Bag</button>
 <button class="newbtn infobtn" id="infobtn">Info</button>
 <div id="info" hidden><table id="infoT"></table></div>
-<div id="invwrap" role="dialog" aria-label="Inventory"><canvas id="inv" width="200" height="190"></canvas>
+<div id="invwrap" role="dialog" aria-label="Inventory"><canvas id="store" width="200" height="40" hidden aria-label="Chest and furnace"></canvas><canvas id="inv" width="200" height="190"></canvas>
  <div id="craft" hidden><b id="craftT">Wood</b><span class="csub">What you can make:</span>
   <div id="crows"></div>
   <div class="cbtns"><button type="button" id="craftMove" class="alt">Pick up wood</button><button type="button" id="craftX" class="alt">Close</button></div></div></div>
@@ -525,6 +529,8 @@ const MVTEX={mvraw:['rawT','rawL','rawR'],mv:['mvT','mvL','mvR']};
 const BLOCKART2_SRC={"isofrost": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAABQElEQVR4Xq1W0QqDMAyMWhD2sGf//7P2BXsebDBQNlJXiTGXxumBD9omuSaXVKID6NPw4eeAC2r+MUZB3+N9t79dBtHT7iESIoACJ7rSSA+YxAiR5JXAOzEH77oL0UQmCV6nRFkfHhEzA9FUowwUctP0WpGziKwI1ALXUi7h7ZVEMoFaYAY6lYYVGJFhIk0keIF2ZL2zLmTqPeK85opQQyreEmFeV6K0vsmMtrpuHrKyf2DHWmQMqy3RN7bPBOZUzG0lg2hyel1nBIF99t2w8c327ZJKIvNEhRA6sUwnIm/Zlr1J10gKS9cZTT1UZwmkn1UbWord0/sWvGH1HG/NZhBFA0b6PTIRw6PYKk2k36VddRRrlCEVLY038XCHOFgY861mDZgKItcxZGYhcj1zWVhcNXIF4Y0SZ/6SHcIZP6VfsGvla5Ocq1oAAAAASUVORK5CYII=", "chest": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAcCAYAAAAAwr0iAAAA9ElEQVR4Xs2XwQ2DMAxFQ8UiHYQhOgMH7j310GMPXYED0zBMx2iVtJZC5BjbcRq+hISE4v/smGCcK9AyDW9/FYRwnWZxznScV3E80QJuthIQFgDXOBUHhATQGktAUAArYw7IBqCWMQUSAP5ljIF0rcxBJ805YKn2AOO8WiYkkvful2kIN79mFAXQKvbrY+PaIFj8AADy1fCyAnmdLyHe/XbNVngDUAsEEsOEApSCQAUfz28FKIkOor2t2XsurkCqXI9ojEHkFuRk2aztP0bJa1g0YHIVT0rHGkiQpjOpCDUbHnso1VaEyjgVqwJcEImxiSx+zT4Hj35V9vgWVQAAAABJRU5ErkJggg=="};
 const BLOCKART_SRC={"brick": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAABIUlEQVR4Xr1WQQ6CMBCkhqNc/I9v4DXGNxhf4xv8jxc9q9maMWXcbbdAnYQICJ3ZWTpt1y3AYbt7ybFgiC7MedkiPT9u1eP1NQIs4tP98hlmGKMbNUJcikvEx2FU6/AIyToAYlQIIr5m1DiiOuCtuFaY5shEgJfYqthqBQtNhUQB/yJmiJBeI/f22Ftx9hsRAc/XNQaK/OK89TV4gpyIQqsaQQtHMGaQSi2CFsRcUBSAHmmEco/d8QpjZ7X3JkEkRPKQ15FSDuD/bzApre5lKvBM4MQD2AlPMqYOpkKwZkQHEAwlId5WlFr0E0SMVsGkRbG6GFmOoIe53rPNpeU5uxrObQ2gVcxw7QcACa1cYGGOb8LePa77wRRrbskWYY1N6Rt1kUf+Xx1jdwAAAABJRU5ErkJggg==", "wood": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAAB0klEQVR4Xq2WvUoDQRSF78qi6UJQ8IdAyAMoNtpprxams/UHTGGt9dZaW0QQbe1iER9Au9gIPoAIkigoIZ2KsHJmucvsOLM7k/FASLI7M+ebc+9OQuShuH0Q4+WxBAWjTDaZBo1T5/WcJqjGZ9f3gn9/cymzDxcQK4AiYx+QXIAiY1WjgGgBbIzZjCWXwQUkA+BirNZdZ2oDIgBsjCEsqBrrymADB6FZx1o7y17PsY/gHTBAtVan9cWpzHousbqOhd/L8xNlAHAhHJ+g3bUFaxCXJmRIeMzMzpkBfr6/tAeMqalYpvsnl49Urnym42SAUN7qcFCiyek4jefm4V1QclPxu2pkMsb8134P7SZsYPzxFggP/p4CwIiopO0pGMg9YgJRk8AcFj4nMCQS5nKHzYtu2gcmgZwfQ0hNRDWGkGa1lv+M7LXuApEAIPB+3FiNuf4QKLksspAIrh9uz6dggMQ11JqBTWI/UQZ50FH7VoB0orrxbOAGGg76f45jVUlZicqV5A52rI7JALA2oisxUD6keDGddCnJSnbc1c7VArA4qvPmSuFpmZQu28Ry1CblArA4OjkR+blWpYvaJKs/JKo60VYsl4Sbz2bH/yok4vtj9guO2yLSr2PkqwAAAABJRU5ErkJggg==", "planks": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAAA30lEQVR4Xs1W0QkDIQz1wCU6Q3+6RwfoOrdOB+ge/ekMHaOHQiANib5oLH1wCIp5L88zJqUJPPbbp3wTIdI2stkive53dzzXBov49XzXPM6XUx09QiABKLEEIqQpYJTY44gqIIoYceRLwCriliNVwK+INUc2jVwqlohczzx4ZGANWvxcJun+0rgyY5lwLqRW5qsc4XHrEVDmkjDaEfUIuCWWEMKoI619U9ewJ6wnuJTqqUI0+u/wN+K/SrEEWiERq62+w1zgQIUgj48EJICAtl9IH0BwCegJ8RCHIKIpPQCe4NmrF3tm4wAAAABJRU5ErkJggg=="};
 const BLOCKART={};
+/* Kenji's coal ore, iron ore and iron block (his top and side pieces put together, sides shaded like the other blocks) */
+Object.assign(BLOCKART_SRC,{coalore:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAABcUlEQVR4Xq2VsU4CQRCG94hY4kNhK6W8AQWFhYUxxMSGwsrCwsI3wBJa6OkojI2JCeEFREooMP8mcxmW2XHmjj+55HK3N/+3/87ehlBDw6fnPa4aJUJR5WPJdDR6Dx+Lubue64PcbGFO6navw8P9rbnumSUBb8w03gKiknJjmiVm6JUGIgKkM04jrioJ5GAJvFF7U5GWJibgNSZpyVjgkEjjbvBYaR9z81T8nTau17/ZxyXYbH7DeDwJzeZ5rGVpNMuYXK3ValkyH/TAbreNL0ANAy1iTTk4bkwqATqdq/gMSQAEqZxKkjGpsPRAq3UhsvyXkGZ8lIAmSoODaOYwnk1nZcn2ZTveS8/iNrSkwJVLhM+YzMg8BYC+vz4L01mQKk1EipobaxJ/xWkiaEwSNStpvf5RDbjeXl+O/NTDiEA4AMQhLACScbkLLPgAIYhcAljzNHbN2AVAkpqVEuBNZzGuBCCB8CXwGJ9ESAQHSp1ifz1IydVitxfEAAAAAElFTkSuQmCC",ironore:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAABYElEQVR4Xq2VsW7CQAyGA+ocHoOJpWWDBfEuDAwMHaqqQmJhYGJgYOBdEAvd2g5kqLpVrKhq4AVAPsknx/icM+GToqBE5/873x1JkgpMZ/MzXBVKJLVbBodCx6/P5nqmAaHgx34v+Vpv/FwsIlECWpshHKESQIyIKhC7vijBBRBNRBSIDUa0LlAkkYIADebrek+oiBPgM46dkUVSqgki9Ze3SfAch9YUwIK0sJXBcHR+gEGn09GNTdOGu2vBVYHa+/2vL+MEEC7CN5kkVtYlfM+DkYKAJBJqcVkwhc6YU6cPWt1O4T105O9wuBoUy3e2K4Q320/uovgOYDjes+27/22VgGDg5+PTZ2EwfQa4Y6idBAncrByt1RKr5aIm7oEy+Ga1BlPEv2JLR/L8/6rNCG83zJhPTv0YxYiEBGi4FIyoAogmQgU4WrBJQBORBGKCbxKQRKiAJfguwNLAB6VKsQtDy7tDa0rkdQAAAABJRU5ErkJggg==",iron:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAAA8UlEQVR4Xr2VzQkCMRBGE7AD2UI82IRNCLZgHbYgiD3swRY8CHqwBMXFGlYmEEjC7PhNfvaD3DbzXsJM1piC9NfbSKughLE5m6egm/VKXU+1AT2tRgQSQMFpEBFRIBesEWEFaoERkUigFVgScQJzgTkRe+4v47LrcqaxOM/H3SyoyncYXLG5RAjs4wR8WouEYFaglQgHFgVqiUhgSCBXBAH7uDGkSdC09FSzasCU/W5royZEkzarFhyGfYo1N/J5v1Bvd+L0Y/FnhIggAhw46oF/kUQkAQmsEvDhRDgBBJwlwImEAhpwldCNHI4n1Qin+QEIqHlVTB6v6AAAAABJRU5ErkJggg=="});
 for(const [m,src] of Object.entries(BLOCKART_SRC).concat([['isofrost',BLOCKART2_SRC.isofrost]])){const im=new Image();im.onload=()=>{
  const part=(sx,sy,w,h,keep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,sx,sy,w,h,0,0,w,h);
   /* keep only that face's pixels (the template's shape), so the faces don't overlap each other */
@@ -536,9 +542,12 @@ const MVCOL={mvraw:{T:'rgb(132,136,142)',L:'rgb(119,122,128)',R:'rgb(103,106,111
 /* clay: veins of Kenji's clay colour (208,134,70) running through the stone underground */
 const clayAt=(i,j,L,t)=>L<t.stone-1&&Math.abs(fbm(i*.07+L*.11,j*.07-L*.09,SEED+901)-.5)<.014;
 const CLAYC={T:'rgb(208,134,70)',L:'rgb(187,121,63)',R:'rgb(162,105,55)'};
+/* coal: common, in small clumps all through the stone. iron: less common, a bit deeper */
+const coalAt=(i,j,L,t)=>L<t.stone&&hsh(i>>1,j>>1,SEED+780+(L>>1)*97)<.05&&hsh(i,j,SEED+781+L*13)<.7;
+const ironAt=(i,j,L,t)=>L<t.stone-2&&hsh(i>>1,j>>1,SEED+790+(L>>1)*89)<.03&&hsh(i,j,SEED+791+L*11)<.65;
 const oreAt=(i,j,L,t)=>L<t.stone&&hsh(i>>1,j>>1,SEED+777+(L>>1)*131)<.016&&/* rarer again: was .06, then .045, then .027 */hsh(i,j,SEED+778+L*17)<.65;
-const matOf=(i,j,L)=>{const m=mats.get(i+','+j+','+L);if(m)return m;const t=tile(i,j);if(t.g<2)return 'ice';return L<=t.stone?(oreAt(i,j,L,t)?'mvraw':clayAt(i,j,L,t)?'clay':'stone'):t.iso?'isofrost':'snow'};
-const topMatOf=(i,j,L)=>{const m=mats.get(i+','+j+','+L);if(m)return m;const t=tile(i,j);if(t.g<2)return 'ice';return L+1<=t.stone?(oreAt(i,j,L,t)?'mvraw':clayAt(i,j,L,t)?'clay':'stone'):t.iso?'isofrost':'snow'};
+const matOf=(i,j,L)=>{const m=mats.get(i+','+j+','+L);if(m)return m;const t=tile(i,j);if(t.g<2)return 'ice';return L<=t.stone?(oreAt(i,j,L,t)?'mvraw':ironAt(i,j,L,t)?'ironore':coalAt(i,j,L,t)?'coalore':clayAt(i,j,L,t)?'clay':'stone'):t.iso?'isofrost':'snow'};
+const topMatOf=(i,j,L)=>{const m=mats.get(i+','+j+','+L);if(m)return m;const t=tile(i,j);if(t.g<2)return 'ice';return L+1<=t.stone?(oreAt(i,j,L,t)?'mvraw':ironAt(i,j,L,t)?'ironore':coalAt(i,j,L,t)?'coalore':clayAt(i,j,L,t)?'clay':'stone'):t.iso?'isofrost':'snow'};
 function setMat(i,j,L,m){const k=i+','+j+','+L;/* a placed block always remembers what it is, so it can't turn into the ore that used to be there */if(m)mats.set(k,m);else mats.delete(k)}
 /* wood blocks: no wood block art yet, so they use the most common brown in Kenji's tree trunk, shaded like the snow sides */
 let WOOD=null;
@@ -600,10 +609,10 @@ const keys={},touch={};
 /* change-able keys and controller buttons (Options > Controls > Change Keys). Saved on this device */
 const BIND_ACTS=[['up','Walk up'],['down','Walk down'],['left','Walk left'],['right','Walk right'],['run','Run'],['jump','Jump'],['brk','Break (hold)'],['use','Place or use'],['bag','Open bag'],['fire','Campfire'],['bup','Build height up'],['bdown','Build height down'],['map','World map'],['drop','Drop item'],['zin','Zoom in'],['zout','Zoom out'],['music','Music on/off'],['info','Info']];
 const PAD_ACTS=[['jump','Jump'],['run','Run'],['brk','Break'],['use','Place or use'],['bag','Open bag'],['eat','Eat'],['prev','Hotbar left'],['next','Hotbar right'],['drop','Drop item'],['info','Info'],['menu','Menu']];
-const DEF_KEYS={up:'w',down:'s',left:'a',right:'d',run:'shift',jump:' ',brk:'z',use:'x',bag:'e',fire:'c',bup:'r',bdown:'f',map:'tab',drop:'q',zin:'=',zout:'-',music:'m',info:'i'};
+const DEF_KEYS={up:'w',down:'s',left:'a',right:'d',run:'shift',jump:' ',brk:'z',use:'x',bag:'e',fire:'c',bup:'r',bdown:'f',map:'n',drop:'q',zin:'=',zout:'-',music:'m',info:'i'};
 const DEF_PAD={jump:0,run:1,brk:7,use:6,bag:3,eat:2,prev:4,next:5,drop:11,info:8,menu:9};
 let BINDS={k:{...DEF_KEYS},p:{...DEF_PAD}};
-try{const b=JSON.parse(localStorage.getItem('fb_binds')||'null');if(b){for(const a in DEF_KEYS)if(typeof (b.k||{})[a]==='string')BINDS.k[a]=b.k[a];for(const a in DEF_PAD)if(Number.isInteger((b.p||{})[a]))BINDS.p[a]=b.p[a]}}catch(e){}
+try{const b=JSON.parse(localStorage.getItem('fb_binds')||'null');if(b){for(const a in DEF_KEYS)if(typeof (b.k||{})[a]==='string')BINDS.k[a]=b.k[a];if(BINDS.k.map==='tab'&&!Object.values(BINDS.k).includes('n'))BINDS.k.map='n';/* the map moved from Tab to N */for(const a in DEF_PAD)if(Number.isInteger((b.p||{})[a]))BINDS.p[a]=b.p[a]}}catch(e){}
 function saveBinds(){try{localStorage.setItem('fb_binds',JSON.stringify(BINDS))}catch(e){}}
 const keyAct=lk=>{for(const a in BINDS.k)if(BINDS.k[a]===lk)return a;return null};
 const PB=a=>BINDS.p[a];
@@ -716,15 +725,21 @@ function earthMask(){if(EARTH_M)return EARTH_M;EARTH_M=new Uint8Array(EARTH_W*EA
  EARTH_RLE.forEach((r,y)=>{let v=0,x=0;for(const t of r.split(',')){const n=parseInt(t,36);if(v)EARTH_M.fill(1,y*EARTH_W+x,y*EARTH_W+x+n);x+=n;v^=1}});return EARTH_M}
 const EARTH_S=5;let EARTH=false;
 const earthLL=(i,j)=>[46-j/EARTH_S,i/EARTH_S+2];/* [latitude, longitude] of a square */
-function earthCont(i,j){const [lat,lon]=earthLL(i,j);if(lon<-180||lon>180||lat<-90||lat>90)return .3;const M=earthMask();
+/* how much land there is at a spot on the real map (0 sea .. 1 land), smoothly in between */
+function earthM(lat,lon){if(lon<-180||lon>180||lat<-90||lat>90)return 0;const M=earthMask();
  const fx=(lon+180)*2-.5,fy=(90-lat)*2-.5,x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0;
  const v=(x,y)=>{x=(x+EARTH_W)%EARTH_W;if(y<0)return 0;if(y>=EARTH_H-4)return 1;return M[y*EARTH_W+x]};
- const m=(v(x0,y0)*(1-tx)+v(x0+1,y0)*tx)*(1-ty)+(v(x0,y0+1)*(1-tx)+v(x0+1,y0+1)*tx)*ty,n=(fbm(i*.05+70,j*.05+70,SEED+202)-.5)*.22;
+ return (v(x0,y0)*(1-tx)+v(x0+1,y0)*tx)*(1-ty)+(v(x0,y0+1)*(1-tx)+v(x0+1,y0+1)*tx)*ty}
+/* how far inland a square is (0 at the coast, 1 well inland): the land is low by the sea and rises gently,
+   so there are no tall cliffs straight up from the frozen sea */
+function earthInland(i,j){let s=0,n=0;for(const r of [3,6,10,15])for(let k=0;k<8;k++){const a=k*Math.PI/4+r*.37,[lat,lon]=earthLL(i+Math.cos(a)*r,j+Math.sin(a)*r);s+=earthM(lat,lon);n++}return s/n}
+function earthCont(i,j){const [lat,lon]=earthLL(i,j);if(lon<-180||lon>180||lat<-90||lat>90)return .3;
+ const m=earthM(lat,lon),n=(fbm(i*.05+70,j*.05+70,SEED+202)-.5)*.22;
  return .42+(m+n-.5)*.4}
 function gen7(i,j){
  const cont=EARTH?earthCont(i,j):fbm(i*.006+50,j*.006+50,SEED+201);
  if(cont<.42)return[cont<.38?0:1,0,'sea'];/* ice sea */
- const coast=s01((cont-.42)/.08),ha=hillAmt(i,j);
+ const coast=EARTH?Math.min(s01((cont-.42)/.08),s01((earthInland(i,j)-.55)/.45)):s01((cont-.42)/.08),ha=hillAmt(i,j);
  const hgt=coast*(ha*Math.max(0,hillShape(i,j)-.25)*22+(1-ha)*(vnoise(i*.05+5300,j*.05+5300,SEED+704)>.7?1:0));
  const l=cl(Math.floor(hgt),0,13);
  const iso=isoAt(i,j)&&coast>.15;
@@ -768,7 +783,7 @@ function tile(i,j){const nk=i*131072+j;let t=TN.get(nk);if(t)return t;const k=i+
  let base=l,cave=null;
  if(GEN>=4&&g>=2&&!berg){const cv=caveLayers(i,j,base);cave=cv.layers;if(cv.open!=null){base=cv.open;o=0}}/* a sinkhole drops the ground into the cave below */
  t={cave,g,o,e,base,l:base+(dug.get(k)||0),stone:g>=2&&!berg?base-(2+Math.floor(hsh(i,j,SEED+321)*3)):-99,iso:!!(g2&&g2[3])};/* icebergs are snow and ice all the way down */tiles.set(k,t);
- if(snowUp&&g>=2&&!berg&&!TESTW&&t.l===t.base&&!snowGone.has(k)&&!cuts.has(k)&&!fires.has(k)&&!chests.has(k)&&!furnaces.has(k)&&!beds.has(k)){t.base++;t.l++;t.sl=1}/* fresh snow from a blizzard: one block on top of untouched ground */
+ if(snowUp&&g>=2&&!berg&&!TESTW&&t.l===t.base&&!snowGone.has(k)&&!cuts.has(k)&&!fires.has(k)&&!chests.has(k)&&!furnaces.has(k)&&!beds.has(k)&&!rails.has(k)){t.base++;t.l++;t.sl=1}/* fresh snow from a blizzard: one block on top of untouched ground */
  if(tiles.size>60000){tiles.clear();TN.clear()}TN.set(nk,t);
  return t}
 let broken=new Set();/* trees you've chopped in this world, as "i,j" */
@@ -792,6 +807,9 @@ let beds=new Map();const BEDIMG=new Image();BEDIMG.src='data:image/png;base64,iV
 const BEDIMGF=new Image();BEDIMGF.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAATCAYAAABlcqYFAAABF0lEQVR4XmNgIAL8////PxHKcAJGfJqxGc7IyIhXDzbAhE0QZDgu14PEb9y4QZLPUFxFKFhu3rwJdtM5N18GZSFhMNv8wgmCPgMrIMVwEIBZgAzwWcZS42HxH+ZCdXV1FI3ILsdlOAycNLAAByE2yxhBlsAUxkxYgGIJKFgIGY4LIFuGYgkMaF17S7bh6ABkGQs2l1zTgkSq8gucDiUagIIRqyUwsFkCwvIl07LFfD/A+uGWtOyAJEXkOCLXMpjhMAA3GGYJDGCzDAZw+QzdcBRL8AFiLMNlONGWEPLZh2+QcEcGUw5dAIdQjp0BOHsQLBLQAbrPkC2BGQ4DZFuC7jOYJegWIAOspTC1AV0soQiA4gcW7vgAAO48f58U4xeAAAAAAElFTkSuQmCC';/* the bed turned the other way, shaded after turning so the light side stays on the left */
 function bedAt(i,j){return beds.has(i+','+j)?[i,j]:null}
 let chests=new Map();const CHEST_N=18;
+let rails=new Map(),wheels=new Map(),carts=new Map(),cartGone=new Map(),cartsDirty=true,cartCellMap=new Map(),cartCD=0,riderMv=null,cartCoast=new Map();/* wheels: "i,j" -> {L} sitting on a rail; carts: id -> {i,j (corner), w,h (2x2, 4x1 or 1x4), L, ax (which way it rolls), v, cols: blocks built on each of its 4 squares} */
+/* rails: "i,j" -> {L: the height they sit at, d: 0 along X, 1 along Y} */
+let furnInv=new Map();/* furnace contents: "i,j" -> {s:[to smelt, fuel, done], prog, burn, t0} */
 const chestAt=(i,j)=>chests.has(i+','+j);
 const chestLayer=(i,j)=>{const c=chests.get(i+','+j);return c&&Number.isInteger(c.L)?c.L:tile(i,j).l};
 const CHESTIMG=new Image();CHESTIMG.src=BLOCKART2_SRC.chest;
@@ -837,16 +855,18 @@ function update(dt){
  const onIce=pl.h<=0&&topMatOf(Math.floor(pl.x),Math.floor(pl.y),groundAt(Math.floor(pl.x),Math.floor(pl.y),pl.z)-1)==='ice';/* any ice block, natural or placed */
  const k=Math.min(1,dt*(onIce?(len?6:3.8):12));/* a bit of slide on ice, but not too much */pl.vx+=(tvx-pl.vx)*k;pl.vy+=(tvy-pl.vy)*k;
  if(onIce&&Math.hypot(pl.vx,pl.vy)>.5){iceT-=dt;if(iceT<=0){iceT=.05;const p=scr(pl.x,pl.y);parts.push({x:p.x+(Math.random()-.5)*6,y:p.y-pl.z*K,vx:(Math.random()-.5)*10,vy:-Math.random()*6,life:.3,c:'#ffffff'})}}
+ if(carts.size||riderMv)cartTick(dt);/* carts roll, and carry you if you're on one */
  const ez=pl.z+Math.max(0,pl.h)/K,ox=pl.x,oy=pl.y,lv=(x,y)=>groundAt(Math.floor(x),Math.floor(y),ez),l0=groundAt(Math.floor(ox),Math.floor(oy),pl.z);
  /* how high you can get onto: 1 block walking, and up to 2 blocks while you're high enough in a jump */
  const upTo=pl.h>0?Math.min(2.1,Math.max(1.1,pl.h/K+.1)):1.1;
  const wnd={x:0,y:0};/* blizzards no longer push you around */
  /* the next square may be at most one block above where your feet are right now: running up a hill you wait that split second
     while you step up, instead of walking into the next step before you've risen (which put you inside the hill) */
- pl.x+=(pl.vx+wnd.x)*dt;if(hit(pl.x,pl.y)||lv(pl.x,pl.y)-(pl.h>0?Math.max(l0,pl.z):pl.z)>upTo){pl.x=ox;pl.vx=0}/* bumping into something stops a slide */
- pl.y+=(pl.vy+wnd.y)*dt;if(hit(pl.x,pl.y)||lv(pl.x,pl.y)-(pl.h>0?Math.max(l0,pl.z):pl.z)>upTo){pl.y=oy;pl.vy=0}
+ pl.x+=(pl.vx+wnd.x)*dt;if(hit(pl.x,pl.y)||(carts.size&&cartBump(pl.x,pl.y,ez,ox,oy,Math.sign(pl.vx),0))||lv(pl.x,pl.y)-(pl.h>0?Math.max(l0,pl.z):pl.z)>upTo){pl.x=ox;pl.vx=0}/* bumping into something stops a slide */
+ pl.y+=(pl.vy+wnd.y)*dt;if(hit(pl.x,pl.y)||(carts.size&&cartBump(pl.x,pl.y,ez,pl.x,oy,0,Math.sign(pl.vy)))||lv(pl.x,pl.y)-(pl.h>0?Math.max(l0,pl.z):pl.z)>upTo){pl.y=oy;pl.vy=0}
  if(pl.h>0){/* in the air over a higher block: your feet are counted from its top now, so you land on it */const g=lv(pl.x,pl.y);if(g!==null&&g!==undefined&&g>pl.z+.5&&ez>=g-.05){pl.h=Math.max(0,pl.h-(g-pl.z)*K);pl.z=g}}
  if(pl.h<=0){const g=groundAt(Math.floor(pl.x),Math.floor(pl.y),pl.z);if(g<=pl.z+1.1){pl.z+=(g-pl.z)*Math.min(1,dt*(g>pl.z?20:12));if(Math.abs(g-pl.z)<.04)pl.z=g}}/* settle exactly on the step, so the next step up counts as one step */
+ if(carts.size&&pl.h<=0){const m=cartAt(Math.floor(pl.x),Math.floor(pl.y));if(m){const tp=cartTop(m[0],m[1]);if(pl.z<tp-.05&&pl.z>m[0].L-.5){pl.z=tp;pl.vz=0}}}/* never inside or under a cart: you end up on top of it */
  {const i=Math.floor(pl.x),j=Math.floor(pl.y),zf=Math.round(pl.z);/* safety net: if you ever end up inside the ground, or far below the world, you're put back on top */
   const inside=pl.h<=0&&Math.abs(pl.z-zf)<.2&&solid(i,j,zf)&&solid(i,j,zf+1);stuckT=inside?stuckT+dt:0;
   if(stuckT>.25){/* stuck for a moment: move up to the nearest open space (a cave or tunnel counts), not all the way to the surface */
@@ -884,7 +904,7 @@ function drawTool(){const s=inv[HOT0+sel];if(!ok(s)||!TOOLF[s.id])return;
  /* holding it: raised. Swinging: back, raised, forward */
  const f=swingP>=0?Math.min(2,Math.floor(swingP*3)):1;
  const side=pl.dir==='right'||pl.dir==='left',base=sprite(side?'right':pl.dir,0);ctx.drawImage(toolOverlay(base,s.id,f,side),-5,-14)}/* facing you or away: the pickaxe is held at your side */
-const MINE_T={isofrost:1,planks:.7,brick:.9,clay:.5,snow:.4,ice:.6,wood:.8,stone:.85,tree:1,mvraw:1.1,mv:1.3};/* seconds to break each kind */
+const MINE_T={isofrost:1,planks:.7,brick:.9,clay:.5,snow:.4,ice:.6,wood:.8,stone:.85,tree:1,mvraw:1.1,mv:1.3,coalore:.95,ironore:1.1,iron:1.3};/* seconds to break each kind */
 const mineKey=h=>h.tree?'t'+h.i+','+h.j:h.i+','+h.j+','+h.L;
 const mineMat=h=>h.tree?'tree':matOf(h.i,h.j,h.L);
 function breakNow(h){if(TEST()||needsPick(h))return;if(!h.tree&&furnAt(h.i,h.j)&&(furnL.has(h.i+','+h.j)?h.L===furnLayer(h.i,h.j)-1:h.L>=tile(h.i,h.j).l-1)){toast('A furnace is standing there');return}const t=tile(h.i,h.j);sfx('break',h.tree?'tree':matOf(h.i,h.j,h.L));
@@ -892,7 +912,7 @@ function breakNow(h){if(TEST()||needsPick(h))return;if(!h.tree&&furnAt(h.i,h.j)&
  if(h.L>=t.l-1){if(breakableGround(h.i,h.j))dig(h.i,h.j);else toast('Too deep')}
  else cut(h.i,h.j,h.L)}/* a block lower down in a wall: cut a window */
 function mineBits(h,n){/* little chips fly off while you break it, in the block's own colour */
- const m=mineMat(h),c=m==='tree'?['#10782d','#9a5a3c']:m==='wood'&&WOOD?['rgb('+WOOD.rgb.join(',')+')']:m==='stone'?['#84888e','#6c7075']:m==='clay'?['#d08646','#a26937']:m==='brick'?['#760c12','#feffc3']:m==='planks'?['#b58057','#8a503e']:m==='isofrost'?['#08051a','#1a0a3d']:m==='mvraw'?['#84888e','#00698a','#003647']:m==='mv'?['#00698a','#005e7b']:m==='ice'&&SPR&&SPR.iceRGB?['rgb('+SPR.iceRGB.join(',')+')','#ffffff']:['#ffffff','#e4eef2'];
+ const m=mineMat(h),c=m==='tree'?['#10782d','#9a5a3c']:m==='wood'&&WOOD?['rgb('+WOOD.rgb.join(',')+')']:m==='stone'?['#84888e','#6c7075']:m==='clay'?['#d08646','#a26937']:m==='brick'?['#760c12','#feffc3']:m==='planks'?['#b58057','#8a503e']:m==='isofrost'?['#08051a','#1a0a3d']:m==='mvraw'?['#84888e','#00698a','#003647']:m==='mv'?['#00698a','#005e7b']:m==='coalore'?['#84888e','#2d3138']:m==='ironore'?['#84888e','#b6cbcf']:m==='iron'?['#b6cbcf','#8d9da0']:m==='ice'&&SPR&&SPR.iceRGB?['rgb('+SPR.iceRGB.join(',')+')','#ffffff']:['#ffffff','#e4eef2'];
  const P=scr(h.i+.5,h.j+.5),y=h.tree?P.y-tile(h.i,h.j).l*K-8:P.y-(h.L+.5)*K;
  for(let q=0;q<n;q++)parts.push({x:P.x+(Math.random()-.5)*14,y:y+(Math.random()-.5)*6,vx:(Math.random()-.5)*40,vy:-Math.random()*30,life:.35,c:c[q%c.length]})}
 const holdingSword=()=>{const s=inv[HOT0+sel];return ok(s)&&(s.id==='sword_stone'||s.id==='sword_mv')};
@@ -919,7 +939,7 @@ function objCracks(){const o=objBrk;if(!o)return;const [i,j]=o.f,X=(i-j)*16,st=M
 function mineUpdate(dt){toolUpdate(dt);if(objUpdate(dt))return;if(!mineHeld||menuOpen||invOpen||TEST()||holdingSword()){mine=null;return}/* swords are for fighting: they don't break blocks */
  const h=hov;if(!h||!inReach(h)||(h.radial&&h.open)){mine=null;return}
  if(!h.tree&&!(h.L<tile(h.i,h.j).l-1||breakableGround(h.i,h.j))){mine=null;return}
- if(needsPick(h)){const nk=mineKey(h);if(pickMsg!==nk){pickMsg=nk;toast('You need a pickaxe to mine mervanum')}mine=null;return}
+ if(needsPick(h)){const nk=mineKey(h);if(pickMsg!==nk){pickMsg=nk;toast('You need a pickaxe to mine '+(mineMat(h)==='ironore'||mineMat(h)==='iron'?'iron':'mervanum'))}mine=null;return}
  const k=mineKey(h);if(!mine||mine.key!==k){const s=inv[HOT0+sel],sp=!h.tree&&ok(s)&&PICK_SPEED[s.id]||1;mine={key:k,h,t:0,need:CREATIVE?.05:(MINE_T[mineMat(h)]||.5)/sp,pt:0}}/* creative: blocks break at once *//* a pickaxe in your hand breaks blocks faster */
  mine.t+=dt;mine.pt-=dt;if(mine.pt<=0){mine.pt=.12;mineBits(h,2);sfx('mine',mineMat(h))}
  if(mine.t>=mine.need){const hh=mine.h;mine=null;mineBits(hh,6);
@@ -927,7 +947,7 @@ function mineUpdate(dt){toolUpdate(dt);if(objUpdate(dt))return;if(!mineHeld||men
   const under=!hh.tree&&meIn(hh.i,hh.j)&&hh.L<pl.z;breakNow(hh);if(under)mineStop()}}/* otherwise keep holding to break the next one */
 const mineStop=()=>{mineHeld=false;mine=null};
 /* mervanum (the ore and the block) is too hard for bare hands: you need a pickaxe */
-const needsPick=h=>!h.tree&&!CREATIVE&&(mineMat(h)==='mvraw'||mineMat(h)==='mv')&&!(ok(inv[HOT0+sel])&&PICK_SPEED[inv[HOT0+sel].id]);
+const needsPick=h=>!h.tree&&!CREATIVE&&(mineMat(h)==='mvraw'||mineMat(h)==='mv'||mineMat(h)==='ironore'||mineMat(h)==='iron')&&!(ok(inv[HOT0+sel])&&PICK_SPEED[inv[HOT0+sel].id]);
 let pickMsg='';
 /* cracks: chunky pixel cracks on every side of the block you're breaking that you can see (top, left and right), growing in 5 stages */
 function pixLine(x0,y0,x1,y1){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0;for(let k=0;k<=n;k++){const u=n?k/n:0;ctx.fillRect(Math.round(x0+(x1-x0)*u),Math.round(y0+(y1-y0)*u),1,1)}}
@@ -954,7 +974,7 @@ function radialClick(h){/* right click around yourself underground */
  const z=Math.round(pl.z),L=!solid(h.i,h.j,z)?z:!solid(h.i,h.j,z+1)?z+1:null;if(L===null){toast('No room there');return}
  if(L<tile(h.i,h.j).l)fill(h.i,h.j,L);else addAt(h.i,h.j,L)}
 /* selection drawing happens in the world pass, right after the selected block is drawn, so anything in front of it covers it properly */
-let curBT=null;
+let curBT=null,hovCart=null;
 function selHook(i,j,L){const a0=ctx.globalAlpha;ctx.globalAlpha=1;
  if(mine&&!mine.h.tree&&mine.h.i===i&&mine.h.j===j&&mine.h.L===L)drawCracks();
  const h=hov;if(h&&!h.tree&&h.i===i&&h.j===j&&h.L===L&&!h.open){const X=h.X,Yv=h.Y-(L+1)*K;
@@ -990,7 +1010,14 @@ function worldPress(p,button){const e={button};
  /* right click with raw meat picked in the hotbar: eat it */
  /* right click a chest: open it */
  if(e.button===2){const ch=chestAtPt(p.x-lastOX,p.y-lastOY);if(ch){openChest(ch);return}}
+ if(e.button===2){const fu=furnAtPt(p.x-lastOX,p.y-lastOY);if(fu&&!(ok(inv[HOT0+sel])&&BLOCK_IDS.includes(inv[HOT0+sel].id))){openStore('f',fu);return}}
  if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='chest'){placeChest(pickAt(p.x-lastOX,p.y-lastOY));return}}
+ if(carts.size||wheels.size){const lx=p.x-lastOX,ly=p.y-lastOY,cm=carts.size?cartAtPt(lx,ly):null;/* carts: right click to build on, left click to take a block off (or pick up an empty cart) */
+  if(cm){if(e.button===2){cartBuild(cm);return}if(e.button===0){cartBreak(cm);return}}
+  if(e.button===0&&wheels.size){const wk=wheelAtPt(lx,ly);if(wk){pickWheel(wk);return}}}
+ if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='wheel'){placeWheel(railAtPt(p.x-lastOX,p.y-lastOY));return}}
+ if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='rail'){placeRail(pickAt(p.x-lastOX,p.y-lastOY));return}}
+ if(e.button===0&&rails.size){const r=railAtPt(p.x-lastOX,p.y-lastOY);if(r){pickRail(r);return}}/* left click a rail: pick it up */
  /* beds: right click to sleep (or set where you come back to), left click to pick up, right click the ground with a bed to put it down */
  {const bh=pickAt(p.x-lastOX,p.y-lastOY),bd=bh&&!bh.tree?bedAt(bh.i,bh.j):null;
   if(bd&&e.button===2){useBed(bd);return}if(bd&&e.button===0&&!holdingSword()){objStart('bed',bd);return}
@@ -1066,12 +1093,12 @@ function colLo(i,j){const t=tile(i,j);let lo=Math.min(t.l-1,tile(i+1,j).l,tile(i
  return Math.max(lo,t.l-90)}
 /* where you can stand in a column: on top, or on the floor of an opening at least 2 blocks tall */
 function floorsOf(i,j){const t=tile(i,j),f=[t.l];
- for(const L of cutsOf(i,j))if(L<t.l&&solid(i,j,L-1)&&!solid(i,j,L+1))f.push(L);return f}
+ for(const L of cutsOf(i,j))if(L<t.l&&solid(i,j,L-1)&&!solid(i,j,L+1))f.push(L);if(carts.size){const cm=cartAt(i,j);if(cm)f.push(cartTop(cm[0],cm[1]))}/* the top of a cart */return f}
 /* the floor you'd be on from height z: the highest one you can step up to (one block) */
 function groundAt(i,j,z){const f=floorsOf(i,j),top=Math.round(z);/* (stepping down a 2-high stair tunnel is fine: only room from the new floor up to where your feet are now is needed) */let best=null;
  /* a floor only counts if you can actually get to it from height z: nothing solid between it and your head.
     (Before, a tunnel deeper down let you walk into a solid wall and drop through to it) */
- for(const v of f){if(v>z+1.1||(best!==null&&v<=best))continue;let clear=true;for(let L=v;L<=Math.max(v+1,top);L++)if(solid(i,j,L)){clear=false;break}if(clear)best=v}
+ for(const v of f){if(v>z+1.1||(best!==null&&v<=best))continue;let clear=true;for(let L=v;L<=Math.max(v+1,top);L++)if(solid(i,j,L)||(carts.size&&cartSolid(i,j,L))){clear=false;break}if(clear)best=v}
  if(best!==null)return best;
  const above=f.filter(v=>v>z+1.1);return above.length?Math.min(...above):z+50/* a solid wall: too high to step onto */}
 const SNOWBITS=['#ffffff','#e4eef2','#c2d3da','#ffffff'];
@@ -1093,7 +1120,16 @@ function applyEdit(e){const i=e.i,j=e.j,k=i+','+j,t=tile(i,j);
  else if(e.o==='F'){fires.add(k);if(Number.isInteger(e.L))fireL.set(k,e.L);else fireL.delete(k)}
  else if(e.o==='x'){fires.delete(k);fireL.delete(k)}
  else if(e.o==='U'){furnaces.add(k);if(Number.isInteger(e.d))furnDir.set(k,e.d);else furnDir.delete(k);if(Number.isInteger(e.L))furnL.set(k,e.L);else furnL.delete(k)}
- else if(e.o==='u'){furnaces.delete(k);furnDir.delete(k);furnL.delete(k)}
+ else if(e.o==='u'){furnaces.delete(k);furnDir.delete(k);furnL.delete(k);furnInv.delete(k)}
+ else if(e.o==='R'){if(Number.isInteger(e.L))rails.set(k,{L:e.L,d:e.d?1:0})}
+ else if(e.o==='r')rails.delete(k);
+ else if(e.o==='W'){if(Number.isInteger(e.L))wheels.set(k,{L:e.L})}
+ else if(e.o==='w')wheels.delete(k);
+ else if(e.o==='Q'){const c=cartClean(e.c,i,j);if(c){const o=carts.get(c.id);if(!(o&&o.v>c.v)&&!((cartGone.get(c.id)||0)>=c.v)){
+   if(o){const di=c.i-o.i,dj=c.j-o.j;if(Math.abs(di)+Math.abs(dj)===1){c.mv={di,dj,t:0};const a=Math.floor(pl.x)-o.i,b=Math.floor(pl.y)-o.j;if(a>=0&&b>=0&&a<o.w&&b<o.h&&pl.z>=cartTop(o,a+b*o.w)-.2){if(!riderMv)riderMv={di,dj,left:1};else if(riderMv.di===di&&riderMv.dj===dj)riderMv.left+=1}}/* still catching up from the last square: carry on */else if(!di&&!dj&&o.mv)c.mv=o.mv}/* it rolled one square: slide it there */
+   carts.set(c.id,c);cartsDirty=true}}}
+ else if(e.o==='q'){if(typeof e.id==='string'){const o=carts.get(e.id),v=+e.v||0;if(o&&o.v<=v){carts.delete(e.id);cartsDirty=true}cartGone.set(e.id,Math.max(cartGone.get(e.id)||0,v))}}
+ else if(e.o==='K'){if(e.f&&Array.isArray(e.f.s))furnInv.set(typeof e.cart==='string'?'cart:'+e.cart.slice(0,44):k,furnClean(e.f))}/* what's in a furnace */
  else if(e.o==='H'){if(!chests.has(k))chests.set(k,{L:Number.isInteger(e.L)?e.L:null,items:new Array(CHEST_N).fill(null)})}
  else if(e.o==='h')chests.delete(k);
  else if(e.o==='B'){beds.set(k,{d:e.d?1:0,L:Number.isInteger(e.L)?e.L:t.l})}
@@ -1114,9 +1150,13 @@ function snowTick(){if(!cur||TESTW)return;
  else if(snowUp&&!blizOn&&dayNum()>(cur.snowDay||0)&&nightAmt()===0){setSnowUp(false);toast('The fresh snow has melted')}}
 function unsnow(i,j){const k=i+','+j,t=tile(i,j);if(!t.sl)return false;snowGone.add(k);if(cur)cur.snowGone=[...snowGone];tiles.delete(k);TN.delete(i*131072+j);editVer++;lastMini='';return true}
 function doEdit(e){/* building on fresh snow: the snow goes and your thing sits where it was */
- if(e.i!==undefined&&e.j!==undefined&&e.o!=='d'){const t=tile(e.i,e.j);if(t.sl){const top=t.l;unsnow(e.i,e.j);if(e.L!==undefined&&e.L>=top-1)e.L--}}
+ if(e.i!==undefined&&e.j!==undefined&&e.o!=='d'&&!'QqWw'.includes(e.o)){const t=tile(e.i,e.j);if(t.sl){const top=t.l;unsnow(e.i,e.j);if(e.L!==undefined&&e.L>=top-1)e.L--}}
+ if((e.o==='p'||e.o==='a'||e.o==='f')&&rails.size){const r=rails.get(e.i+','+e.j);if(r&&(e.o==='p'||e.L>=r.L)){const re={o:'r',i:e.i,j:e.j};applyEdit(re);netEdit(re);give('rail',1)}}/* a block put where a rail is: the rail pops off into your bag */
+ if((e.o==='p'||e.o==='a'||e.o==='f')&&wheels.size){const w=wheels.get(e.i+','+e.j);if(w&&(e.o==='p'||e.L>=w.L)){const we={o:'w',i:e.i,j:e.j};applyEdit(we);netEdit(we);give('wheel',1)}}/* same for a wheel */
  applyEdit(e);netEdit(e)}/* netEdit sends it to the server when you're on one */
-function dig(i,j){
+function dig(i,j){if(carts.size&&cartAt(i,j)){toast('A cart is in the way');return}
+ if(wheels.has(i+','+j)){doEdit({o:'w',i,j});give('wheel',1)}
+ if(rails.has(i+','+j)){doEdit({o:'r',i,j});give('rail',1)}/* a rail on top comes off first */
  const t=tile(i,j);if(t.sl){give('snow',1);unsnow(i,j);burst(i,j,-(tile(i,j).l+1)*K+8,12);toast('Dug down');saveProgress();return}/* fresh snow: just the snow */give(dropOf(matOf(i,j,t.l-1)),1);doEdit({o:'d',i,j});
  burst(i,j,-(tile(i,j).l+1)*K+8,12);toast('Dug down');saveProgress()}
 function cut(i,j,L){
@@ -1133,7 +1173,7 @@ function fill(i,j,L){if(TEST()){toast('You can\'t build in the test world');retu
  burst(i,j,-(L+.5)*K,12);toast('Filled in');sfx('place');saveProgress()}
 /* right click on the side of a wall: add a block right next to it, on the same layer you pointed at.
    If that spot is up in the air, the block floats with open air underneath (so you can build window frames). */
-function addAt(i,j,L){if(TEST()){toast('You can\'t build in the test world');return}
+function addAt(i,j,L){if(TEST()){toast('You can\'t build in the test world');return}if(carts.size&&cartAt(i,j)){toast('A cart is in the way');return}
  const t=tile(i,j);
  if(L<t.l){if(cutAt(i,j,L))fill(i,j,L);return}/* already a block there */
  if(L>=BUILD_TOP){toast('Too high to build');return}
@@ -1143,7 +1183,7 @@ function addAt(i,j,L){if(TEST()){toast('You can\'t build in the test world');ret
  burst(i,j,-(L+.5)*K,12);toast('Block placed');sfx('place');saveProgress()}
 /* the spot a right click on h would build in (same rules as the right click itself), or null */
 function buildTarget(h){if(!h||h.tree||h.near||TEST()||mineHeld||!inReach(h))return null;
- const s=inv[HOT0+sel];if(ok(s)&&!(s.id==='snow'||s.id==='stone'||s.id==='ice'||s.id==='wood'||s.id==='mvraw'||s.id==='mv'||s.id==='clay'||s.id==='brick'||s.id==='planks'||s.id==='isofrost'))return null;/* holding food, a fire...: right click does something else */
+ const s=inv[HOT0+sel];if(ok(s)&&!BLOCK_IDS.includes(s.id))return null;/* holding food, a fire...: right click does something else */
  const t=tile(h.i,h.j);
  if(h.face==='top'){if(h.L>=t.l-1){if(objAt(h.i,h.j)||fires.has(h.i+','+h.j)||furnAt(h.i,h.j))return null;const L=buildOff>0?t.l+buildOff:t.l;return L>=BUILD_TOP?null:{i:h.i,j:h.j,L,g:t.l}}
   return meIn(h.i,h.j)&&h.L+1>=pl.z-.5&&h.L+1<pl.z+2.5?null:{i:h.i,j:h.j,L:h.L+1,g:h.L+1}}
@@ -1158,7 +1198,7 @@ function ghostBlock(b){const X=(b.i-b.j)*16,Y=(b.i+b.j)*8,Yv=Y-(b.L+1)*K;
  if(b.L>b.g){const Yg=Y-b.g*K;ctx.moveTo(X+.5,Yv+16.5+K);ctx.lineTo(X+.5,Yg+8.5)}/* floating: a line down to what's under it */
  ctx.stroke()}
 function placeUnder(){if(TEST()){toast('You can\'t build in the test world');return}if(!buildOK())return;
- const i=Math.floor(pl.x),j=Math.floor(pl.y),t=tile(i,j),L=Math.round(pl.z);
+ const i=Math.floor(pl.x),j=Math.floor(pl.y),t=tile(i,j),L=Math.round(pl.z);if(carts.size&&cartAt(i,j)){toast('A cart is in the way');return}
  if(L>=t.l&&(fires.has(i+','+j)||objAt(i,j))){toast('Something is in the way');return}/* a tree or fire up on the surface doesn't matter in a tunnel */
  if(L>=BUILD_TOP){toast('Too high to build');return}
  if(L>=t.l){/* out in the open: stack it on top of the column; you land on it */doEdit({o:'p',i,j,m:useBlock()});pl.z=tile(i,j).l;pl.h=0;pl.vz=0}
@@ -1166,7 +1206,7 @@ function placeUnder(){if(TEST()){toast('You can\'t build in the test world');ret
   if(solid(i,j,L+1)||solid(i,j,L+2)){toast('No room above you');return}
   doEdit({o:'f',i,j,L,m:useBlock()});pl.z=L+1;pl.h=0;pl.vz=0}
  burst(i,j,-L*K,12);toast('Block placed under you');sfx('place');saveProgress()}
-function place(i,j){if(TEST()){toast('You can\'t build in the test world');return}
+function place(i,j){if(TEST()){toast('You can\'t build in the test world');return}if(carts.size&&cartAt(i,j)){toast('A cart is in the way');return}
  const t=tile(i,j),k=i+','+j;
  if(fires.has(k)){toast('A campfire is in the way');return}
  if(furnAt(i,j)){toast('A furnace is in the way');return}
@@ -1349,7 +1389,7 @@ function draw(){
  lastOX=ox;lastOY=oy;
  UG=undergroundCut();/* underground: everything above your head goes see-through */
  if(UG!==null){ctx.fillStyle='#0d1218';ctx.fillRect(0,0,W,H)}/* underground: the dark where you can't see */
- hov=ptr.on&&!menuOpen?pickAt(ptr.x-ox,ptr.y-oy):null;
+ hov=ptr.on&&!menuOpen?pickAt(ptr.x-ox,ptr.y-oy):null;hovCart=ptr.on&&!menuOpen&&carts.size?cartAtPt(ptr.x-ox,ptr.y-oy):null;if(hovCart)hov=null;/* pointing at a cart: it's what you're looking at, not the ground behind it */
  ctx.translate(ox,oy);
  const ci=Math.floor(pl.x),cj=Math.floor(pl.y),R=30,items=[];fireLights=[];
  /* the same for animals and other players: the squares around them that aren't higher than their feet get drawn before them */
@@ -1364,14 +1404,16 @@ function draw(){
   items.push([tk,0,i,j,X,Y]);const o=objAt(i,j);if(o)items.push([i+j+.999,1,i,j,X,Y,o]);
   if(fires.has(i+','+j)){items.push([i+j+.998,5,i,j,X,Y]);if(fireLit(i,j))fireLights.push([X+ox,Y-fireLayer(i,j)*K+oy+4])}
   if(chests.has(i+','+j))items.push([i+j+.997,8,i,j,X,Y]);
+  if(rails.size&&rails.has(i+','+j)){items.push([i+j+.02,12,i,j,X,Y]);items.push([i+j+1.01,13,i,j,X,Y])}/* the end of a rail reaches over the next square: drawn again after that square's ground */
   if(drops.has(i+','+j))items.push([i+j+.5,9,i,j,X,Y]);
   if(beds.has(i+','+j))items.push([i+j+.997,10,i,j,X,Y]);
   if(furnaces.has(i+','+j)){items.push([i+j+.997,7,i,j,X,Y]);fireLights.push([X-8+ox,Y-furnLayer(i,j)*K+4+oy])}}
+ if(carts.size||wheels.size)cartItems(items,ci,cj,R);
  items.push([pl.x+pl.y-.501,3],[pl.x+pl.y-.5,2]);/* -.5: blocks right next to you in front (like tunnel walls) count as in front */
  for(const p of pens)items.push([p.x+p.y-.5,4,p]);
  for(const o of others.values())items.push([o.x+o.y-.5,6,o]);
  items.sort((a,b)=>a[0]-b[0]);
- curBT=hov?buildTarget(hov):null;
+ curBT=hov?buildTarget(hov):null;if(curBT&&carts.size&&(cartAt(curBT.i,curBT.j)||(ptr.on&&cartAtPt(ptr.x-ox,ptr.y-oy))))curBT=null;/* pointing at a cart: no block outline behind it */
  const pIdx=items.findIndex(it=>it[1]===2),fadeSet0=pIdx>=0&&UG===null&&!menuOpen?findCover(items,pIdx,P,pz+pl.h):new Set();coverT=fadeSet0.size?coverT+1/60:0;const fadeSet=coverT>=.15?fadeSet0:new Set();fadeCount=fadeSet.size;
  fadeKeys=new Set();for(const it of fadeSet)if(it[1]===0||it[1]===1)fadeKeys.add(it[2]+','+it[3]);
  for(const it of items){
@@ -1385,6 +1427,10 @@ function draw(){
   else if(it[1]===8)drawChest(it[2],it[3],it[4],it[5]);
   else if(it[1]===9)drawDrops(it[2],it[3],it[4],it[5]);
   else if(it[1]===10)drawBed(it[2],it[3],it[4],it[5]);
+  else if(it[1]===12)drawRail(it[2],it[3],it[4],it[5]);
+  else if(it[1]===13)drawRail(it[2],it[3],it[4],it[5],true);
+  else if(it[1]===14)drawCartCell(it[2],it[3],it[4],it[5]);
+  else if(it[1]===15)drawLooseWheel(it[2],it[3],it[4],it[5]);
   else if(it[1]===3){parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life*2.2);ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),2,2)});ctx.globalAlpha=1}
   else{const sy=P.y-pz,py=sy-pl.h;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(P.x,sy,5,2.5,0,0,7);ctx.fill();
    const bob=pl.moving?-Math.abs(Math.sin(pl.anim*Math.PI/2))*1.2:0,img=sprite(pl.dir==='left'?'right':pl.dir,pl.moving?CYCLE[Math.floor(pl.anim)%4]:0);
@@ -1399,6 +1445,10 @@ function draw(){
 
  if(hurtFlash>0){hurtFlash=Math.max(0,hurtFlash-1/60);ctx.fillStyle='rgba(200,0,0,'+(hurtFlash*.6).toFixed(3)+')';ctx.fillRect(0,0,W,H)}
  /* outline the block face (or tree) under the pointer */
+ if(hovCart){const [c,q]=hovCart,[a,b]=cellAB(c,q),[oi,oj]=cartOff(c),fi=c.i+a+oi,fj=c.j+b+oj,X=(fi-fj)*16,Y=(fi+fj)*8,Yt=Y-cartTop(c,q)*K,Yb=Y-c.L*K+16;
+  ctx.strokeStyle=cartNear(c,q)?'#1b3d8f':'#6f8fb8';ctx.lineWidth=1;ctx.beginPath();/* the outline of that square of the cart, from its top down to the rail */
+  ctx.moveTo(X+.5,Yt+.5);ctx.lineTo(X+16.5,Yt+8.5);ctx.lineTo(X+16.5,Yb-7.5);ctx.lineTo(X+.5,Yb+.5);ctx.lineTo(X-15.5,Yb-7.5);ctx.lineTo(X-15.5,Yt+8.5);ctx.closePath();
+  ctx.moveTo(X-15.5,Yt+8.5);ctx.lineTo(X+.5,Yt+16.5);ctx.lineTo(X+16.5,Yt+8.5);ctx.moveTo(X+.5,Yt+16.5);ctx.lineTo(X+.5,Yb+.5);ctx.stroke()}
  if(hov&&hov.tree){const X=hov.X;let q;
   if(hov.tree){const Y=hov.Yt;q=[[X,Y],[X+16,Y+8],[X,Y+16],[X-16,Y+8]]}
   else{const Yv=hov.Y-(hov.L+1)*K;
@@ -1462,7 +1512,7 @@ const wmUp=()=>{WM.drag=null;wmc.classList.remove('drag')};wmc.addEventListener(
 wmc.addEventListener('wheel',e=>{e.preventDefault();wmZoom(e.deltaY>0?1:-1)},{passive:false});
 /* while the map is open, the keys move the map instead of you */
 addEventListener('keydown',e=>{if(!mapOpen)return;const k=e.key.toLowerCase();e.stopImmediatePropagation();
- if(k==='escape'||k==='enter'||k==='tab'){e.preventDefault();closeMap();return}
+ if(k==='escape'||k==='enter'||k==='tab'||k===BINDS.k.map){e.preventDefault();closeMap();return}
  if(k==='+'||k==='='){wmZoom(-1);e.preventDefault();return}if(k==='-'||k==='_'){wmZoom(1);e.preventDefault();return}
  if(k==='f'){WM.cx=pl.x;WM.cy=pl.y;return}
  if(['arrowleft','arrowright','arrowup','arrowdown','w','a','s','d'].includes(k)){WM.keys[k]=true;e.preventDefault()}},true);
@@ -1506,7 +1556,7 @@ const INVIMG=new Image();INVIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEU
 const SLOTS=[];for(let r=0;r<10;r++)for(let c=0;c<7;c++)SLOTS.push([6+c*18,6+r*18]);
 for(let r=0;r<10;r++)for(let c=0;c<3;c++)SLOTS.push([142+c*18,6+r*18]);
 const STACK=32;
-const ITEMS={bed:'Bed',chest:'Chest',isofrost:'Isofrost',planks:'Planks',snow:'Snow block',stone:'Stone block',ice:'Ice block',wood:'Wood',mvraw:'Mervanum ore',rod:'Fishing rod',furnace:'Furnace',pick_stone:'Stone pickaxe',pick_mv:'Mervanum pickaxe',sword_stone:'Stone sword',sword_mv:'Mervanum sword',clay:'Clay',brick:'Brick',mvchunk:'Raw mervanum',ingot:'Mervanum ingot',mv:'Mervanum block',meat:'Raw meat',fish:'Raw fish',fire:'Campfire'};
+const ITEMS={bed:'Bed',chest:'Chest',isofrost:'Isofrost',planks:'Planks',snow:'Snow block',stone:'Stone block',ice:'Ice block',wood:'Wood',mvraw:'Mervanum ore',rod:'Fishing rod',furnace:'Furnace',pick_stone:'Stone pickaxe',pick_mv:'Mervanum pickaxe',sword_stone:'Stone sword',sword_mv:'Mervanum sword',clay:'Clay',brick:'Brick',mvchunk:'Raw mervanum',ingot:'Mervanum ingot',mv:'Mervanum block',coalore:'Coal ore',coal:'Coal',ironore:'Iron ore',ironraw:'Raw iron',ironingot:'Iron ingot',rail:'Rail',wheel:'Wheel',iron:'Iron block',meat:'Raw meat',fish:'Raw fish',fire:'Campfire'};
 const LOG=new Image();LOG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAGCAYAAADKfB7nAAAAXUlEQVR4XmNkgID/UJpUwMgI0hykKsSgKCZAUHPv0XsMT1dVMWzfcIjBM8COQTqsjYEFpuv+qw8EDYABkGaQISDARLQuHADuAmK8wHD7HdgYmBcYlh1hAIUBRYEIAL9sGED0b4XqAAAAAElFTkSuQmCC";/* Kenji's log art, cut to the log and shrunk to 16x6 */
 /* Kenji's raw meat art (6x6), drawn 2x in the slots */
 const MEAT=new Image();MEAT.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGCAYAAADgzO9IAAAAPklEQVR4XmNkYGBg6Aqw+w+iQaBswyFGEM0IErR/8AsmznBQgQ0syQQXQQMYEiDdIFOYQNpA2tEB2CJsDgAA07YWClJ03eAAAAAASUVORK5CYII=";
@@ -1529,7 +1579,7 @@ function toHotbar(id){let q=-1;for(let k=0;k<HOTN;k++)if(ok(inv[HOT0+k])&&inv[HO
 const count=id=>inv.reduce((a,s)=>a+(ok(s)&&s.id===id?s.n:0),0);
 function take(id){if(CREATIVE)return true;/* creative: nothing gets used up */for(let q=inv.length-1;q>=0;q--){const s=inv[q];if(ok(s)&&s.id===id){if(--s.n<=0)inv[q]=null;return true}}return false}
 /* placing or filling uses a snow block, or a stone one if you have no snow */
-const BLOCK_IDS=['snow','stone','ice','wood','mvraw','mv','clay','brick','planks','isofrost'];
+const BLOCK_IDS=['snow','stone','ice','wood','mvraw','mv','clay','brick','planks','isofrost','coalore','ironore','iron'];
 /* can you build right now? You need a block picked in your hotbar, or an empty hand and some snow or stone in your bag.
    Holding anything else (a furnace, a pickaxe, food...) never puts down a snow block */
 function buildOK(){const s=inv[HOT0+sel];if(ok(s))return BLOCK_IDS.includes(s.id)||(toast(ITEMS[s.id]?'You can\'t build with '+ITEMS[s.id].toLowerCase()+'. Pick a block in your hotbar':'Pick a block in your hotbar'),false);
@@ -1537,7 +1587,7 @@ function buildOK(){const s=inv[HOT0+sel];if(ok(s))return BLOCK_IDS.includes(s.id
  const q=[...Array(HOTN).keys()].find(k=>ok(inv[HOT0+k])&&(inv[HOT0+k].id==='furnace'||inv[HOT0+k].id==='fire'));
  toast(q!=null?'To put down your '+ITEMS[inv[HOT0+q].id].toLowerCase()+', pick it in your hotbar (press '+(q+1)+')':'You have no blocks. Dig some snow first');return false}
 function useBlock(){/* uses the block picked in your hotbar; with an empty hand, snow then stone from the bag */
- const s=inv[HOT0+sel];if(ok(s)&&(s.id==='snow'||s.id==='stone'||s.id==='ice'||s.id==='wood'||s.id==='mvraw'||s.id==='mv'||s.id==='clay'||s.id==='brick'||s.id==='planks'||s.id==='isofrost')){const m=s.id;if(!CREATIVE&&--s.n<=0)inv[HOT0+sel]=null;if(invOpen)drawInv();return m}
+ const s=inv[HOT0+sel];if(ok(s)&&BLOCK_IDS.includes(s.id)){const m=s.id;if(!CREATIVE&&--s.n<=0)inv[HOT0+sel]=null;if(invOpen)drawInv();return m}
  if(take('snow'))return 'snow';if(take('stone'))return 'stone';return null}
 /* block icons (snow, stone, ice): a little block built from the game's own top and side pictures, made once and shrunk to 16x16 */
 const BICON={};
@@ -1556,18 +1606,29 @@ function blockIcon(id){if(BICON[id])return BICON[id];if(!SPR)return null;
 function mvIcon(id){if(BICON[id])return BICON[id];const t=MVTEX[id];if(!MV[t[0]])return null;return BICON[id]=MV[t[0]]}/* the top picture, flat and full size */
 /* Kenji's raw mervanum and mervanum ingot art (10x10). Mining mervanum ore gives raw mervanum */
 const MVCHUNK=new Image();MVCHUNK.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAfElEQVR42m2QsQ2EMBAEZ90DEZJTF4BEASTUTAt0QIpERBFH8P+Wvc9Gq9No9+7ANa/BvIaPk0MaRjSMOJwcilyIXP7g1EI/6Tw+Zloq3FVHLhVqPYDaSp0HkUufCsR92TEOfPftqj3Nk1V/Ny2v+8V9wb5J3aPftG8CeACQMTwaLGmatQAAAABJRU5ErkJggg==";const INGOT=new Image();INGOT.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAlUlEQVR42nWOsQ2DMBBF30es4MpS2gyAxAA0FN6CwdiCgoYBIjEALRKVh7gUJA4yzq++7p7eHZTS9kbb23VUlyA5jz2eAMZrFkD1D9K+Ief5muscuqXpAKxOPzUd7FuyfU7DuiDn0dWUlnDC8UDOY9OoSs5j8UimEgRQ2TRKzsO6JFsOAfxKGMzicfYMukVhMIXBSrs3fJdGc+I3IIgAAAAASUVORK5CYII=";
-const dropOf=m=>m==='mvraw'?'mvchunk':m;
+const dropOf=m=>m==='mvraw'?'mvchunk':m==='coalore'?'coal':m==='ironore'?'ironraw':m;/* coal ore gives coal, iron ore gives raw iron */
+/* Kenji's coal, raw iron and iron ingot (10x10 each) */
+const COALIMG=new Image();COALIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAdUlEQVR4XmNgQAMZhVX/QRhdnAlZAKRARlyE4eiBfWA2shxcIUwRDKArZgRJwBStXLmKITw8DMXWJy/fMMzob2NEsRoEQIqxASZ0K9EByM0gNSzIEsjWwkyGicGtxmUlTBzuGZAvQQCXZ8AKYT7H5gmQj0HiAL8XOjwh8Kn7AAAAAElFTkSuQmCC";const IRONINGOT=new Image();IRONINGOT.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAaUlEQVR4XmNgwAJaOvr+gzA2OTgAKdh2+jwYIytmQtYFkjBydoQLgdgwxYwwUXRFyODc3v0QEwkpApnMRIwiL1NDRiaQapDR6AAkBpIDKQLJMYEY6IrRFYEA3DOg4ICZjGwSVgALP2ySAG11Rkaa5B5kAAAAAElFTkSuQmCC";const IRONRAW=new Image();IRONRAW.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAdklEQVR4XmNgQAMZhVX/QRhdnAVZAKRARlyEwcjZEST8f0Z/GyNMngnGgCmCAb+oULAYjA/WgWzSub37UWx98vINA8hkuIkwALUWAzChW4kOQG4GqUHxDLK1MJNhYnCrcVkJE4d7BuRLEMDlGXg4YQtkEICFJQAcGTU6p8pKoAAAAABJRU5ErkJggg==";
+/* Kenji's rail: his top, side and end pieces put together the way his example shows (18x11), shaded like a block
+   (one copy shaded for running along X, one for running along Y). One rail per square, down the middle */
+const RAILIMG=new Image();RAILIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAALCAYAAAByF90EAAAAdUlEQVR4XmNkYGBg2Hb6/H8QDQJepoaMMDYpgHHxtl3/hUVFMfSQaiATyIS3r1+DMTIAuRLZpYQA2BsgVyErJMeFKOFBiYFYA5YcA/HGECkGEhXVxBhIlEEwgMvA65cvkWYQNgNfvXhOKGUQBiAX9s5bCE46AC42OPIUJiWuAAAAAElFTkSuQmCC";const RAILN0=new Image();RAILN0.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAALCAYAAAByF90EAAAAbklEQVR4XmNkYGBg2Hb6/H8QDQJepoaMMDYpgHHxtl3/hUVFMfSQaiATyIS3r1+DMTIAuRLZpYQA2BsgVyErJMeFKOFBiYFYA5YcA/HGECkGEhXVxBhIlEEwgMtAUFIhySBsBsZ6uZFlBgpAdiEAgioykcaZl/8AAAAASUVORK5CYII=";const RAILN1=new Image();RAILN1.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAALCAYAAAByF90EAAAAbklEQVR4XmNkYGBg2Hb6/H8QDQJepoaMMDYpgLF33sL/mrp6GHpINZAJZML1y5fAGBmAXInsUkIA7A2Qq5AVkuNClPCgxECsAUuOgXhjiBQDiYpqYgwkyiAYwGUgKKmQZBA2A4uT4skyAwUguxAA9/oxvNXhAEcAAAAASUVORK5CYII=";/* without the end, for joining onto the next rail */
+const RAILIMG1=new Image();RAILIMG1.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAALCAYAAAByF90EAAAAdUlEQVR4XmNkYGBg2Hb6/H8QDQJepoaMMDYpgLF33sL/mrp6GHpINZAJZML1y5fAGBmAXInsUkIA7A2Qq5AVkuNClPCgxECsAUuOgXhjiBQDiYpqYgwkyiAYwGXg29evSTMIm4FiEpKEUgZhAHLh4m27wEkHAPViNfJxcM9SAAAAAElFTkSuQmCC";
 function icon(id,x,y,c=ictx){/* item pictures come from your own art, scaled down */
  if(id==='bed'&&BEDIMG.complete){c.imageSmoothingEnabled=false;c.drawImage(BEDIMG,x,y+4,16,8);return}
  if(id==='chest'&&CHESTIMG.complete){c.imageSmoothingEnabled=false;c.drawImage(CHESTIMG,x,y+1,16,14);return}
  if(id==='mvchunk'&&MVCHUNK.complete){c.drawImage(MVCHUNK,x+3,y+3);return}
  if(id==='ingot'&&INGOT.complete){c.drawImage(INGOT,x+3,y+3);return}
+ if(id==='ironingot'&&IRONINGOT.complete){c.drawImage(IRONINGOT,x+3,y+3);return}
+ if(id==='coal'&&COALIMG.complete){c.drawImage(COALIMG,x+3,y+3);return}
+ if(id==='ironraw'&&IRONRAW.complete){c.drawImage(IRONRAW,x+3,y+3);return}
+ if(id==='rail'&&RAILIMG.complete){c.drawImage(RAILIMG,x,y+2);return}
+ if(id==='wheel'){const w=wheelImg();if(w){c.drawImage(w,x+4,y+3);return}}
  if((id==='mvraw'||id==='mv')&&mvIcon(id)){c.drawImage(BICON[id],x,y,16,16);return}
  if(id==='snow'&&blockIcon('snow'))c.drawImage(BICON.snow,x,y,16,16);
  else if(id==='wood'&&LOG.complete)c.drawImage(LOG,x,y+5);
  else if(PICKI[id]){if(PICKI[id].complete)c.drawImage(PICKI[id],x,y)}
  else if(id==='clay'){if(!BICON.clay){const cc=document.createElement('canvas');cc.width=cc.height=16;const g=cc.getContext('2d');const P=(col,pts)=>{g.fillStyle=col;g.beginPath();g.moveTo(pts[0],pts[1]);for(let k=2;k<pts.length;k+=2)g.lineTo(pts[k],pts[k+1]);g.closePath();g.fill()};P(CLAYC.T,[8,1,15,4.5,8,8,1,4.5]);P(CLAYC.L,[1,4.5,8,8,8,15,1,11.5]);P(CLAYC.R,[8,8,15,4.5,15,11.5,8,15]);BICON.clay=cc}c.drawImage(BICON.clay,x,y)}
- else if((id==='brick'||id==='planks'||id==='isofrost')&&BLOCKART[id]){c.save();c.imageSmoothingEnabled=false;c.drawImage(BLOCKART[id].full,x,y+2,16,11);c.restore()}/* his block, half size */
+ else if((id==='brick'||id==='planks'||id==='isofrost'||id==='coalore'||id==='ironore'||id==='iron')&&BLOCKART[id]){c.save();c.imageSmoothingEnabled=false;c.drawImage(BLOCKART[id].full,x,y+2,16,11);c.restore()}/* his block, half size */
  else if(id==='brick'&&BRICKI.complete)c.drawImage(BRICKI,x,y)
  else if(id==='furnace'&&furnIcon()){c.drawImage(BICON.furnace,x,y,16,16)}
  else if(id==='rod'&&LOG.complete){/* fishing rod: your log art, tipped on its side (until you draw a rod) */for(let k=0;k<14;k++)c.drawImage(LOG,k+1,2,1,2,x+1+k,y+13-k,1,2)}/* a diagonal stick made of 1-pixel slices of your log, no stretching */
@@ -1586,24 +1647,25 @@ function drawInv(){ictx.clearRect(0,0,200,190);ictx.imageSmoothingEnabled=false;
  if(held_&&invMouse){icon(held_.id,Math.round(invMouse.x-8),Math.round(invMouse.y-8));num(held_.n,Math.round(invMouse.x-8),Math.round(invMouse.y-8))}
  const s=hq>=0?inv[hq]:null;
  if(ok(s)&&!held_&&invMouse&&invMouse.cx!=null&&document.getElementById('craft').hidden){invtip.textContent=ITEMS[s.id]+(s.n>1?' x'+s.n:'');invtip.style.display='inline-block';invtip.style.left=(invMouse.cx+14)+'px';invtip.style.top=(invMouse.cy+10)+'px'}
- else invtip.style.display='none'}
-function fitInv(){const s=Math.max(1,Math.floor(Math.min(innerWidth*.94/200,innerHeight*.9/190)));icv.style.width=200*s+'px';icv.style.height=190*s+'px'}
+ else if(!storeMouse)invtip.style.display='none';drawStore()}
+function fitInv(){const extra=(typeof SSLOTS!=='undefined'&&SSLOTS.length)?stc.height+4:0,s=Math.max(1,Math.floor(Math.min(innerWidth*.94/200,innerHeight*.9/(190+extra))));icv.style.width=200*s+'px';icv.style.height=190*s+'px';if(extra){stc.style.width=200*s+'px';stc.style.height=stc.height*s+'px'}}
 addEventListener('resize',fitInv);
-function openInv(){if(!cur||menuOpen)return;invOpen=true;for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;fitInv();invwrap.classList.add('open');drawInv()}
-function closeInv(){if(!invOpen)return;closeCraft();if(held_){give(held_.id,held_.n,true);held_=null}invOpen=false;invMouse=null;hotMouse=null;invwrap.classList.remove('open');invtip.style.display='none';saveProgress();cv.focus()}
+function openInv(){if(!cur||menuOpen)return;invOpen=true;for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;storePick();storeLayout();fitInv();invwrap.classList.add('open');drawInv()}
+function closeInv(){if(!invOpen)return;closeCraft();if(held_){give(held_.id,held_.n,true);held_=null}invOpen=false;invMouse=null;hotMouse=null;invwrap.classList.remove('open');invtip.style.display='none';storeC=storeF=null;storeMouse=null;stc.hidden=true;saveProgress();cv.focus()}
 INVIMG.onload=()=>{if(invOpen)drawInv()};
 function invXY(e){const r=icv.getBoundingClientRect();return{x:(e.clientX-r.left)*200/r.width,y:(e.clientY-r.top)*190/r.height,cx:e.clientX,cy:e.clientY}}
-icv.addEventListener('pointermove',e=>{invMouse=invXY(e);drawInv()});
+icv.addEventListener('pointermove',e=>{invMouse=invXY(e);storeMouse=null;drawInv()});
 icv.addEventListener('pointerleave',()=>{invMouse=null;drawInv()});
 icv.addEventListener('contextmenu',e=>e.preventDefault());
 /* left click: pick up / put down / swap a stack. Right click: pick up half, or put down one */
 icv.addEventListener('pointerdown',e=>{e.preventDefault();invMouse=invXY(e);const q=slotAt(invMouse.x,invMouse.y);
  /* clicking your wood (with nothing in your hand) shows what you can make from it */
+ if(q>=0&&e.shiftKey&&!held_&&SSLOTS.length&&storeShiftIn(q)){closeCraft();drawInv();return}/* shift+click: straight into the chest or furnace */
  if(q>=0&&e.button===0&&!held_&&ok(inv[q])&&recipesOf(inv[q].id).length){openCraft(q,e.clientX,e.clientY);return}
  closeCraft();if(q>=0)slotClick(q,e.button===2);drawInv()});
 /* what you can make: click the item in your bag */
 const RECIPE={planks:[{out:'chest',n:8,what:'planks',msg:'Made a chest'},{out:'bed',n:6,what:'planks',msg:'Made a bed'}],wood:[{out:'planks',n:1,make:4,what:'wood',msg:'Made 4 planks'},{out:'fire',n:3,what:'wood',msg:'Made a campfire'},{out:'rod',n:2,what:'wood',msg:'Made a fishing rod'}],
- stone:[{out:'pick_stone',n:3,what:'stone',also:[{id:'wood',n:2}],msg:'Made a stone pickaxe'},{out:'sword_stone',n:2,what:'stone',also:[{id:'wood',n:1}],msg:'Made a stone sword'}],clay:{out:'brick',n:1,what:'clay',msg:'Baked a brick',heat:true},brick:{out:'furnace',n:8,what:'bricks',msg:'Made a furnace'},mvchunk:{out:'ingot',n:1,what:'raw mervanum',msg:'Smelted a mervanum ingot',furnace:true},ingot:[{out:'mv',n:3,what:'mervanum ingots',msg:'Made a mervanum block'},{out:'pick_mv',n:3,what:'mervanum ingots',also:[{id:'wood',n:2}],msg:'Made a mervanum pickaxe'},{out:'sword_mv',n:2,what:'mervanum ingots',also:[{id:'wood',n:1}],msg:'Made a mervanum sword'}]};
+ stone:[{out:'pick_stone',n:3,what:'stone',also:[{id:'wood',n:2}],msg:'Made a stone pickaxe'},{out:'sword_stone',n:2,what:'stone',also:[{id:'wood',n:1}],msg:'Made a stone sword'}],clay:{out:'brick',n:1,what:'clay',msg:'Baked a brick',heat:true},brick:{out:'furnace',n:8,what:'bricks',msg:'Made a furnace'},mv:{out:'ingot',n:1,make:3,what:'mervanum block',msg:'Got 3 mervanum ingots back'},iron:{out:'ironingot',n:1,make:3,what:'iron block',msg:'Got 3 iron ingots back'},ironingot:[{out:'iron',n:3,what:'iron ingots',msg:'Made an iron block'},{out:'rail',n:1,make:4,what:'iron ingot',msg:'Made 4 rails'},{out:'wheel',n:1,make:2,what:'iron ingot',msg:'Made 2 wheels'}],coal:{out:'fire',n:1,what:'coal',also:[{id:'wood',n:1}],msg:'Made a campfire'},ingot:[{out:'mv',n:3,what:'mervanum ingots',msg:'Made a mervanum block'},{out:'pick_mv',n:3,what:'mervanum ingots',also:[{id:'wood',n:2}],msg:'Made a mervanum pickaxe'},{out:'sword_mv',n:2,what:'mervanum ingots',also:[{id:'wood',n:1}],msg:'Made a mervanum sword'}]};
 let craftSlot=-1;
 const recipesOf=id=>RECIPE[id]?[].concat(RECIPE[id]):[];
 function openCraft(q,cx,cy){craftSlot=q;invtip.style.display='none';const id=inv[q].id,RS_=recipesOf(id),box=document.getElementById('craft'),have=count(id);
@@ -1623,7 +1685,7 @@ const nearOk=R=>(!R.fire||nearFire())&&(!R.furnace||nearFurnace())&&(!R.heat||ne
 const canMake=(id,R)=>count(id)>=R.n&&(R.also||[]).every(a=>count(a.id)>=a.n)&&nearOk(R);
 const alsoTxt=R=>(R.also||[]).map(a=>' + '+a.n+' '+(ITEMS[a.id]||a.id).toLowerCase()).join('');
 function makeIt(id,R){if(!canMake(id,R))return false;for(let n=0;n<R.n;n++)take(id);for(const a of R.also||[])for(let n=0;n<a.n;n++)take(a.id);give(R.out,R.make||1);
- const hb=(R.out==='fire'||R.out==='furnace'||R.out==='chest'||R.out==='bed'||R.out==='rod'||PICK_SPEED[R.out])&&toHotbar(R.out);/* things you place or use go straight into your hotbar, picked */
+ const hb=(R.out==='fire'||R.out==='furnace'||R.out==='chest'||R.out==='bed'||R.out==='rod'||R.out==='rail'||R.out==='wheel'||PICK_SPEED[R.out])&&toHotbar(R.out);/* things you place or use go straight into your hotbar, picked */
  toast(R.msg+(hb?' (picked in your hotbar)':''));sfx('craft');
  /* the crafting box stays open (with the new counts) so you can keep making things */
  const q=craftSlot;if(q>=0&&ok(inv[q])&&inv[q].id===id)openCraft(q,craftXY[0],craftXY[1]);else{const q2=inv.findIndex(x=>ok(x)&&x.id===id);if(q2>=0&&!document.getElementById('craft').hidden)openCraft(q2,craftXY[0],craftXY[1]);else closeCraft()}
@@ -1931,6 +1993,8 @@ function placeFurnace(h){if(TEST()){toast('You can\'t build in the test world');
  const dx=pl.x-(h.i+.5),dy=pl.y-(h.j+.5),d=Math.abs(dx)>=Math.abs(dy)?(dx>=0?0:2):(dy>=0?1:3);/* the front faces you */
  doEdit(under?{o:'U',i:h.i,j:h.j,d,L:h.L+1}:{o:'U',i:h.i,j:h.j,d});toast('Furnace placed');sfx('place');saveProgress()}
 function pickFurnace(f){if(TEST())return;if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}
+ {const k=f[0]+','+f[1],F=furnInv.get(k);if(F){furnSettle(F,Date.now());const left=F.s.map(x=>{if(!x)return null;const r=give(x.id,x.n,true);return r>0?{id:x.id,n:r}:null});
+  if(left.some(x=>x)){F.s=left;doEdit({o:'K',i:f[0],j:f[1],f:F});toast('Your bag is full: some things are still in the furnace');saveProgress();return}}}
  doEdit({o:'u',i:f[0],j:f[1]});give('furnace',1);toHotbar('furnace');sfx('break','stone');toast('Picked up the furnace');saveProgress()}
 /* ---------- beds ---------- */
 function drawBed(i,j,X,Y){const b=beds.get(i+','+j);if(!b||ghost(b.L))return;const im=BEDIMG;if(!im.complete)return;
@@ -2020,6 +2084,205 @@ function drawChest(i,j,X,Y){const L=chestLayer(i,j),Yt=Y-L*K,a0=ctx.globalAlpha;
 function chestAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=null;
  for(let j=cj-9;j<=cj+8;j++)for(let i=ci-9;i<=ci+8;i++){if(!chests.has(i+','+j)||ghost(chestLayer(i,j)))continue;const X=(i-j)*16,Yt=(i+j)*8-chestLayer(i,j)*K;
   if(lx>=X-16&&lx<=X+16&&ly>=Yt-12+Math.abs(lx-X)/2&&ly<=Yt+16-Math.abs(lx-X)/2&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best}
+
+/* ---------- rails: Kenji's thin rails, laid flat on top of a block. Right click the ground with rails picked to lay one
+   (it runs away from you: along X or along Y). Left click it to pick it back up. They don't do anything yet ---------- */
+function drawRail(i,j,X,Y,over){const r=rails.get(i+','+j);if(!r||ghost(r.L))return;
+ const nx=rails.get(r.d===0?(i+1)+','+j:i+','+(j+1)),joined=nx&&nx.d===r.d&&nx.L===r.L;/* the next rail carries on: no end showing */
+ if(over){const nt=r.d===0?tile(i+1,j):tile(i,j+1);if(nt.l>r.L)return}/* a block on the next square hides the rail's end */
+ const im=r.d===0?(joined?RAILN0:RAILIMG):(joined?RAILN1:RAILIMG1);if(!im.complete)return;const Yt=Y-r.L*K;
+ ctx.save();if(over){/* only the part outside its own square */ctx.beginPath();ctx.rect(X-40,Yt-20,80,60);ctx.moveTo(X,Yt);ctx.lineTo(X-16,Yt+8);ctx.lineTo(X,Yt+16);ctx.lineTo(X+16,Yt+8);ctx.closePath();ctx.clip('evenodd')}
+ if(r.d===0)ctx.drawImage(im,X-8,Yt+3);else{ctx.translate(X,Yt);ctx.scale(-1,1);ctx.drawImage(im,-8,3)}ctx.restore()}
+function railAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=null;
+ for(let j=cj-9;j<=cj+8;j++)for(let i=ci-9;i<=ci+8;i++){const r=rails.get(i+','+j);if(!r||ghost(r.L))continue;const X=(i-j)*16,Yt=(i+j)*8-r.L*K;
+  if(Math.abs(lx-X)/16+Math.abs(ly-(Yt+8))/8<=1&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best}
+function placeRail(h){if(TEST()){toast('You can\'t build in the test world');return}if(!h||h.tree){toast('Right click the ground to lay a rail');return}
+ if(h.face!=='top'){toast('Rails go on top of a block');return}if(!inReach(h)){toast('Too far away');return}
+ const t=tile(h.i,h.j),k=h.i+','+h.j,L=h.L+1;if(h.L!==t.l-1||rails.has(k)||fires.has(k)||chests.has(k)||furnaces.has(k)||beds.has(k)||objAt(h.i,h.j)){toast('There\'s no room for a rail there');return}
+ /* like Minecraft: a new rail turns to join the rails next to it (a rail that's on its own turns to join the new one too) */
+ const rl=(a,b)=>{const r=rails.get(a+','+b);return r&&r.L===L?r:null};
+ const conns=(a,b,r)=>r.d===0?(rl(a-1,b)&&rl(a-1,b).d===0?1:0)+(rl(a+1,b)&&rl(a+1,b).d===0?1:0):(rl(a,b-1)&&rl(a,b-1).d===1?1:0)+(rl(a,b+1)&&rl(a,b+1).d===1?1:0);
+ const nX=[[h.i-1,h.j],[h.i+1,h.j]].filter(([a,b])=>rl(a,b)),nY=[[h.i,h.j-1],[h.i,h.j+1]].filter(([a,b])=>rl(a,b));
+ /* a neighbour that can still join: it already points this way, or it's free to turn (not joined to anything yet) */
+ const canX=nX.filter(([a,b])=>{const r=rl(a,b);return r.d===0||conns(a,b,r)===0}),canY=nY.filter(([a,b])=>{const r=rl(a,b);return r.d===1||conns(a,b,r)===0});
+ const d=canX.length>canY.length?0:canY.length>canX.length?1:Math.abs(h.i+.5-pl.x)>=Math.abs(h.j+.5-pl.y)?0:1;
+ {const s=inv[HOT0+sel];if(ok(s)&&s.id==='rail'){if(!CREATIVE&&--s.n<=0)inv[HOT0+sel]=null}else if(!take('rail'))return}
+ doEdit({o:'R',i:h.i,j:h.j,L,d});
+ for(const [a,b] of d===0?canX:canY){const r=rl(a,b);if(r.d!==d)doEdit({o:'R',i:a,j:b,L:r.L,d})}/* turn the lone neighbours to join it */
+ sfx('place','stone');saveProgress()}
+function pickRail(f){if(TEST())return;if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}
+ if(carts.size&&cartAt(f[0],f[1])){toast('A cart is on that rail');return}
+ if(wheels.has(f[0]+','+f[1])){doEdit({o:'w',i:f[0],j:f[1]});give('wheel',1)}
+ doEdit({o:'r',i:f[0],j:f[1]});give('rail',1);sfx('break','stone');saveProgress()}
+/* ---- wheels and carts ----
+   4 wheels on rails (a 2x2 square on two tracks side by side, or 4 in a row on one track) make a cart.
+   Walk into a cart to push it along its track; carts touching end to end are joined and move together.
+   Jump onto a cart to ride it; build on it with blocks (they go along with it). */
+const CART_T=.22;/* seconds to roll one square */
+/* the wheel: an iron wheel standing up, in the same iron colors as the rail and ingot (drawn by Claude, as Kenji asked) */
+const WHEELIMG=new Image();WHEELIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAALCAYAAACtWacbAAAAeklEQVR4XmNkYGBg6J238D+IBoHipHhGGBsGGJEVIANkxUwgCU1dPRSMbjpYEToAaUJWCFb09vVrMD63dz8Yw0yHAawmISsEuZkJ5MBXL56DNcnr6cB1g0yGARYYA6RQTEISq0KwdTDvwkzECCdkAVxhhhG66GEEsgUAAGQ4lY9NGH8AAAAASUVORK5CYII=";
+function wheelImg(){return WHEELIMG.complete&&WHEELIMG.naturalWidth?WHEELIMG:null}
+function drawWheelAt(X,Yt,d){const w=wheelImg();if(!w)return;/* it faces the way it rolls */
+ if(d===0)ctx.drawImage(w,X-4,Yt-1);else{ctx.save();ctx.translate(X,Yt);ctx.scale(-1,1);ctx.drawImage(w,-5,-1);ctx.restore()}}
+function drawLooseWheel(i,j,X,Y){const w=wheels.get(i+','+j);if(!w||ghost(w.L))return;const r=rails.get(i+','+j);drawWheelAt(X,Y-w.L*K,r?r.d:0)}
+function cartClean(c,i,j){if(!c||typeof c.id!=='string'||!Number.isInteger(c.L))return null;const w=c.w|0,h=c.h|0;if(w<1||h<1||w*h!==4)return null;
+ const cols=[];for(let q=0;q<4;q++)cols.push(Array.isArray(c.cols)&&Array.isArray(c.cols[q])?c.cols[q].filter(m=>BLOCK_IDS.includes(m)).slice(0,40):[]);
+ const base=[0,1,2,3].map(q=>Array.isArray(c.base)&&BLOCK_IDS.includes(c.base[q])?c.base[q]:null);
+ const E=Array.isArray(c.engs)?c.engs:[0,1,2,3].map(q=>c.eng&&c.eng.q===q?c.eng:null);/* (one furnace per cart in the first version) */
+ const engs=[0,1,2,3].map(q=>{const e=E[q];return e&&typeof e==='object'?{d:(e.d|0)&3,on:!!e.on,by:typeof e.by==='string'?e.by.slice(0,20):''}:null});
+ return{id:c.id.slice(0,40),i,j,w,h,L:c.L,ax:c.ax?1:0,v:+c.v||0,cols,base,engs}}
+const cartOut=c=>({id:c.id,w:c.w,h:c.h,L:c.L,ax:c.ax,v:c.v,cols:c.cols,base:c.base,engs:c.engs});
+const fkey=(c,q)=>'cart:'+c.id+':'+q;/* the contents of the furnace on square q of a cart */
+const cartsOut=()=>[...carts.values()].map(c=>({...cartOut(c),i:c.i,j:c.j}));
+const cellAB=(c,q)=>[q%c.w,(q/c.w)|0];
+function cartIndex(){if(!cartsDirty)return cartCellMap;cartCellMap=new Map();
+ for(const c of carts.values())for(let q=0;q<4;q++){const [a,b]=cellAB(c,q);cartCellMap.set((c.i+a)+','+(c.j+b),[c,q])}cartsDirty=false;return cartCellMap}
+/* the cart square at (i,j), if any: [cart, which square]. While a cart is rolling, the square it's leaving counts too */
+function cartAt(i,j){if(!carts.size)return null;const m=cartIndex().get(i+','+j);if(m)return m;
+ for(const c of carts.values())if(c.mv){const a=i-(c.i-c.mv.di),b=j-(c.j-c.mv.dj);if(a>=0&&b>=0&&a<c.w&&b<c.h)return[c,a+b*c.w]}return null}
+const cartTop=(c,q)=>c.L+1+c.cols[q].length+(c.engs[q]?2:0);/* the wheels take one layer (a block can go in it, between the wheels), then the blocks built on that square, then a furnace if there is one */
+function cartSolid(i,j,L){const m=cartAt(i,j);return!!m&&L>=m[0].L&&L<cartTop(m[0],m[1])}
+const cartOff=c=>{if(!c.mv)return[0,0];const f=1-Math.min(1,c.mv.t/(c.mv.T||CART_T));return[-c.mv.di*f,-c.mv.dj*f]};
+function cartTick(dt){cartCD=Math.max(0,cartCD-dt);
+ for(const c of carts.values())if(c.mv){c.mv.t+=dt;if(c.mv.t>=(c.mv.T||CART_T))delete c.mv}
+ for(const [id,co] of cartCoast){const c=carts.get(id);if(!c){cartCoast.delete(id);continue}if(c.mv)continue;/* after a push a cart keeps rolling, slowing down */
+  if(co.k>=COAST.length||!cartMove(c,co.di,co.dj,true,COAST[co.k]))cartCoast.delete(id);else co.k++}
+ cartEngines(dt);
+ if(riderMv){const s=Math.min(riderMv.left,dt/(riderMv.T||CART_T));pl.x+=riderMv.di*s;pl.y+=riderMv.dj*s;riderMv.left-=s;if(riderMv.left<=1e-6)riderMv=null}}
+/* walking into a cart from the ground: it's in the way, and if you're pushing along its track it rolls */
+function cartBump(x,y,ez,ox,oy,di,dj){/* a cart is solid from the rail up to its top: you can't walk or jump into it or under it, only land on top */
+ const om=cartAt(Math.floor(ox),Math.floor(oy));if(om&&ez>=cartTop(om[0],om[1])-.2)return false;/* riding: walk around on it as normal */
+ for(const [cx,cy] of [[x-.22,y-.22],[x+.22,y-.22],[x-.22,y+.22],[x+.22,y+.22]]){const m=cartAt(Math.floor(cx),Math.floor(cy));if(!m)continue;const c=m[0];
+  if(ez<c.L-.5||ez>=cartTop(c,m[1])-(pl.h>0?.05:.5))continue;
+  const along=(c.ax===0&&di&&Math.abs(pl.vx)>=Math.abs(pl.vy))||(c.ax===1&&dj&&Math.abs(pl.vy)>=Math.abs(pl.vx));/* pushing: walking mostly along the track */if(pl.h<=0&&!along&&cartTop(c,m[1])-ez<=1.1)continue;/* from the side you step up onto it, like a block */
+  if(pl.h<=0&&along)cartPush(c,c.ax===0?di:0,c.ax===1?dj:0);return true}
+ return false}
+/* the carts joined to this one (touching end to end on the same track) */
+function cartTrain(c){const out=[c],seen=new Set([c.id]);
+ for(let k=0;k<out.length;k++){const a=out[k];for(const s of [-1,1]){const pi=a.ax===0?(s>0?a.i+a.w:a.i-1):a.i,pj=a.ax===1?(s>0?a.j+a.h:a.j-1):a.j,m=cartAt(pi,pj);if(!m)continue;const b=m[0];
+  if(seen.has(b.id)||b.ax!==a.ax||b.L!==a.L||b.w!==a.w||b.h!==a.h)continue;
+  if(a.ax===0?(b.j!==a.j||(s>0?b.i!==a.i+a.w:b.i+b.w!==a.i)):(b.i!==a.i||(s>0?b.j!==a.j+a.h:b.j+b.h!==a.j)))continue;
+  seen.add(b.id);out.push(b)}}return out}
+const COAST=[.24,.27,.3,.34,.38,.43,.49,.56,.64,.74];/* how long each square takes as a pushed cart rolls on and slows down */
+function cartPush(c,di,dj){if(cartCD>0||TEST())return;if(cartMove(c,di,dj,false))cartCoast.set(c.id,{di,dj,k:0})}
+/* roll a cart (and every cart joined to it) one square, if the track carries on and nothing's in the way */
+function cartMove(c,di,dj,auto,dur){const T=cartTrain(c),ids=new Set(T.map(x=>x.id));
+ for(const x of T)if(x.mv)return false;
+ const stop=msg=>{if(!auto){cartCD=.6;if(msg)toast(msg)}return false};
+ for(const x of T)for(let q=0;q<4;q++){const [a0,b0]=cellAB(x,q),a=x.i+a0+di,b=x.j+b0+dj,k=a+','+b,r=rails.get(k);
+  if(!r||r.L!==x.L||r.d!==x.ax)return stop('The track ends here');
+  const m=cartAt(a,b);if(m&&!ids.has(m[0].id))return stop();
+  if(wheels.has(k)||tile(a,b).l>x.L)return stop('Something is in the way');
+  for(const o of [...pens,...others.values()])if(Math.floor(o.x)===a&&Math.floor(o.y)===b&&Math.abs((o.z||0)-x.L)<1.5)return stop('Something is in the way');
+  if(Math.floor(pl.x)===a&&Math.floor(pl.y)===b&&!cartAt(a,b)&&pl.z<x.L+1.5)return stop()}/* you're standing on the track in front */
+ const v=Date.now(),hadR=riderMv;for(const x of T)doEdit({o:'Q',i:x.i+di,j:x.j+dj,c:{...cartOut(x),v}});
+ if(dur){for(const x of T){const n=carts.get(x.id);if(n&&n.mv)n.mv.T=dur}if(riderMv&&riderMv!==hadR)riderMv.T=dur}
+ if(!auto){cartCD=CART_T;sfx('place','stone');saveProgress()}return true}
+const ENG_DIR=[[-1,0],[0,-1],[1,0],[0,1]];/* the cart goes the way the back of the furnace points (away from its door), as Kenji wanted *//* which way a furnace faces: 0 +X, 1 +Y, 2 -X, 3 -Y (same as furnaces on the ground) */
+const ENG_STEP=.3;/* a furnace cart rolls a square every this many seconds */
+const engWait=new Map();/* carts that couldn't move: try again in a moment */
+/* furnace carts: every furnace with coal or wood in it pulls the way the back of it points. The more furnaces pulling
+   (on one cart or on carts joined together), the faster the whole train goes; furnaces pulling opposite ways cancel out */
+function cartEngines(dt){const done=new Set();
+ for(const c0 of [...carts.values()]){if(done.has(c0.id)||!c0.engs.some(e=>e))continue;const T=cartTrain(c0);T.forEach(x=>done.add(x.id));
+  if(net&&!T.some(x=>x.engs.some(e=>e&&(!e.by||e.by===uid))))continue;/* on a server the player who fuelled them drives them */
+  const list=[];
+  for(const x0 of T)for(let q=0;q<4;q++){const x=carts.get(x0.id)||x0,e=x.engs[q];if(!e)continue;const fk=fkey(x,q),F=furnInv.get(fk),
+    fs=F?(F.s[1]&&FUEL[F.s[1].id]?1:F.s[0]&&FUEL[F.s[0].id]&&!SMELT[F.s[0].id]?0:-1):-1,fuel=!!F&&(F.burn>1e-6||fs>=0);/* coal or wood in either slot */
+   if(fuel!==e.on)cartSetOn(x,q,fuel);
+   if(fuel){const [di,dj]=ENG_DIR[e.d],p=x.ax===0?di:dj;list.push({id:x.id,q,F,fs,fk,p})}}
+  const c=carts.get(c0.id);if(!c||!list.length||cartTrain(c).some(x=>x.mv))continue;
+  const w=engWait.get(c.id)||0;if(w>0){engWait.set(c.id,w-dt);continue}
+  let pull=0;for(const f of list)pull+=f.p;const near=Math.hypot(c.i+.5-pl.x,c.j+.5-pl.y)<14;
+  if(!pull){engWait.set(c.id,2);if(near)toast(list.every(f=>!f.p)?'The furnace faces across the track, so the cart can\'t go':'The furnaces pull opposite ways, so the cart stays still');continue}
+  const dur=Math.max(.07,ENG_STEP/Math.abs(pull)),di=c.ax===0?Math.sign(pull):0,dj=c.ax===1?Math.sign(pull):0,pulling=list.filter(f=>f.p);
+  for(const f of pulling)if(f.F.burn<=1e-6){const b=f.F.s[f.fs];f.F.burn+=FUEL[b.id];if(--b.n<=0)f.F.s[f.fs]=null;const x=carts.get(f.id);if(x)doEdit({o:'K',i:x.i,j:x.j,cart:x.id+':'+f.q,f:f.F});if(invOpen&&storeF===f.fk)drawInv()}/* burn the next piece of fuel */
+  if(cartMove(c,di,dj,true,dur)){for(const f of pulling)f.F.burn=Math.max(0,f.F.burn-dur);engWait.delete(c.id)}
+  else{if(!engWait.has(c.id)&&near)toast('The furnace cart stopped: the track ends or something is in the way');engWait.set(c.id,1)}}}
+function cartSetOn(c,q,on){const x=carts.get(c.id)||c,engs=x.engs.slice();if(!engs[q])return;engs[q]={...engs[q],on};doEdit({o:'Q',i:x.i,j:x.j,c:{...cartOut(x),engs,v:Date.now()}})}
+function cartItems(items,ci,cj,R){const low=new Map();
+ for(const [k,w] of wheels){const [i,j]=k.split(',').map(Number);if(Math.abs(i-ci)>R||Math.abs(j-cj)>R)continue;items.push([i+j+.04,15,i,j,(i-j)*16,(i+j)*8])}
+ for(const c of carts.values()){if(Math.abs(c.i-ci)>R||Math.abs(c.j-cj)>R)continue;const [oi,oj]=cartOff(c);
+  for(let q=0;q<4;q++){const [a,b]=cellAB(c,q),fi=c.i+a+oi,fj=c.j+b+oj;let key=Math.ceil(fi+fj-1e-6)+.03;
+   {const pk=pl.x+pl.y;if(Math.abs(fi+.5-pl.x)<2.5&&Math.abs(fj+.5-pl.y)<2.5&&(cartTop(c,q)<=pl.z+.05||fi+fj+1<=pk))key=Math.min(key,pk-1.6+(fi+fj-pk)*.01)}/* cart squares no higher than your feet, or behind you, are drawn before you (still back to front) */
+   items.push([key,14,c,q,(fi-fj)*16,(fi+fj)*8]);{const tk=Math.round(fi)+','+Math.round(fj),o=low.get(tk);if(o===undefined||key<o)low.set(tk,key)}}}
+ /* the rails under a cart (and rail ends reaching under it) are always drawn before the cart, so they never show on top of it */
+ if(low.size)for(const it of items){if(it[1]===12){const m=low.get(it[2]+','+it[3]);if(m!==undefined)it[0]=Math.min(it[0],m-.006)}
+  else if(it[1]===13){const r=rails.get(it[2]+','+it[3]);if(!r)continue;const m=low.get(r.d===0?(it[2]+1)+','+it[3]:it[2]+','+(it[3]+1));if(m!==undefined)it[0]=Math.min(it[0],m-.004)}}}
+/* one block of a cart, with the same faces as the blocks in the world */
+function drawCube(m,X,Yv,top,r,d){const ba=BLOCKART[m];
+ if(ba){if(r)ctx.drawImage(ba.R,X,Yv+8);if(d)ctx.drawImage(ba.L,X-16,Yv+8);if(top)ctx.drawImage(ba.T,X-16,Yv)}
+ else if(MVTEX[m]){const mt=MVTEX[m],cc=MVCOL[m],tx=MV[mt[0]],lx=MV[mt[1]],rx=MV[mt[2]];
+  if(r){shape(cc.R,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);if(rx){const u=16/rx.width;artFace(rx,u,-u/2,0,K/rx.height,X,Yv+16)}}
+  if(d){shape(cc.L,[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);if(lx){const u=16/lx.width;artFace(lx,u,u/2,0,K/lx.height,X-16,Yv+8)}}
+  if(top){shape(cc.T,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8]);if(tx){const u=16/tx.width;artFace(tx,u,u/2,-u,u/2,X,Yv)}}}
+ else{const C=blockCols(),cm=m==='clay'?CLAYC:C[m==='wood'&&C.wood?'wood':m==='ice'?'ice':m==='stone'?'stone':'snow']||C.snow;
+  if(r)shape(cm.R,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);if(d)shape(cm.L,[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);if(top)shape(cm.T,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8])}
+ ctx.strokeStyle='rgba(40,50,60,.22)';ctx.lineWidth=1;ctx.beginPath();
+ if(top){ctx.moveTo(X-15.5,Yv+8.5);ctx.lineTo(X+.5,Yv+.5);ctx.lineTo(X+16.5,Yv+8.5)}
+ if(r){ctx.moveTo(X+16.5,Yv+8.5);ctx.lineTo(X+16.5,Yv+8.5+K)}if(d){ctx.moveTo(X-15.5,Yv+8.5);ctx.lineTo(X-15.5,Yv+8.5+K)}
+ if(r&&d){ctx.moveTo(X+.5,Yv+16.5);ctx.lineTo(X+.5,Yv+16.5+K)}ctx.stroke()}
+function drawCartCell(c,q,X,Y){if(ghost(c.L))return;
+ {const bm=c.base[q];if(bm){const [a,b]=cellAB(c,q),hb=(aa,bb)=>aa>=0&&bb>=0&&aa<c.w&&bb<c.h&&!!c.base[aa+bb*c.w];drawCube(bm,X,Y-(c.L+1)*K,!c.cols[q].length&&!c.engs[q],!hb(a+1,b),!hb(a,b+1))}}/* the block between the wheels */
+ if(!c.base[q])drawWheelAt(X,Y-c.L*K,c.ax);/* a block between the wheels covers the wheel */
+ const col=c.cols[q],[a,b]=cellAB(c,q),has=(aa,bb,L)=>aa>=0&&bb>=0&&aa<c.w&&bb<c.h&&c.cols[aa+bb*c.w].length>L-(c.L+1);
+ for(let n=0;n<col.length;n++){const L=c.L+1+n;if(ghost(L))break;drawCube(col[n],X,Y-(L+1)*K,n===col.length-1&&!c.engs[q],!has(a+1,b,L),!has(a,b+1,L))}
+ if(c.engs[q]){const e=c.engs[q],L=c.L+1+col.length;if(ghost(L))return;const Yt=Y-L*K;/* the furnace: lit and flickering while it's running */
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X,Yt+9,15,6,0,0,7);ctx.fill();
+  furnFaces(ctx,X,Yt,e.on?Math.floor(time*10/3+q)%2:0,e.d);if(e.on)fireLights.push([X-8+lastOX,Yt+4+lastOY])}}
+function cartAtPt(lx,ly){let best=null,bk=-1e9;
+ for(const c of carts.values()){const [oi,oj]=cartOff(c);
+  for(let q=0;q<4;q++){const [a,b]=cellAB(c,q),fi=c.i+a+oi,fj=c.j+b+oj,X=(fi-fj)*16,Y=(fi+fj)*8,dx=Math.abs(lx-X);if(dx>16||ghost(c.L))continue;
+   const top=Y-cartTop(c,q)*K,bot=Y-c.L*K+16;if(ly>=top+dx/2&&ly<=bot-dx/2&&fi+fj>bk){bk=fi+fj;best=[c,q]}}}return best}
+function wheelAtPt(lx,ly){let best=null;
+ for(const [k,w] of wheels){if(ghost(w.L))continue;const [i,j]=k.split(',').map(Number),X=(i-j)*16,Yt=(i+j)*8-w.L*K;
+  if(Math.abs(lx-X)/16+Math.abs(ly-(Yt+8))/8<=1&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best}
+const cartNear=(c,q)=>{const [a,b]=cellAB(c,q);return Math.hypot(c.i+a+.5-pl.x,c.j+b+.5-pl.y)<=REACH};
+function placeWheel(f){if(TEST()){toast('You can\'t build in the test world');return}
+ if(!f){toast('Right click a rail to put a wheel on it');return}const [i,j]=f,k=i+','+j,r=rails.get(k);if(!r)return;
+ if(Math.hypot(i+.5-pl.x,j+.5-pl.y)>REACH){toast('Too far away');return}
+ if(wheels.has(k)||cartAt(i,j)){toast('There\'s already a wheel there');return}
+ if(meIn(i,j)&&pl.z<r.L+1.5){toast('Not on yourself');return}
+ {const s=inv[HOT0+sel];if(ok(s)&&s.id==='wheel'){if(!CREATIVE&&--s.n<=0)inv[HOT0+sel]=null}else if(!take('wheel'))return}
+ doEdit({o:'W',i,j,L:r.L});sfx('place','stone');
+ if(!cartForm(i,j))toast('Wheel on. 4 wheels in a square on two tracks, or 4 in a row, make a cart');saveProgress()}
+function pickWheel(f){if(TEST())return;if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}
+ doEdit({o:'w',i:f[0],j:f[1]});give('wheel',1);sfx('break','stone');saveProgress()}
+/* 4 wheels: a 2x2 square on two tracks next to each other, or 4 in a row on one track -> a cart */
+function cartForm(i,j){const w0=wheels.get(i+','+j),r0=rails.get(i+','+j);if(!w0||!r0)return false;const L=w0.L,d=r0.d;
+ const okW=(a,b)=>{const w=wheels.get(a+','+b),r=rails.get(a+','+b);return!!w&&!!r&&w.L===L&&r.L===L&&r.d===d&&!cartAt(a,b)};
+ const tries=[[i,j,2,2],[i-1,j,2,2],[i,j-1,2,2],[i-1,j-1,2,2]];for(let s=0;s<4;s++)tries.push(d===0?[i-s,j,4,1]:[i,j-s,1,4]);
+ for(const [oi,oj,w,h] of tries){let all=true;for(let q=0;q<4&&all;q++)if(!okW(oi+q%w,oj+((q/w)|0)))all=false;if(!all)continue;
+  for(let q=0;q<4;q++)doEdit({o:'w',i:oi+q%w,j:oj+((q/w)|0)});
+  doEdit({o:'Q',i:oi,j:oj,c:{id:Math.random().toString(36).slice(2,10)+Date.now().toString(36),w,h,L,ax:d,v:Date.now(),cols:[[],[],[],[]],base:[null,null,null,null],engs:[null,null,null,null]}});
+  toast('Cart made! Walk into it to push it, jump on to ride');return true}
+ return false}
+function cartBuild(m){if(TEST()){toast('You can\'t build in the test world');return}const [c,q]=m,[a,b]=cellAB(c,q);
+ if(!cartNear(c,q)){toast('Too far away');return}
+ if(c.engs[q]){openInv();storeF=fkey(c,q);storeC=null;storeLayout();fitInv();drawInv();return}/* right click the furnace: open it, like one on the ground */
+ const s=inv[HOT0+sel];
+ if(ok(s)&&s.id==='furnace'){if(cartTop(c,q)+2>=BUILD_TOP){toast('Too high to build');return}
+  if(meIn(c.i+a,c.j+b)&&pl.z<cartTop(c,q)+2.5&&pl.z>c.L-.5){toast('Not on yourself');return}
+  if(!CREATIVE){if(--s.n<=0)inv[HOT0+sel]=null}
+  const dx=pl.x-(c.i+a+.5),dy=pl.y-(c.j+b+.5),d=Math.abs(dx)>=Math.abs(dy)?(dx>=0?0:2):(dy>=0?1:3);/* like on the ground: the front faces you */
+  const engs=c.engs.slice();engs[q]={d,on:false,by:uid};doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),engs,v:Date.now()}});toast('Furnace on the cart: right click it and put coal or wood in to make it go');sfx('place','stone');saveProgress();return}
+ if(ok(s)&&!BLOCK_IDS.includes(s.id)){toast('Pick a block in your hotbar to build on the cart');return}
+ if(c.engs[q]){toast('The furnace is on that square');return}
+ if(!c.base[q]&&!c.cols[q].length){/* the first block goes between the wheels (under your feet if you're standing there, which is fine) */
+  const mat=useBlock();if(!mat){toast('You need a block');return}const base=c.base.slice();base[q]=mat;
+  doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),base,v:Date.now()}});sfx('place');saveProgress();return}
+ if(cartTop(c,q)>=BUILD_TOP){toast('Too high to build');return}
+ const lift=meIn(c.i+a,c.j+b)&&pl.z>=cartTop(c,q)-.3&&pl.z<cartTop(c,q)+1;/* standing on that square: you go up on top of the new block, like building under yourself */
+ if(meIn(c.i+a,c.j+b)&&!lift&&pl.z<cartTop(c,q)+2.5&&pl.z>c.L-.5){toast('Not on yourself');return}
+ const mat=useBlock();if(!mat){toast('You need a block');return}
+ const cols=c.cols.map(x=>x.slice());cols[q].push(mat);doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),cols,v:Date.now()}});if(lift){pl.z=cartTop(carts.get(c.id)||c,q);pl.h=0;pl.vz=0}sfx('place');saveProgress()}
+function cartBreak(m){if(TEST())return;const [c,q]=m;if(!cartNear(c,q)){toast('Too far away');return}
+ if(c.engs[q]){const fk=fkey(c,q),F=furnInv.get(fk);if(F){furnSettle(F,Date.now());for(const x of F.s)if(ok(x))give(x.id,x.n);furnInv.delete(fk);if(storeF===fk)closeInv()}/* what was inside comes with it */
+  give('furnace',1);const engs=c.engs.slice();engs[q]=null;doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),engs,v:Date.now()}});sfx('break','stone');saveProgress();return}/* the furnace comes off first */
+ if(!c.cols[q].length&&c.base[q]){const base=c.base.slice(),mat=base[q];base[q]=null;give(mat,1);doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),base,v:Date.now()}});sfx('break','stone');saveProgress();return}
+ if(c.cols[q].length){const cols=c.cols.map(x=>x.slice()),mat=cols[q].pop();give(mat,1);doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),cols,v:Date.now()}});sfx('break','stone');saveProgress();return}
+ if(c.cols.some(x=>x.length)||c.base.some(x=>x)||c.engs.some(x=>x)){toast('Take the blocks off the cart first');return}
+ doEdit({o:'q',i:c.i,j:c.j,id:c.id,v:Date.now()});give('wheel',4);toast('Got your 4 wheels back');sfx('break','stone');saveProgress()}
 function placeChest(h){if(TEST()){toast('You can\'t build in the test world');return}
  if(!h||h.tree){toast('Point at the ground');return}
  const t=tile(h.i,h.j),k=h.i+','+h.j,under=h.face==='top'&&h.L<t.l-1;
@@ -2035,9 +2298,87 @@ function pickChest(f){if(TEST())return;if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>
  const left=c.items.map(x=>{if(!x)return null;const r=give(x.id,x.n,true);return r>0?{id:x.id,n:r}:null});
  if(left.some(x=>x)){doEdit({o:'C',i:f[0],j:f[1],items:left});toast('Your bag is full: some things are still in the chest');saveProgress();return}
  doEdit({o:'h',i:f[0],j:f[1]});give('chest',1,true);sfx('break','wood');toast('Picked up the chest');saveProgress()}
+
+/* ---------- chests and furnaces above the bag: open your bag next to one (or right click it) and its slots show on top.
+   Move things like in the bag: click to pick up / put down, right click for half or one. Shift+click sends a stack straight across.
+   A furnace has 3 slots: something to smelt, fuel, and what's done. It smelts one thing every 5 seconds while it has fuel,
+   even when you walk away (raw mervanum -> mervanum ingot, iron ore -> iron ingot, clay -> brick).
+   Fuel: coal lasts 40 s (8 things), wood 7.5 s, planks 5 s ---------- */
+const SMELT={mvchunk:'ingot',ironraw:'ironingot',ironore:'ironingot',clay:'brick'},FUEL={coal:40,wood:7.5,planks:5},SMELT_T=5;
+const okS=x=>x&&ITEMS[x.id]&&x.n>0?{id:x.id,n:Math.min(STACK,x.n|0)}:null;
+function furnClean(f){const s=Array.isArray(f.s)?f.s:[];return{s:[okS(s[0]),okS(s[1]),okS(s[2])],prog:+f.prog||0,burn:+f.burn||0,t0:+f.t0||Date.now()}}
+/* work out what happened since it was last looked at (the same on everyone's screen, since it only uses the clock) */
+function furnSettle(f,now){let el=Math.max(0,(now-f.t0)/1000);f.t0=now;let g=0;
+ while(el>1e-6&&g++<2000){const a=f.s[0],c=f.s[2],out=a&&SMELT[a.id];if(!out||(c&&(c.id!==out||c.n>=STACK)))break;
+  if(f.burn<=1e-6){const b=f.s[1];if(b&&FUEL[b.id]){f.burn+=FUEL[b.id];if(--b.n<=0)f.s[1]=null}else break}
+  const st=Math.min(el,f.burn,SMELT_T-f.prog);f.prog+=st;f.burn-=st;el-=st;
+  if(f.prog>=SMELT_T-1e-6){f.prog=0;if(--a.n<=0)f.s[0]=null;if(c)c.n++;else f.s[2]={id:out,n:1}}}
+ if(!f.s[0])f.prog=0}
+const furnGet=k=>{if(!furnInv.has(k))furnInv.set(k,{s:[null,null,null],prog:0,burn:0,t0:Date.now()});return furnInv.get(k)};
+function furnAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=null;
+ for(let j=cj-9;j<=cj+8;j++)for(let i=ci-9;i<=ci+8;i++){if(!furnaces.has(i+','+j)||ghost(furnLayer(i,j)))continue;const X=(i-j)*16,Yt=(i+j)*8-furnLayer(i,j)*K;
+  if(lx>=X-16&&lx<=X+16&&ly>=Yt-14+Math.abs(lx-X)/2&&ly<=Yt+16-Math.abs(lx-X)/2&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best}
+let storeC=null,storeF=null,storeMouse=null;
+const furnExists=k=>!!k&&(furnaces.has(k)||(k.startsWith('cart:')&&!!((carts.get(k.split(':')[1])||{}).engs||[])[+k.split(':')[2]]));/* a furnace on the ground, or one on a cart *//* the chest and furnace shown above the bag */
+const nearObj=(set,lay)=>{let b=null,bd=9;const ci=Math.floor(pl.x),cj=Math.floor(pl.y);for(let j=cj-4;j<=cj+3;j++)for(let i=ci-4;i<=ci+3;i++){const k=i+','+j;if(!set.has(k))continue;const d=Math.hypot(i+.5-pl.x,j+.5-pl.y);if(d<=REACH&&Math.abs(lay(i,j)-pl.z)<=2&&d<bd){bd=d;b=k}}return b};
+function storePick(){storeC=nearObj(chests,chestLayer);storeF=nearObj(furnaces,furnLayer)}
+function openStore(kind,f){const k=f[0]+','+f[1];if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}openInv();if(kind==='c')storeC=k;else storeF=k;storeLayout();fitInv();drawInv()}
+/* the panels are drawn from Kenji's bag art: its border and slots, cut and tiled to the size needed */
+let panelCache={};
+function panelImg(cols,rows){const key=cols+'x'+rows;if(panelCache[key])return panelCache[key];if(!INVIMG.complete)return null;
+ const W=cols*18+8,H=rows*18+8,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const sx=x=>x<6?x:x>=W-4?130+(x-(W-4)):6+((x-6)%18),sy=y=>y<6?y:y>=H-4?184+(y-(H-4)):6+((y-6)%18);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)g.drawImage(INVIMG,sx(x),sy(y),1,1,x,y,1,1);
+ return panelCache[key]=c}
+const stc=document.getElementById('store'),sctx=stc.getContext('2d');let SSLOTS=[],SPANEL=[];
+function storeLayout(){SSLOTS=[];SPANEL=[];let y=0;
+ if(storeC&&chests.has(storeC)){SPANEL.push({cols:9,rows:2,x:15,y:y+9,label:'Chest'});for(let q=0;q<CHEST_N;q++)SSLOTS.push({k:'c',q,x:15+6+(q%9)*18,y:y+9+6+Math.floor(q/9)*18});y+=9+44+4}
+ if(furnExists(storeF)){SPANEL.push({cols:5,rows:1,x:51,y:y+9,label:'Furnace',furn:true});[0,1,4].forEach((c,q)=>SSLOTS.push({k:'f',q,x:51+6+c*18,y:y+9+6}));y+=9+26+2}
+ stc.hidden=!SSLOTS.length;if(!SSLOTS.length)return;stc.height=y}
+function storeArr(sl){if(sl.k==='c'){const c=chests.get(storeC);return c&&c.items}const F=furnGet(storeF);return F.s}
+function drawStore(){if(stc.hidden)return;sctx.clearRect(0,0,stc.width,stc.height);sctx.imageSmoothingEnabled=false;
+ if(furnExists(storeF))furnSettle(furnGet(storeF),Date.now());
+ sctx.font='8px Silkscreen';sctx.textBaseline='alphabetic';sctx.textAlign='left';
+ for(const P of SPANEL){const im=panelImg(P.cols,P.rows);if(im)sctx.drawImage(im,P.x,P.y);sctx.fillStyle='#000';sctx.fillText(P.label,P.x+1,P.y-1);sctx.fillStyle='#cfe6ee';sctx.fillText(P.label,P.x,P.y-2);
+  if(P.furn){/* the middle of the furnace: Kenji's campfire while it burns, and a bar for how far along it is */const F=furnGet(storeF),bx=P.x+6+2*18-1,by=P.y+6;
+   sctx.drawImage(INVIMG,4,10,1,1,bx,by-1,36,18);/* cover the two middle slots with the panel's own colour */
+   if(F.burn>0&&FIRE2[0].complete){sctx.drawImage(FIRE2[Math.floor(performance.now()/150)%FIRE2.length],0,0,19,26,bx+2,by+1,9,13)}
+   sctx.fillStyle='#0b1016';sctx.fillRect(bx+14,by+6,20,4);sctx.fillStyle='#00b7ef';sctx.fillRect(bx+14,by+6,Math.round(20*F.prog/SMELT_T),4)}}
+ const hq=storeMouse?storeSlotAt(storeMouse.x,storeMouse.y):-1;
+ SSLOTS.forEach((sl,n)=>{const arr=storeArr(sl);if(n===hq){sctx.fillStyle='rgba(255,255,255,.12)';sctx.fillRect(sl.x,sl.y,16,16)}const x=arr&&arr[sl.q];if(ok(x)){icon(x.id,sl.x,sl.y,sctx);num(x.n,sl.x,sl.y,sctx)}});
+ if(held_&&storeMouse){icon(held_.id,Math.round(storeMouse.x-8),Math.round(storeMouse.y-8),sctx);num(held_.n,Math.round(storeMouse.x-8),Math.round(storeMouse.y-8),sctx)}
+ const s=hq>=0?(storeArr(SSLOTS[hq])||[])[SSLOTS[hq].q]:null;
+ if(ok(s)&&!held_&&storeMouse){invtip.textContent=ITEMS[s.id]+(s.n>1?' x'+s.n:'');invtip.style.display='inline-block';invtip.style.left=(storeMouse.cx+14)+'px';invtip.style.top=(storeMouse.cy+10)+'px'}
+ else if(hq>=0&&!held_&&storeMouse&&SSLOTS[hq].k==='f'){invtip.textContent=['Put something to smelt here','Put fuel here (coal, wood, planks)','Smelted things come out here'][SSLOTS[hq].q];invtip.style.display='inline-block';invtip.style.left=(storeMouse.cx+14)+'px';invtip.style.top=(storeMouse.cy+10)+'px'}}
+function storeSlotAt(x,y){return SSLOTS.findIndex(sl=>x>=sl.x&&x<sl.x+16&&y>=sl.y&&y<sl.y+16)}
+const storeFits=(sl,id)=>sl.k==='c'||(sl.q===0?!!SMELT[id]||(!!FUEL[id]&&!!storeF&&storeF.startsWith('cart:')):sl.q===1?!!FUEL[id]:false);/* a cart's furnace takes fuel in its top slot too */
+function storeSave(sl){if(sl.k==='c'){const c=chests.get(storeC);const [i,j]=storeC.split(',').map(Number);doEdit({o:'C',i,j,items:c.items})}
+ else if(storeF.startsWith('cart:')){const [,id,qs]=storeF.split(':'),q=+qs,c=carts.get(id),F=furnGet(storeF);if(c){doEdit({o:'K',i:c.i,j:c.j,cart:id+':'+q,f:F});if(net&&c.engs[q]&&c.engs[q].by!==uid){const engs=c.engs.slice();engs[q]={...engs[q],by:uid};doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),engs,v:Date.now()}})}}}/* on a server, whoever fuels it drives it */
+ else{const F=furnGet(storeF),[i,j]=storeF.split(',').map(Number);doEdit({o:'K',i,j,f:F})}saveProgress()}
+function storeClick(n,right,shift){const sl=SSLOTS[n],arr=storeArr(sl);if(!arr)return;if(sl.k==='f')furnSettle(furnGet(storeF),Date.now());const q=sl.q,s=ok(arr[q])?arr[q]:null;
+ if(shift&&s&&!held_){const left=give(s.id,s.n,true);if(left>0)s.n=left;else arr[q]=null;storeSave(sl);return}/* straight into your bag */
+ if(held_&&!storeFits(sl,held_.id)){toast(sl.k==='f'?(q===0?'That can\'t be smelted':q===1?'That isn\'t fuel':'Take things out of here, you can\'t put them in'):'');return}
+ if(!held_){if(s){if(right&&s.n>1){const h=Math.ceil(s.n/2);held_={id:s.id,n:h};s.n-=h}else{held_=s;arr[q]=null}}}
+ else if(right){if(!s){arr[q]={id:held_.id,n:1};if(--held_.n<=0)held_=null}else if(s.id===held_.id&&s.n<STACK){s.n++;if(--held_.n<=0)held_=null}}
+ else if(!s){arr[q]=held_;held_=null}
+ else if(s.id===held_.id){const a=Math.min(STACK-s.n,held_.n);s.n+=a;held_.n-=a;if(held_.n<=0)held_=null}
+ else{arr[q]=held_;held_=s}
+ storeSave(sl)}
+/* shift+click in the bag: send the stack to the chest (or the right furnace slot) */
+function storeShiftIn(q){const x=inv[q];if(!ok(x)||!SSLOTS.length)return false;
+ let target=SSLOTS.filter(sl=>sl.k==='f'&&sl.q!==2&&storeFits(sl,x.id));if(!target.length)target=SSLOTS.filter(sl=>sl.k==='c');/* fuel and things to smelt go to the furnace first */if(!target.length){toast('That can\'t go in there');return true}
+ const sl0=target[0];if(sl0.k==='f'){const F=furnGet(storeF);furnSettle(F,Date.now())}
+ let n=x.n;for(const sl of target){const arr=storeArr(sl),y=arr[sl.q];if(y&&y.id===x.id&&y.n<STACK){const m=Math.min(n,STACK-y.n);y.n+=m;n-=m}}
+ for(const sl of target){const arr=storeArr(sl);if(n>0&&!arr[sl.q]){arr[sl.q]={id:x.id,n};n=0}}
+ if(n===x.n){toast('No room in there');return true}if(n>0)x.n=n;else inv[q]=null;storeSave(sl0);return true}
+function storeXY(e){const r=stc.getBoundingClientRect();return{x:(e.clientX-r.left)*200/r.width,y:(e.clientY-r.top)*stc.height/r.height,cx:e.clientX,cy:e.clientY}}
+stc.addEventListener('pointermove',e=>{storeMouse=storeXY(e);invMouse=null;drawInv()});
+stc.addEventListener('pointerleave',()=>{storeMouse=null;drawInv()});
+stc.addEventListener('contextmenu',e=>e.preventDefault());
+stc.addEventListener('pointerdown',e=>{e.preventDefault();storeMouse=storeXY(e);const n=storeSlotAt(storeMouse.x,storeMouse.y);closeCraft();if(n>=0)storeClick(n,e.button===2,e.shiftKey);drawInv()});
 let chestOpen=null;
 function openChest(f){if(!chests.has(f[0]+','+f[1]))return;if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}
- chestOpen=f[0]+','+f[1];openMenu();showScr('chest');chestDraw();sfx('place','wood')}
+ openStore('c',f);sfx('place','wood')}/* opens your bag with the chest above it */
 function chestSlotBtn(x,tag,q){const b=document.createElement('button');b.type='button';b.className='cslot';b.dataset[tag]=q;
  if(x){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.imageSmoothingEnabled=false;icon(x.id,0,0,g);b.appendChild(c);
   const n=document.createElement('span');n.textContent=x.n>1?x.n:'';b.appendChild(n);b.setAttribute('aria-label',ITEMS[x.id]+(x.n>1?' x'+x.n:''))}else b.setAttribute('aria-label','Empty');return b}
@@ -2183,10 +2524,10 @@ async function cloudPull(){if(!acctToken)return;const t=acctToken,me=user;cloudM
  catch(e){cloudMsg('Could not reach your account right now; your worlds are still saved on this device.')}}
 addEventListener('visibilitychange',()=>{if(document.hidden&&acctToken){saveProgress();clearTimeout(cloudT);cloudPush()}});
 function saveProgress(){if(!cur)return;cur.upd=Date.now();cur.x=pl.x;cur.y=pl.y;cur.z=pl.z;cur.dayT=dayT;
- if(!cur.srv){cur.broken=[...broken];cur.dug=[...dug];cur.cuts=[...cuts];cur.fires=[...fires];cur.fireL=[...fireL];cur.furnL=[...furnL];cur.chests=[...chests];cur.drops=[...drops];cur.beds=[...beds];cur.furn=[...furnaces];cur.furnD=[...furnDir];cur.mats=[...mats];cur.fills=[...fills]}cur.inv=inv;cur.hp=hp;cur.th=th;saveData()}
+ if(!cur.srv){cur.broken=[...broken];cur.dug=[...dug];cur.cuts=[...cuts];cur.fires=[...fires];cur.fireL=[...fireL];cur.furnL=[...furnL];cur.chests=[...chests];cur.rails=[...rails];cur.wheels=[...wheels];cur.carts=cartsOut();cur.furnInv=[...furnInv];cur.drops=[...drops];cur.beds=[...beds];cur.furn=[...furnaces];cur.furnD=[...furnDir];cur.mats=[...mats];cur.fills=[...fills]}cur.inv=inv;cur.hp=hp;cur.th=th;saveData()}
 const updateWho=()=>{who.textContent=(user||'Guest')+(cur?' \u00b7 '+cur.name+(cur.srv?' (server)':''):'')};
 
-function loadWorld(w){netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cuts=[];w.fires=[];w.fireL=[];w.furnL=[];w.chests=[];w.drops=[];w.beds=[];w.furn=[];w.furnD=[];w.mats=[];w.fills=[]}/* a server's world comes from the server */cur=w;TESTW=String(w.seed)==='1';EARTH=String(w.seed)==='4'&&(w.gen||1)>=7;CREATIVE=String(w.seed)==='2'&&!w.srv;GEN=w.gen||1;fires=new Set(Array.isArray(w.fires)?w.fires:[]);fireL=new Map(Array.isArray(w.fireL)?w.fireL:[]);furnL=new Map(Array.isArray(w.furnL)?w.furnL:[]);chests=new Map(Array.isArray(w.chests)?w.chests:[]);drops=new Map(Array.isArray(w.drops)?w.drops:[]);beds=new Map(Array.isArray(w.beds)?w.beds:[]);myDrops.clear();if(TESTW&&fires.delete('8,-3'))fires.add('11,-3');furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);furnDir=new Map(Array.isArray(w.furnD)?w.furnD:[]);if(TESTW)furnaces.add('13,-3');/* the test world shows a furnace at the end of its row */fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));snowUp=!!w.snowUp&&!w.srv;snowGone=new Set(Array.isArray(w.snowGone)?w.snowGone:[]);pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tiles.clear();TN.clear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(x&&x.id==='pick_wood'){x={id:'wood',n:5*(x.n||1)}}/* wooden pickaxes are gone: you get the wood back */if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
+function loadWorld(w){netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cuts=[];w.fires=[];w.fireL=[];w.furnL=[];w.chests=[];w.rails=[];w.wheels=[];w.carts=[];w.furnInv=[];w.drops=[];w.beds=[];w.furn=[];w.furnD=[];w.mats=[];w.fills=[]}/* a server's world comes from the server */cur=w;TESTW=String(w.seed)==='1';EARTH=String(w.seed)==='4'&&(w.gen||1)>=7;CREATIVE=String(w.seed)==='2'&&!w.srv;GEN=w.gen||1;fires=new Set(Array.isArray(w.fires)?w.fires:[]);fireL=new Map(Array.isArray(w.fireL)?w.fireL:[]);furnL=new Map(Array.isArray(w.furnL)?w.furnL:[]);chests=new Map(Array.isArray(w.chests)?w.chests:[]);rails=new Map((Array.isArray(w.rails)?w.rails:[]).filter(Array.isArray));wheels=new Map((Array.isArray(w.wheels)?w.wheels:[]).filter(Array.isArray));carts=new Map();for(const x of Array.isArray(w.carts)?w.carts:[]){if(x&&Number.isInteger(x.i)&&Number.isInteger(x.j)){const c=cartClean(x,x.i,x.j);if(c)carts.set(c.id,c)}}cartGone=new Map();cartsDirty=true;riderMv=null;cartCoast.clear();furnInv=new Map((Array.isArray(w.furnInv)?w.furnInv:[]).filter(Array.isArray).map(([k,f])=>[k,furnClean(f)]));drops=new Map(Array.isArray(w.drops)?w.drops:[]);beds=new Map(Array.isArray(w.beds)?w.beds:[]);myDrops.clear();if(TESTW&&fires.delete('8,-3'))fires.add('11,-3');furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);furnDir=new Map(Array.isArray(w.furnD)?w.furnD:[]);if(TESTW)furnaces.add('13,-3');/* the test world shows a furnace at the end of its row */fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));snowUp=!!w.snowUp&&!w.srv;snowGone=new Set(Array.isArray(w.snowGone)?w.snowGone:[]);pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tiles.clear();TN.clear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(x&&x.id==='pick_wood'){x={id:'wood',n:5*(x.n||1)}}/* wooden pickaxes are gone: you get the wood back */if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
   /* older saves kept the hotbar separately (slots 100-108): move those items into the right side */
   w.inv.slice(SLOTS.length).forEach((x,k)=>{if(ok(x)){if(!ok(inv[HOT0+k]))inv[HOT0+k]=x;else give(x.id,x.n)}})}held_=null;hp=typeof w.hp==='number'?w.hp:10;th=typeof w.th==='number'?w.th:10;pl.vx=pl.vy=0;pl.h=0;pl.vz=0;
  if(typeof w.x==='number'&&typeof w.y==='number'){pl.x=w.x;pl.y=w.y;if(!w.srv&&hit(pl.x,pl.y))spawn()}else spawn();/* on a server you come back exactly where you logged off (checked once the builds there have loaded) */
@@ -2570,7 +2911,7 @@ function sendPos(st,chan,dt){st.skinT=(st.skinT||0)-dt;if(st.skinT<=0){st.skinT=
  if(k===st.lastPos&&(st.keep-=.1)>0){st.sendT=.1;return}
  st.lastPos=k;st.keep=1;st.sendT=.1;try{chan.send({type:'broadcast',event:'pos',payload:q})}catch(e){}}
 function worldSnap(acct){const me=acct&&cur.guests?cur.guests[acct]:null;/* a friend who's been here before gets their bag and spot back */
- return JSON.stringify({me:me||null,wid:cur.id,name:cur.name,seed:cur.seed,gen:cur.gen||1,dayT,broken:[...broken],dug:[...dug],cuts:[...cuts],fills:[...fills],mats:[...mats],fires:[...fires],fireL:[...fireL],furnL:[...furnL],chests:[...chests],drops:[...drops],beds:[...beds],furn:[...furnaces],furnD:[...furnDir]})}
+ return JSON.stringify({me:me||null,wid:cur.id,name:cur.name,seed:cur.seed,gen:cur.gen||1,dayT,broken:[...broken],dug:[...dug],cuts:[...cuts],fills:[...fills],mats:[...mats],fires:[...fires],fireL:[...fireL],furnL:[...furnL],chests:[...chests],drops:[...drops],beds:[...beds],furn:[...furnaces],furnD:[...furnDir],rails:[...rails],wheels:[...wheels],carts:cartsOut()})}
 async function shareStart(){if(!cur||cur.srv||cur.guest)return;if(share&&share.role==='host'){renderInvite();return}
  $('invmsg').textContent='Opening your world...';
  try{const c=await sbc();const code=newCode(),sh={role:'host',code,seen:new Set(),n:0,sendT:0,chan:null,who:new Map()};
@@ -2651,7 +2992,7 @@ async function joinCode(){commitUser();if(!user||!acctToken){showScr('account');
    .on('broadcast',{event:'snap'},({payload:q})=>{if(got||!q||q.to!==uid)return;parts[q.k]=q.part;
      if(parts.filter(x=>x!=null).length===q.n){got=true;clearTimeout(timer);let st;try{st=JSON.parse(parts.join(''))}catch(e){$('jmsg').textContent='Something went wrong, try again';return}
       const me=st.me||{};
-      const w={guest:true,inv:Array.isArray(me.inv)?me.inv:undefined,x:me.x,y:me.y,z:me.z,id:'guest-'+code,name:st.name+' (friend)',seed:String(st.seed),gen:st.gen,broken:st.broken,dug:st.dug,cuts:st.cuts,fills:st.fills,mats:st.mats,fires:st.fires,fireL:st.fireL,furnL:st.furnL,chests:st.chests,drops:st.drops,beds:st.beds,furn:st.furn,furnD:st.furnD,dayT:st.dayT,hp:typeof me.hp==='number'?me.hp:10,th:typeof me.th==='number'?me.th:10,created:Date.now()};
+      const w={guest:true,inv:Array.isArray(me.inv)?me.inv:undefined,x:me.x,y:me.y,z:me.z,id:'guest-'+code,name:st.name+' (friend)',seed:String(st.seed),gen:st.gen,broken:st.broken,dug:st.dug,cuts:st.cuts,fills:st.fills,mats:st.mats,fires:st.fires,fireL:st.fireL,furnL:st.furnL,chests:st.chests,drops:st.drops,beds:st.beds,furn:st.furn,furnD:st.furnD,rails:st.rails,wheels:st.wheels,carts:st.carts,dayT:st.dayT,hp:typeof me.hp==='number'?me.hp:10,th:typeof me.th==='number'?me.th:10,created:Date.now()};
       loadWorld(w);share=sh;$('jmsg').textContent='';closeMenu();toast(st.me?'Back in '+st.name+' with your things':'Joined '+st.name)}})
    .on('broadcast',{event:'pos'},({payload:q})=>{if(share===sh)onPos(q)})
    .on('broadcast',{event:'edit'},({payload:q})=>{if(share!==sh||!q||sh.seen.has(q.id))return;sh.seen.add(q.id);if(validEdit(q.e))applyEdit(q.e)})
@@ -2915,7 +3256,7 @@ function biomeAt(i,j){if(TESTW)return 'Test world';const t=tile(i,j);
  let trees=0;for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const o=tile(i+a,j+b).o;if(o===1||o===2)trees++}
  return trees>=6?'Snowy forest':t.base>=2?'Snowy hills':'Snowy plains'}
 const fmtTime=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return(h?h+'h ':'')+(h||m?m+'m ':'')+x+'s'};
-const MAT_NAME={isofrost:'Isofrost',planks:'Planks',brick:'Brick',clay:'Clay',snow:'Snow',stone:'Stone',ice:'Ice',wood:'Wood',mvraw:'Mervanum ore',mv:'Mervanum block'};
+const MAT_NAME={isofrost:'Isofrost',planks:'Planks',brick:'Brick',clay:'Clay',snow:'Snow',stone:'Stone',ice:'Ice',wood:'Wood',mvraw:'Mervanum ore',mv:'Mervanum block',coalore:'Coal ore',ironore:'Iron ore',iron:'Iron block'};
 /* Options: the info screen can stay on (remembered), and can show everything or just the basics */
 let infoOn=store.get('frostbound:info')==='on',infoBasic=store.get('frostbound:infomode')==='basic',fpsN=0,fpsT=0,fps=0,infoT=0;
 function infoUI(){document.getElementById('infoOpt').textContent='Info screen (F3): '+(infoOn?'On':'Off');document.getElementById('infoMode').textContent='Info shows: '+(infoBasic?'Basics':'Everything')}
