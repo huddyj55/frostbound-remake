@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.06)</title>
+<title>Frostbound (Version 1.00.07)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
 <style>
@@ -235,7 +235,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.06</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.07</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -966,7 +966,10 @@ function radialPick(lx,ly,close){if(UG===null)return null;const P=scr(pl.x,pl.y)
  const i0=Math.floor(pl.x),j0=Math.floor(pl.y),z=Math.round(pl.z);let i=i0,j=j0,L,kind=best[0];
  if(kind==='up')L=z+2;else if(kind==='down')L=z-1;
  else{i=i0+best[1];j=j0+best[2];L=solid(i,j,z+1)?z+1:solid(i,j,z)?z:(solid(i,j,z+2)?z+2:z)}
- const X=(i-j)*16,Y=(i+j)*8;return{i,j,tree:false,X,Y,Yt:Y-tile(i,j).l*K,L,face:'top',near:true,radial:kind,open:!solid(i,j,L)}}
+ const X=(i-j)*16,Y=(i+j)*8,floorL=kind!=='up'&&!solid(i,j,z)&&solid(i,j,z-1)?z-1:undefined;/* the floor there, for setting things down (rails, furnaces, chests...) */
+ return{i,j,tree:false,X,Y,Yt:Y-tile(i,j).l*K,L,face:'top',near:true,radial:kind,open:!solid(i,j,L),floorL}}
+/* underground, pointing around yourself at a spot with floor: things (not blocks) go down on that floor */
+const thingPick=h=>h&&h.radial&&h.floorL!==undefined?{i:h.i,j:h.j,tree:false,X:h.X,Y:h.Y,Yt:h.Yt,L:h.floorL,face:'top'}:h;
 function radialClick(h){/* right click around yourself underground */
  if(!buildOK())return;
  if(h.radial==='up'){if(!h.open){toast('Dig the block above you first (left click)');return}placeUnder();return}
@@ -1006,27 +1009,28 @@ cv.addEventListener('pointerdown',e=>{if(menuOpen||invOpen||(e.button!==0&&e.but
  if(e.pointerType==='touch')return;/* phones: handled by the touch controls below */
  lastInput='mouse';worldPress(canvasXY(e),e.button)});
 /* a click (or tap, or controller trigger) on the world at screen point p. button 0 = break/hit, 2 = place/use */
-function worldPress(p,button){const e={button};
+function worldPress(p,button){pickFloorMode=button===2;try{return worldPress0(p,button)}finally{pickFloorMode=false}}
+function worldPress0(p,button){const e={button};
  /* right click with raw meat picked in the hotbar: eat it */
  /* right click a chest: open it */
  if(e.button===2){const ch=chestAtPt(p.x-lastOX,p.y-lastOY);if(ch){openChest(ch);return}}
  if(e.button===2){const fu=furnAtPt(p.x-lastOX,p.y-lastOY);if(fu&&!(ok(inv[HOT0+sel])&&BLOCK_IDS.includes(inv[HOT0+sel].id))){openStore('f',fu);return}}
- if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='chest'){placeChest(pickAt(p.x-lastOX,p.y-lastOY));return}}
+ if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='chest'){placeChest(thingPick(pickAt(p.x-lastOX,p.y-lastOY)));return}}
  if(carts.size||wheels.size){const lx=p.x-lastOX,ly=p.y-lastOY,cm=carts.size?cartAtPt(lx,ly):null;/* carts: right click to build on, left click to take a block off (or pick up an empty cart) */
   if(cm){if(e.button===2){cartBuild(cm);return}if(e.button===0){cartBreak(cm);return}}
   if(e.button===0&&wheels.size){const wk=wheelAtPt(lx,ly);if(wk){pickWheel(wk);return}}}
  if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='wheel'){placeWheel(railAtPt(p.x-lastOX,p.y-lastOY));return}}
- if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='rail'){placeRail(pickAt(p.x-lastOX,p.y-lastOY));return}}
+ if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='rail'){placeRail(thingPick(pickAt(p.x-lastOX,p.y-lastOY)));return}}
  if(e.button===0&&rails.size){const r=railAtPt(p.x-lastOX,p.y-lastOY);if(r){pickRail(r);return}}/* left click a rail: pick it up */
  /* beds: right click to sleep (or set where you come back to), left click to pick up, right click the ground with a bed to put it down */
- {const bh=pickAt(p.x-lastOX,p.y-lastOY),bd=bh&&!bh.tree?bedAt(bh.i,bh.j):null;
+ {const bh0=pickAt(p.x-lastOX,p.y-lastOY),bh=ok(inv[HOT0+sel])&&inv[HOT0+sel].id==='bed'?thingPick(bh0):bh0,bd=bh&&!bh.tree?bedAt(bh.i,bh.j):null;
   if(bd&&e.button===2){useBed(bd);return}if(bd&&e.button===0&&!holdingSword()){objStart('bed',bd);return}
   if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='bed'){placeBed(bh);return}}}
  /* left click a chest: pick it up (with everything inside) */
  if(e.button===0){const ch=chestAtPt(p.x-lastOX,p.y-lastOY);if(ch){objStart('chest',ch);return}}
  if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&(s.id==='meat'||s.id==='fish')){eat();return}
-  if(ok(s)&&s.id==='fire'){buildFire(pickAt(p.x-lastOX,p.y-lastOY));return}
-  if(ok(s)&&s.id==='furnace'){placeFurnace(pickAt(p.x-lastOX,p.y-lastOY));return}}/* campfire picked in the hotbar: right click the ground to set it down */
+  if(ok(s)&&s.id==='fire'){buildFire(thingPick(pickAt(p.x-lastOX,p.y-lastOY)));return}
+  if(ok(s)&&s.id==='furnace'){placeFurnace(thingPick(pickAt(p.x-lastOX,p.y-lastOY)));return}}/* campfire picked in the hotbar: right click the ground to set it down */
  /* ice fishing: reel in if your line is out; with an empty hand, right click a hole in the ice to cast */
  if(e.button===2&&fishing){reel();return}
  if(e.button===2&&ok(inv[HOT0+sel])&&inv[HOT0+sel].id==='rod'){const hf=pickAt(p.x-lastOX,p.y-lastOY);if(hf&&!hf.tree&&fishHole(hf.i,hf.j)){if(!inReach(hf)){toast('Too far away');return}cast(hf.i,hf.j);return}toast('Right click a hole in the ice to fish');return}/* fishing needs a fishing rod (2 wood) */
@@ -1314,7 +1318,15 @@ function drawObj(o,i,j,X,Y){if(o===1||o===2){const a0=ctx.globalAlpha;if(ghost(t
 }
 /* Which tree or tile is under local point (lx,ly)? Checks nearest-to-camera first so a tree in front wins. */
 let pickCap=1e9;
-function pickAt(lx,ly){
+/* underground, the wall in front of a narrow tunnel covers its floor on screen. When you right click (to put something down),
+   a click that lands on a wall at or above your feet goes to the floor square under the pointer instead, if there's an open floor there in reach */
+let pickFloorMode=false;
+function floorPick(lx,ly,h){if(UG===null||(h&&(h.tree||h.radial)))return h;const z=Math.round(pl.z);if(h&&!(h.L>=z))return h;
+ const u=lx/16,v=(ly+z*K)/8,i=Math.floor((u+v)/2),j=Math.floor((v-u)/2);
+ if(!solid(i,j,z-1)||solid(i,j,z)||Math.hypot(i+.5-pl.x,j+.5-pl.y)>REACH)return h;
+ const X=(i-j)*16,Y=(i+j)*8;return{i,j,tree:false,X,Y,Yt:Y-tile(i,j).l*K,L:z-1,face:'top'}}
+function pickAt(lx,ly){const h=pickAt0(lx,ly);return pickFloorMode?floorPick(lx,ly,h):h}
+function pickAt0(lx,ly){
  {const r=radialPick(lx,ly,true);if(r)return r}/* underground: right on/around yourself, pick by direction */
  const ci=Math.floor(pl.x),cj=Math.floor(pl.y),c=[];
  for(let j=cj-22;j<=cj+22;j++)for(let i=ci-22;i<=ci+22;i++)c.push([i,j]);
@@ -1415,7 +1427,7 @@ function draw(){
  for(const p of pens)items.push([p.x+p.y-.5,4,p]);
  for(const o of others.values())items.push([o.x+o.y-.5,6,o]);
  items.sort((a,b)=>a[0]-b[0]);
- curBT=hov?buildTarget(hov):null;if(curBT&&carts.size&&(cartAt(curBT.i,curBT.j)||(ptr.on&&cartAtPt(ptr.x-ox,ptr.y-oy))))curBT=null;/* pointing at a cart: no block outline behind it */
+ {const hb=UG!==null&&ptr.on&&!menuOpen?floorPick(ptr.x-ox,ptr.y-oy,hov):hov;curBT=hb?buildTarget(hb):null}if(curBT&&carts.size&&(cartAt(curBT.i,curBT.j)||(ptr.on&&cartAtPt(ptr.x-ox,ptr.y-oy))))curBT=null;/* pointing at a cart: no block outline behind it */
  const pIdx=items.findIndex(it=>it[1]===2),fadeSet0=pIdx>=0&&UG===null&&!menuOpen?findCover(items,pIdx,P,pz+pl.h):new Set();coverT=fadeSet0.size?coverT+1/60:0;const fadeSet=coverT>=.15?fadeSet0:new Set();fadeCount=fadeSet.size;
  fadeKeys=new Set();for(const it of fadeSet)if(it[1]===0||it[1]===1)fadeKeys.add(it[2]+','+it[3]);
  for(const it of items){
@@ -2125,7 +2137,15 @@ const CART_T=.22;/* seconds to roll one square */
 /* the wheel: an iron wheel standing up, in the same iron colors as the rail and ingot (drawn by Claude, as Kenji asked) */
 const WHEELIMG=new Image();WHEELIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAALCAYAAACtWacbAAAAeklEQVR4XmNkYGBg6J238D+IBoHipHhGGBsGGJEVIANkxUwgCU1dPRSMbjpYEToAaUJWCFb09vVrMD63dz8Yw0yHAawmISsEuZkJ5MBXL56DNcnr6cB1g0yGARYYA6RQTEISq0KwdTDvwkzECCdkAVxhhhG66GEEsgUAAGQ4lY9NGH8AAAAASUVORK5CYII=";
 function wheelImg(){return WHEELIMG.complete&&WHEELIMG.naturalWidth?WHEELIMG:null}
-function drawWheelAt(X,Yt,d){const w=wheelImg();if(!w)return;/* it faces the way it rolls */
+/* the wheel turning: 8 frames of the same wheel (same colours), with its light half and one spoke turned a little more each frame */
+const WHEELFR=[];
+function wheelFrame(f){if(WHEELFR[f])return WHEELFR[f];const c=document.createElement('canvas');c.width=9;c.height=11;const g=c.getContext('2d'),th=f*Math.PI/4,cs=Math.cos(th),sn=Math.sin(th),r=4.7;
+ for(let y=3;y<14;y++)for(let x=2;x<11;x++){const u=x-6,v=u/2-(y-8),d=Math.hypot(u,v);if(d>r)continue;const a=u*cs+v*sn,b=-u*sn+v*cs;
+  g.fillStyle=d<=1.3?'#84888e':d>r-1.3?'#8d9ea1':(a>0&&Math.abs(b)<.75)?'#84888e':b>0?'#b6cbcf':'#a3b6ba';g.fillRect(x-2,y-3,1,1)}
+ return WHEELFR[f]=c}
+const cartRot=new Map();/* how far each cart's wheels have turned */
+const wheelFr=c=>{const a=cartRot.get(c.id)||0;return((Math.floor(a/(Math.PI/4))%8)+8)%8};
+function drawWheelAt(X,Yt,d,fr){const w=fr===undefined?wheelImg():wheelFrame(fr);if(!w)return;/* it faces the way it rolls */
  if(d===0)ctx.drawImage(w,X-4,Yt-1);else{ctx.save();ctx.translate(X,Yt);ctx.scale(-1,1);ctx.drawImage(w,-5,-1);ctx.restore()}}
 function drawLooseWheel(i,j,X,Y){const w=wheels.get(i+','+j);if(!w||ghost(w.L)||buried(i,j,w.L))return;const r=rails.get(i+','+j);drawWheelAt(X,Y-w.L*K,r?r.d:0)}
 function cartClean(c,i,j){if(!c||typeof c.id!=='string'||!Number.isInteger(c.L))return null;const w=c.w|0,h=c.h|0;if(w<1||h<1||w*h!==4)return null;
@@ -2147,7 +2167,7 @@ const cartTop=(c,q)=>c.L+1+c.cols[q].length+(c.engs[q]?2:0);/* the wheels take o
 function cartSolid(i,j,L){const m=cartAt(i,j);return!!m&&L>=m[0].L&&L<cartTop(m[0],m[1])}
 const cartOff=c=>{if(!c.mv)return[0,0];const f=1-Math.min(1,c.mv.t/(c.mv.T||CART_T));return[-c.mv.di*f,-c.mv.dj*f]};
 function cartTick(dt){cartCD=Math.max(0,cartCD-dt);
- for(const c of carts.values())if(c.mv){c.mv.t+=dt;if(c.mv.t>=(c.mv.T||CART_T))delete c.mv}
+ for(const c of carts.values())if(c.mv){cartRot.set(c.id,(cartRot.get(c.id)||0)+(c.mv.di+c.mv.dj)*dt/(c.mv.T||CART_T)*2.4);/* rolling one square turns the wheels a bit more than a third of a turn */c.mv.t+=dt;if(c.mv.t>=(c.mv.T||CART_T))delete c.mv}
  for(const [id,co] of cartCoast){const c=carts.get(id);if(!c){cartCoast.delete(id);continue}if(c.mv)continue;/* after a push a cart keeps rolling, slowing down */
   if(co.k>=COAST.length||!cartMove(c,co.di,co.dj,true,COAST[co.k]))cartCoast.delete(id);else co.k++}
  cartEngines(dt);
@@ -2161,11 +2181,12 @@ function cartBump(x,y,ez,ox,oy,di,dj){/* a cart is solid from the rail up to its
   if(pl.h<=0&&along)cartPush(c,c.ax===0?di:0,c.ax===1?dj:0);return true}
  return false}
 /* the carts joined to this one (touching end to end on the same track) */
-function cartTrain(c){const out=[c],seen=new Set([c.id]);
- for(let k=0;k<out.length;k++){const a=out[k];for(const s of [-1,1]){const pi=a.ax===0?(s>0?a.i+a.w:a.i-1):a.i,pj=a.ax===1?(s>0?a.j+a.h:a.j-1):a.j,m=cartAt(pi,pj);if(!m)continue;const b=m[0];
-  if(seen.has(b.id)||b.ax!==a.ax||b.L!==a.L||b.w!==a.w||b.h!==a.h)continue;
-  if(a.ax===0?(b.j!==a.j||(s>0?b.i!==a.i+a.w:b.i+b.w!==a.i)):(b.i!==a.i||(s>0?b.j!==a.j+a.h:b.j+b.h!==a.j)))continue;
-  seen.add(b.id);out.push(b)}}return out}
+function cartTrain(c){const out=[c],seen=new Set([c.id]);/* carts of any shape join up when they touch end to end on the same track(s) */
+ for(let k=0;k<out.length;k++){const a=out[k];
+  for(const s of [-1,1])for(let p=0;p<(a.ax===0?a.h:a.w);p++){const pi=a.ax===0?(s>0?a.i+a.w:a.i-1):a.i+p,pj=a.ax===1?(s>0?a.j+a.h:a.j-1):a.j+p,m=cartAt(pi,pj);if(!m)continue;const b=m[0];
+   if(seen.has(b.id)||b.ax!==a.ax||b.L!==a.L)continue;
+   if(a.ax===0?(s>0?b.i!==a.i+a.w:b.i+b.w!==a.i):(s>0?b.j!==a.j+a.h:b.j+b.h!==a.j))continue;/* really touching, not still rolling in */
+   seen.add(b.id);out.push(b)}}return out}
 const COAST=[.24,.27,.3,.34,.38,.43,.49,.56,.64,.74];/* how long each square takes as a pushed cart rolls on and slows down */
 function cartPush(c,di,dj){if(cartCD>0||TEST())return;if(cartMove(c,di,dj,false))cartCoast.set(c.id,{di,dj,k:0})}
 /* roll a cart (and every cart joined to it) one square, if the track carries on and nothing's in the way */
@@ -2207,7 +2228,10 @@ function cartItems(items,ci,cj,R){const low=new Map();
  for(const [k,w] of wheels){const [i,j]=k.split(',').map(Number);if(Math.abs(i-ci)>R||Math.abs(j-cj)>R)continue;items.push([i+j+.04,15,i,j,(i-j)*16,(i+j)*8])}
  for(const c of carts.values()){if(Math.abs(c.i-ci)>R||Math.abs(c.j-cj)>R)continue;const [oi,oj]=cartOff(c);
   for(let q=0;q<4;q++){const [a,b]=cellAB(c,q),fi=c.i+a+oi,fj=c.j+b+oj;let key=Math.ceil(fi+fj-1e-6)+.03;
-   {const pk=pl.x+pl.y;if(Math.abs(fi+.5-pl.x)<2.5&&Math.abs(fj+.5-pl.y)<2.5&&(cartTop(c,q)<=pl.z+.05||fi+fj+1<=pk))key=Math.min(key,pk-1.6+(fi+fj-pk)*.01)}/* cart squares no higher than your feet, or behind you, are drawn before you (still back to front) */
+   {const pk=pl.x+pl.y;if(Math.abs(fi+.5-pl.x)<2.5&&Math.abs(fj+.5-pl.y)<2.5&&(cartTop(c,q)<=pl.z+.05||fi+fj+1<=pk)){
+    /* drawn before you, but never before the ground of its own square (or that ground covers it) */
+    const ti=Math.round(fi),tj=Math.round(fj),near=Math.abs(ti+.5-pl.x)<2.5&&Math.abs(tj+.5-pl.y)<2.5&&tile(ti,tj).l<=pl.z+.05,own=near?Math.min(ti+tj,pk-1.6):ti+tj;
+    key=Math.min(key,Math.max(pk-1.55+Math.max(-.04,Math.min(.04,(fi+fj-pk)*.008)),own+.02))}}/* cart squares no higher than your feet, or behind you, are drawn before you (still back to front) */
    items.push([key,14,c,q,(fi-fj)*16,(fi+fj)*8]);{const tk=Math.round(fi)+','+Math.round(fj),o=low.get(tk);if(o===undefined||key<o)low.set(tk,key)}}}
  /* the rails under a cart (and rail ends reaching under it) are always drawn before the cart, so they never show on top of it */
  if(low.size)for(const it of items){if(it[1]===12){const m=low.get(it[2]+','+it[3]);if(m!==undefined)it[0]=Math.min(it[0],m-.006)}
@@ -2227,9 +2251,14 @@ function drawCube(m,X,Yv,top,r,d){const ba=BLOCKART[m];
  if(r&&d){ctx.moveTo(X+.5,Yv+16.5);ctx.lineTo(X+.5,Yv+16.5+K)}ctx.stroke()}
 function drawCartCell(c,q,X,Y){if(ghost(c.L))return;{const [a,b]=cellAB(c,q);if(buried(c.i+a,c.j+b,c.L))return}/* in a tunnel you can't see into */
  {const bm=c.base[q];if(bm){const [a,b]=cellAB(c,q),hb=(aa,bb)=>aa>=0&&bb>=0&&aa<c.w&&bb<c.h&&!!c.base[aa+bb*c.w];drawCube(bm,X,Y-(c.L+1)*K,!c.cols[q].length&&!c.engs[q],!hb(a+1,b),!hb(a,b+1))}}/* the block between the wheels */
- if(!c.base[q])drawWheelAt(X,Y-c.L*K,c.ax);/* a block between the wheels covers the wheel */
- const col=c.cols[q],[a,b]=cellAB(c,q),has=(aa,bb,L)=>aa>=0&&bb>=0&&aa<c.w&&bb<c.h&&c.cols[aa+bb*c.w].length>L-(c.L+1);
+ const col=c.cols[q],[a,b]=cellAB(c,q),built=!!(c.base[q]||col.length||c.engs[q]),Yw=Y-c.L*K;
+ /* with blocks on a square, its wheel is under them where you can't see it: show it on the cart's outside edge instead,
+    like a wheel on the side of a wagon (only the near side: the far side's wheels are hidden behind the cart) */
+ const sides=[];if(built){if(c.ax===1){if(a===c.w-1)sides.push([8,4,1])}else{if(b===c.h-1)sides.push([-8,4,1])}}
+ const wf=wheelFr(c);if(!built)drawWheelAt(X,Yw,c.ax,wf);for(const [dx,dy,f] of sides)if(!f)drawWheelAt(X+dx,Yw+dy,c.ax,wf);
+ const has=(aa,bb,L)=>aa>=0&&bb>=0&&aa<c.w&&bb<c.h&&c.cols[aa+bb*c.w].length>L-(c.L+1);
  for(let n=0;n<col.length;n++){const L=c.L+1+n;if(ghost(L))break;drawCube(col[n],X,Y-(L+1)*K,n===col.length-1&&!c.engs[q],!has(a+1,b,L),!has(a,b+1,L))}
+ for(const [dx,dy,f] of sides)if(f)drawWheelAt(X+dx,Yw+dy,c.ax,wf);
  if(c.engs[q]){const e=c.engs[q],L=c.L+1+col.length;if(ghost(L))return;const Yt=Y-L*K;/* the furnace: lit and flickering while it's running */
   ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X,Yt+9,15,6,0,0,7);ctx.fill();
   furnFaces(ctx,X,Yt,e.on?Math.floor(time*10/3+q)%2:0,e.d);if(e.on)fireLights.push([X-8+lastOX,Yt+4+lastOY])}}
@@ -2267,8 +2296,8 @@ function cartBuild(m){if(TEST()){toast('You can\'t build in the test world');ret
  if(ok(s)&&s.id==='furnace'){if(cartTop(c,q)+2>=BUILD_TOP){toast('Too high to build');return}
   if(meIn(c.i+a,c.j+b)&&pl.z<cartTop(c,q)+2.5&&pl.z>c.L-.5){toast('Not on yourself');return}
   if(!CREATIVE){if(--s.n<=0)inv[HOT0+sel]=null}
-  const dx=pl.x-(c.i+a+.5),dy=pl.y-(c.j+b+.5),d=Math.abs(dx)>=Math.abs(dy)?(dx>=0?0:2):(dy>=0?1:3);/* like on the ground: the front faces you */
-  const engs=c.engs.slice();engs[q]={d,on:false,by:uid};doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),engs,v:Date.now()}});toast('Furnace on the cart: right click it and put coal or wood in to make it go');sfx('place','stone');saveProgress();return}
+  const dx=pl.x-(c.i+a+.5),dy=pl.y-(c.j+b+.5),d=c.ax===0?(dx>=0?0:2):(dy>=0?1:3);/* it always faces along the track, its door toward you, so the cart can go (away from you) */
+  const engs=c.engs.slice();engs[q]={d,on:false,by:uid};doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),engs,v:Date.now()}});toast('Furnace on: right click it and put coal or wood in. The cart will go away from you');sfx('place','stone');saveProgress();return}
  if(ok(s)&&!BLOCK_IDS.includes(s.id)){toast('Pick a block in your hotbar to build on the cart');return}
  if(c.engs[q]){toast('The furnace is on that square');return}
  if(!c.base[q]&&!c.cols[q].length){/* the first block goes between the wheels (under your feet if you're standing there, which is fine) */
