@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.09)</title>
+<title>Frostbound (Version 1.00.10)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
 <style>
@@ -123,6 +123,9 @@ canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:10
 #info[hidden]{display:none}
 #fpsC{position:fixed;z-index:6;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));background:rgba(7,13,20,.82);border:3px solid #132b42;padding:3px 8px;color:#f2f7fa;font-family:Silkscreen,monospace;font-size:14px;line-height:18px;pointer-events:none;white-space:nowrap}#fpsC b{color:#a8dcee;font-weight:normal}
 @media (pointer:coarse){#fpsC{bottom:auto;top:calc(124px + env(safe-area-inset-top,0px));font-size:12px}}
+#achPop{position:fixed;z-index:8;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);transition:transform .35s;display:flex;align-items:center;gap:10px;background:rgba(7,13,20,.92);border:3px solid #132b42;padding:6px 14px 6px 8px;color:#f2f7fa;font-family:Silkscreen,monospace;font-size:14px;line-height:18px;pointer-events:none;white-space:nowrap}
+#achPop.show{transform:translate(-50%,0)}#achPop canvas,#achList canvas{width:32px;height:32px;image-rendering:pixelated;flex:none}#achPop b{display:block;color:#ffcf3f;font-weight:normal}
+#achList{list-style:none;margin:0;padding:0}#achList li{display:flex;align-items:center;gap:12px;padding:6px 8px;font-family:Silkscreen,monospace;font-size:14px;line-height:18px;color:#f2f7fa}#achList li span{color:#a8dcee;display:block;font-size:12px}#achList li.lock{opacity:.38}#achList li.lock canvas{filter:grayscale(1) brightness(.5)}
 #info table{border-collapse:collapse}#info td{padding:0 10px 0 0;white-space:nowrap;vertical-align:top}#info td:first-child{color:#a8dcee}
 @media (pointer:coarse){#info{top:calc(96px + env(safe-area-inset-top,0px));font-size:12px;line-height:18px}}
 /* menu: same look as the 2D Frostbound title card */
@@ -237,17 +240,25 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.09</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.10</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
   <button type="button" class="mbtn" data-go="servers" id="mpbtn">Multiplayer</button>
   <div class="half" id="optrow"><button type="button" class="mbtn" data-go="options" id="optbtn">Options...</button><button type="button" class="mbtn" data-go="controls">Controls</button><button type="button" class="mbtn" id="acctbtn">Account</button></div>
+  <button type="button" class="mbtn" id="achbtn" data-go="ach">Achievements</button>
   <button type="button" class="mbtn" id="invitebtn" data-go="invite">Invite Friends</button>
   <button type="button" class="mbtn" data-go="skin" id="skinbtn">Customize Skin</button>
   <button type="button" class="mbtn" id="ffbtn" style="display:none">Friendly Fire: Off</button>
   <p class="sub" id="ownerline" style="display:none"></p>
   <button type="button" class="mbtn" id="quit">Save and Quit to Title</button>
+ </div>
+ <!-- achievements -->
+ <div class="scr" data-scr="ach">
+  <h2>Achievements</h2>
+  <p class="sub" id="achCount"></p>
+  <div class="listbox"><ul id="achList"></ul></div>
+  <button type="button" class="mbtn" data-go="main">Back</button>
  </div>
  <!-- singleplayer: pick a world -->
  <div class="scr" data-scr="worlds">
@@ -458,6 +469,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
 <button class="newbtn infobtn" id="infobtn">Info</button>
 <div id="info" hidden><table id="infoT"></table></div>
 <div id="fpsC" hidden></div>
+<div id="achPop"><canvas width="16" height="16"></canvas><div><b>Achievement get!</b><span id="achName"></span></div></div>
 <div id="invwrap" role="dialog" aria-label="Inventory"><canvas id="store" width="200" height="40" hidden aria-label="Chest and furnace"></canvas><canvas id="inv" width="200" height="190"></canvas>
  <div id="craft" hidden><b id="craftT">Wood</b><span class="csub">What you can make:</span>
   <div id="crows"></div>
@@ -1609,7 +1621,8 @@ const ORDER=[...Array(HOTN).keys()].map(k=>HOT0+k).concat([...Array(SLOTS.length
 function give(id,n,force){if(CREATIVE&&!force)return 0;/* creative: you already have everything, so drops don't fill your bag */let left=n;
  for(const q of ORDER){const s=inv[q];if(left&&ok(s)&&s.id===id&&s.n<STACK){const a=Math.min(STACK-s.n,left);s.n+=a;left-=a}}
  for(const q of ORDER)if(left&&!ok(inv[q])){const a=Math.min(STACK,left);inv[q]={id,n:a};left-=a}
- if(left)toast('Bag full');if(invOpen)drawInv();return left}/* returns how many didn't fit */
+ if(left&&!force&&cur&&!dead){/* no room: it drops on the ground by you instead of being lost */dropThing(id,left);toast('Bag full: dropped '+(left>1?left+' ':'')+(ITEMS[id]||id).toLowerCase());left=0}
+ else if(left)toast('Bag full');if(invOpen)drawInv();return left}/* returns how many didn't fit */
 /* put a stack of id in your hotbar (an empty slot) and pick it, so a right click uses it straight away */
 function toHotbar(id){let q=-1;for(let k=0;k<HOTN;k++)if(ok(inv[HOT0+k])&&inv[HOT0+k].id===id){q=HOT0+k;break}
  if(q<0){const e=[...Array(HOTN).keys()].map(k=>HOT0+k).find(x=>!ok(inv[x]));const from=inv.findIndex((s,x)=>ok(s)&&s.id===id&&(x<HOT0||x>=HOT0+HOTN));
@@ -1985,13 +1998,61 @@ function penAt(lx,ly){let best=null;for(const p of pens){const P=scr(p.x,p.y),sy
 const PEN_HITS=3;
 /* how hard what's in your hand hits: hand 1, pickaxe 1.5, stone sword 2, mervanum sword 3 */
 function weaponDmg(){const s=inv[HOT0+sel];if(!ok(s))return 1;return s.id==='sword_mv'?3:s.id==='sword_stone'?2:PICK_SPEED[s.id]?1.5:1}
+/* achievements: kept with each world. [id, name, how to get it, picture (one of your item pictures), test] */
+const ACH=[
+ ['wood','Getting Wood','Chop a tree for wood','wood',()=>achHas('wood')],
+ ['planks','Woodworker','Make planks','planks',()=>achHas('planks')],
+ ['stone','Stone Age','Dig up stone','stone',()=>achHas('stone')],
+ ['fire','Fire Starter','Make a campfire','fire',()=>achHas('fire')],
+ ['pick','Time to Mine','Make a stone pickaxe','pick_stone',()=>achHas('pick_stone')],
+ ['sword','Armed','Make a stone sword','sword_stone',()=>achHas('sword_stone')],
+ ['furnace','Hot Stuff','Make a furnace','furnace',()=>achHas('furnace')],
+ ['coal','Coal Miner','Get coal','coal',()=>achHas('coal')],
+ ['iron','Iron Age','Smelt an iron ingot','ironingot',()=>achHas('ironingot')],
+ ['mv','Mervanum!','Smelt a mervanum ingot','ingot',()=>achHas('ingot')],
+ ['mvpick','Shiny Pickaxe','Make a mervanum pickaxe','pick_mv',()=>achHas('pick_mv')],
+ ['mvsword','Shiny Sword','Make a mervanum sword','sword_mv',()=>achHas('sword_mv')],
+ ['brick','Brick Layer','Make a brick','brick',()=>achHas('brick')],
+ ['icestone','Cold as Stone','Make ice stone','icestone',()=>achHas('icestone')],
+ ['chest','Storage','Make a chest','chest',()=>achHas('chest')],
+ ['bed','Sweet Dreams','Sleep in a bed','bed',()=>!!sleeping],
+ ['fish','Gone Fishing','Catch a fish','fish',()=>achHas('fish')],
+ ['penguin','Penguin Hunter','Hunt a penguin','meat',null],
+ ['deer','Deer Hunter','Hunt a deer','meat',null],
+ ['frost','Frostbite Fighter','Shatter a frostbite','ice',null],
+ ['deep','Going Down','Dig 5 blocks below the surface','pick_stone',()=>{const t=tile(Math.floor(pl.x),Math.floor(pl.y));return pl.z<=t.base-5}],
+ ['rail','Railway','Make rails','rail',()=>achHas('rail')],
+ ['cart','All Aboard','Build a cart from 4 wheels','wheel',()=>performance.now()-achWheelT<3000&&[...carts.values()].some(c=>Math.hypot(c.i-pl.x,c.j-pl.y)<6)],
+ ['ride','Choo Choo','Ride a moving cart','rail',()=>{if(!rideRef)return false;const c=carts.get(rideRef.id);return !!c&&cartMoving(c)}],
+ ['steam','Full Steam','Ride a cart pulled by a furnace','furnace',()=>{if(!rideRef)return false;const c=carts.get(rideRef.id);return !!c&&cartMoving(c)&&c.engs.some(e=>e&&e.on)}],
+ ['day3','Survivor','Reach day 3','fire',()=>dayNum()>=3],
+ ['day10','Arctic Veteran','Reach day 10','icestone',()=>dayNum()>=10],
+ ['iso','Isofrost','Find the isofrost','isofrost',()=>biomeAt(Math.floor(pl.x),Math.floor(pl.y))==='Isofrost'],
+];
+let achWheelT=-1e9,achT=0,achQ=[],achShowT=0,achLastPos=null;
+const achHas=id=>inv.some(s=>ok(s)&&s.id===id);
+const achOn=()=>!!cur&&!CREATIVE&&!TEST();/* (creative already has everything, so nothing counts there) */
+function cartMoving(c){const k=c.id,p=achLastPos&&achLastPos.get(k);return !!p&&(Math.abs(p[0]-c.i)+Math.abs(p[1]-c.j))>0}
+function achGet(id){if(!achOn())return;cur.ach=cur.ach||{};if(cur.ach[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;cur.ach[id]=Date.now();achQ.push(a);saveProgress()}
+function achTick(dt){if(!achOn())return;
+ achT-=dt;if(achT<=0){achT=.4;const pos=new Map();for(const c of carts.values())pos.set(c.id,[c.i,c.j]);
+  for(const a of ACH)if(a[4]&&!(cur.ach&&cur.ach[a[0]])){let y=false;try{y=a[4]()}catch(e){}if(y)achGet(a[0])}
+  achLastPos=pos}}
+function achPopTick(dt){const el=document.getElementById('achPop');if(menuOpen||!cur){if(el.classList.contains('show'))el.classList.remove('show');achShowT=0;return}
+ if(achShowT>0){achShowT-=dt;if(achShowT<=0)el.classList.remove('show')}
+ else if(achQ.length&&!el.classList.contains('show')){const a=achQ.shift(),g=el.querySelector('canvas').getContext('2d');g.clearRect(0,0,16,16);try{icon(a[3],0,0,g)}catch(e){}
+  document.getElementById('achName').textContent=a[1];el.classList.add('show');achShowT=3.2;sfx('craft')}}
+function achRender(){const got=(cur&&cur.ach)||{},ul=document.getElementById('achList');ul.innerHTML='';
+ const n=ACH.filter(a=>got[a[0]]).length;document.getElementById('achCount').textContent=n+' / '+ACH.length+' unlocked'+(CREATIVE?' (achievements don\'t count in creative)':'');
+ for(const a of ACH){const li=document.createElement('li');if(!got[a[0]])li.className='lock';const c=document.createElement('canvas');c.width=c.height=16;try{icon(a[3],0,0,c.getContext('2d'))}catch(e){}
+  const d=document.createElement('div');d.textContent=a[1];const sp=document.createElement('span');sp.textContent=a[2];d.appendChild(sp);li.append(c,d);ul.appendChild(li)}}
 function hitPen(p){if(p.frozen){toast('Frozen solid');return}if(Math.hypot(p.x-pl.x,p.y-pl.y)>REACH){toast('Too far away');return}sfx('hit');
  const deer=p.kind==='deer',fb=p.kind==='frost';swingP=0;p.hp=(p.hp==null?(deer?4:PEN_HITS):p.hp)-Math.floor(weaponDmg());p.hurt=.3;p.flee=deer?3:fb?.6:2.5;p.t=0;
  if(fb){const a=Math.atan2(p.y-pl.y,p.x-pl.x);p.vx=Math.cos(a)*6;p.vy=Math.sin(a)*6;p.walk=true;p.kb=.35;p.flee=0}/* knocked back (then it comes right back) */
  const P=scr(p.x,p.y),sy=P.y-p.z*K,cols=deer?['#8a5a34','#c89a66','#d8c9a8']:fb?['#adecff','#53d7ff','#005e7b']:['#ffffff','#b6cbcf','#1a1c2c'];
  for(let n=0;n<8;n++)parts.push({x:P.x+(Math.random()-.5)*10,y:sy-6+(Math.random()-.5)*8,vx:(Math.random()-.5)*50,vy:-Math.random()*40,life:.5,c:cols[n%3]});
- if(p.hp<=0){pens=pens.filter(x=>x!==p);/* stays gone until you walk far away and come back */
-  if(fb){give('ice',1);toast('The frostbite shattered: got ice');saveProgress();return}
+ if(p.hp<=0){pens=pens.filter(x=>x!==p);if(!fb)achGet(deer?'deer':'penguin');/* stays gone until you walk far away and come back */
+  if(fb){give('ice',1);toast('The frostbite shattered: got ice');achGet('frost');saveProgress();return}
   const n=deer?2+(Math.random()<.5?1:0):1+(Math.random()<.5?1:0);give('meat',n);toast('Got raw meat'+(n>1?' x'+n:''));saveProgress()}
  else toast(deer?'Hit the deer':fb?'Hit the frostbite':'Hit the penguin')}
 /* eating raw meat gives back health */
@@ -2328,7 +2389,7 @@ function wheelAtPt(lx,ly){let best=null;
  for(const [k,w] of wheels){if(ghost(w.L))continue;const [i,j]=k.split(',').map(Number);if(buried(i,j,w.L))continue;const X=(i-j)*16,Yt=(i+j)*8-w.L*K;
   if(Math.abs(lx-X)/16+Math.abs(ly-(Yt+8))/8<=1&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best}
 const cartNear=(c,q)=>{const [a,b]=cellAB(c,q);return Math.hypot(c.i+a+.5-pl.x,c.j+b+.5-pl.y)<=REACH};
-function placeWheel(f){if(TEST()){toast('You can\'t build in the test world');return}
+function placeWheel(f){achWheelT=performance.now();if(TEST()){toast('You can\'t build in the test world');return}
  if(!f){toast('Right click a rail to put a wheel on it');return}const [i,j]=f,k=i+','+j,r=rails.get(k);if(!r)return;
  if(Math.hypot(i+.5-pl.x,j+.5-pl.y)>REACH){toast('Too far away');return}
  if(wheels.has(k)||cartAt(i,j)){toast('There\'s already a wheel there');return}
@@ -2644,7 +2705,7 @@ function renderMenu(){
  wnameI.placeholder='World '+(data.worlds.length+1);
  $('ffbtn').style.display=net&&net.isOwner?'':'none';$('ffbtn').textContent='Friendly Fire: '+(net&&net.ff?'On':'Off')+' (you own this server)';
  $('ownerline').style.display=net&&net.owner&&!net.isOwner?'':'none';$('ownerline').textContent=net?'Server owner: '+net.owner+'. Friendly fire is '+(net.ff?'on':'off')+'.':'';
- $('resume').style.display=cur?'':'none';$('spbtn').style.display=cur?'none':'';$('mpbtn').style.display=cur?'none':'';$('optbtn').style.display=cur?'':'none';$('optrow').classList.toggle('one',!cur);/* Options only while in a game *//* in a game: no Singleplayer / Multiplayer, just Back to Game, Save and Quit... */$('quit').style.display=cur?'':'none';$('invitebtn').style.display=cur&&!cur.srv&&!cur.guest?'':'none';
+ $('resume').style.display=cur?'':'none';$('spbtn').style.display=cur?'none':'';$('mpbtn').style.display=cur?'none':'';$('optbtn').style.display=cur?'':'none';$('optrow').classList.toggle('one',!cur);/* Options only while in a game *//* in a game: no Singleplayer / Multiplayer, just Back to Game, Save and Quit... */$('quit').style.display=cur?'':'none';$('achbtn').style.display=cur?'':'none';$('invitebtn').style.display=cur&&!cur.srv&&!cur.guest?'':'none';
  $('invitebtn').textContent=share&&share.role==='host'?'Invite Friends (code '+share.code+')':'Invite Friends';
  $('who2').textContent=user?'Playing as '+user+(cur?' / '+cur.name:''):'';$('acctLine').textContent=acctToken&&user?'Logged in as '+user:'Playing without an account';$('logout').textContent=acctToken?'Log Out':'Log In or Make an Account';$('acctbtn').textContent=acctToken?'Account':'Log In';
  $('nosave').style.display=canStore?'none':'';
@@ -2655,7 +2716,7 @@ function openMenu(){closeInv();saveProgress();menuOpen=true;for(const k in keys)
 /* Minecraft-style screens: title, Singleplayer, Create New World, Multiplayer, Create Server, Options, Controls */
 const SPLASHES=['Now with penguins!','Mind the blizzard!','Ice is slippery!','Dig deeper!','Cut some windows!','Play with friends!','Warm up by the fire!','Caves below!','Gone fishing!','Build up, dig down!','Brrr!','Snow way!'];
 let curScr='main';
-function showScr(n){curScr=n;if(n!=='binds')bindWait=null;if(n==='binds')bindDraw();if(!$('okb').hidden){$('okb').hidden=true;OKB.t=null}if(n==='skin')skOpen();if(n==='worlds'){if(acctToken&&!cur)cloudPull();else if(!acctToken)cloudMsg('Make an account (or log in) to keep your worlds on your phone and other computers too.')}if(n==='account')$('aback').style.display=user?'':'none';menu.querySelectorAll('.scr').forEach(el=>el.classList.toggle('on',el.dataset.scr===n));
+function showScr(n){curScr=n;if(n==='ach')achRender();if(n!=='binds')bindWait=null;if(n==='binds')bindDraw();if(!$('okb').hidden){$('okb').hidden=true;OKB.t=null}if(n==='skin')skOpen();if(n==='worlds'){if(acctToken&&!cur)cloudPull();else if(!acctToken)cloudMsg('Make an account (or log in) to keep your worlds on your phone and other computers too.')}if(n==='account')$('aback').style.display=user?'':'none';menu.querySelectorAll('.scr').forEach(el=>el.classList.toggle('on',el.dataset.scr===n));
  if(n==='main'){$('splash').textContent=SPLASHES[Math.floor(Math.random()*SPLASHES.length)];renderMenu()}
  if(n==='servers'){renderServers();refreshServers()}
  if(n==='worlds')renderMenu();
@@ -3385,12 +3446,12 @@ function updInfo(){if(!infoOn)return;document.getElementById('info').style.visib
 addEventListener('keydown',e=>{if(e.key==='F3'||(keyAct(e.key.toLowerCase())==='info'&&!e.repeat&&!(e.target&&e.target.tagName==='INPUT')&&!menuOpen)){e.preventDefault();if(!e.repeat)setInfo(!infoOn)}});
 document.getElementById('infobtn').addEventListener('click',()=>{setInfo(!infoOn);cv.focus()});
 document.getElementById('info').hidden=!infoOn;infoUI();fpsUI();
-function infoTick(dt){fpsN++;fpsT+=dt;if(fpsT>=.5){fps=Math.round(fpsN/fpsT);fpsN=0;fpsT=0;if(workN){fpsMax=Math.round(1000/Math.max(.25,workMs/workN));workMs=0;workN=0}
+function infoTick(dt){achPopTick(dt);fpsN++;fpsT+=dt;if(fpsT>=.5){fps=Math.round(fpsN/fpsT);fpsN=0;fpsT=0;if(workN){fpsMax=Math.round(1000/Math.max(.25,workMs/workN));workMs=0;workN=0}
   const c=document.getElementById('fpsC'),h=!fpsOn||!cur||menuOpen;if(c.hidden!==h)c.hidden=h;const txt=fps+' FPS <b>max '+fpsMax+'</b>';if(!h&&txt!==fpsShown){fpsShown=txt;c.innerHTML=txt}}infoT-=dt;if(infoT<=0){infoT=.25;updInfo()}}
 let heldShown=null;
 function heldTick(){if(!cur||menuOpen)return;const s=inv[HOT0+sel],id=ok(s)?s.id:'';const k=sel+':'+id;if(heldShown===null){heldShown=k;return}
  if(k!==heldShown){const same=heldShown.split(':')[0]===String(sel);heldShown=k;if(!(same&&!id))toast(id?ITEMS[id]||id:'Empty hand')}}/* (not when the thing you held just ran out) *//* when you pick another hotbar slot, its name shows */
-function loop(t){const w0=performance.now();heldTick();infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur&&!joinLoad&&!dead){stats(dt)}sleepTick(dt);if(!menuOpen&&!invOpen&&!joinLoad&&(dead||sleeping||mapOpen))netTick(dt);/* still tell others where you are (and that you're asleep) */wmTick(Math.min(.05,lastDt||dt));if(!menuOpen&&!invOpen&&!joinLoad&&!dead&&!sleeping&&!mapOpen){update(dt);dropTick(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();{const pl_=!!cur&&!menuOpen&&!invOpen&&!dead&&!joinLoad&&!mapOpen;if(pl_!==playingCls){playingCls=pl_;document.body.classList.toggle('playing',pl_)}}workMs+=performance.now()-w0;workN++;requestAnimationFrame(loop)}
+function loop(t){const w0=performance.now();heldTick();infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur&&!joinLoad&&!dead){stats(dt)}sleepTick(dt);if(!menuOpen&&!invOpen&&!joinLoad&&(dead||sleeping||mapOpen))netTick(dt);/* still tell others where you are (and that you're asleep) */wmTick(Math.min(.05,lastDt||dt));if(!menuOpen&&!invOpen&&!joinLoad&&!dead&&!sleeping&&!mapOpen){update(dt);achTick(dt);dropTick(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();{const pl_=!!cur&&!menuOpen&&!invOpen&&!dead&&!joinLoad&&!mapOpen;if(pl_!==playingCls){playingCls=pl_;document.body.classList.toggle('playing',pl_)}}workMs+=performance.now()-w0;workN++;requestAnimationFrame(loop)}
 let playingCls=false;
 requestAnimationFrame(loop);
 }
