@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.16)</title>
+<title>Frostbound (Version 1.00.17)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -261,7 +261,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.16</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.17</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -1530,12 +1530,8 @@ function draw(){
   ctx.moveTo(q[0][0]+.5,q[0][1]+.5);for(const p of q.slice(1))ctx.lineTo(p[0]+.5,p[1]+.5);ctx.closePath();ctx.stroke();
 }
  ctx.setTransform(RS,0,0,RS,0,0);
- const night=Math.max(0,-Math.cos(dayT*Math.PI*2));
- if(night>0){ctx.fillStyle=`rgba(18,16,60,${(night*.55).toFixed(3)})`;ctx.fillRect(0,0,W,H);
-  const g=ctx.createRadialGradient(W/2,H/2,4,W/2,H/2,60);g.addColorStop(0,`rgba(255,210,120,${(night*.25).toFixed(3)})`);g.addColorStop(1,'rgba(255,210,120,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  /* campfires glow at night, in the orange from your fire art */
-  for(const [fx,fy] of fireLights){const fl=1+Math.sin(time*9+fx)*.06,gr=ctx.createRadialGradient(fx,fy,2,fx,fy,46*fl);gr.addColorStop(0,`rgba(255,173,59,${(night*.45).toFixed(3)})`);gr.addColorStop(1,'rgba(255,173,59,0)');ctx.fillStyle=gr;ctx.fillRect(fx-50,fy-50,100,100)}}
- const dusk=Math.max(0,1-Math.abs(Math.cos(dayT*Math.PI*2))*3);if(dusk>0){ctx.fillStyle=`rgba(255,120,60,${(dusk*.12).toFixed(3)})`;ctx.fillRect(0,0,W,H)}
+ const night=Math.max(0,-Math.cos(dayT*Math.PI*2)),dusk=Math.max(0,1-Math.abs(Math.cos(dayT*Math.PI*2))*3);
+ cozyLight(night,dusk);
  drawBlizzard(Math.min(.033,lastDt));drawWeatherFx();
  document.getElementById('clock').textContent=bliz>.5?'Blizzard':night>.5?'Night':dusk>.3?(dayT<.5?'Dusk':'Dawn'):'Day';/* the sun sets on the way to dayT .5 (midnight) */
 }
@@ -2598,6 +2594,33 @@ function chestSave(){const c=chests.get(chestOpen);if(!c)return;const [i,j]=ches
 function nearFurnace(){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);for(let j=cj-4;j<=cj+3;j++)for(let i=ci-4;i<=ci+3;i++)if(furnaces.has(i+','+j)&&Math.hypot(i+.5-pl.x,j+.5-pl.y)<=2.6&&Math.abs(furnLayer(i,j)-pl.z)<=2)return true;return false}
 /* ---------- campfires: Kenji's 4-frame fire (7x7), drawn 2x. Build with 3 wood, stand near to warm up ---------- */
 let fireLights=[];
+/* ---------- cozy lighting: only light and colour laid over your pixel art (nothing is redrawn) ----------
+   A light map the size of the screen is multiplied over the picture: warm cream by day, rose and amber at dusk and dawn,
+   a deep plum at night that campfires, furnaces and a little glow around you light up in firelight orange,
+   flickering softly. A gentle warm vignette frames it all */
+const LC=document.createElement('canvas'),lx=LC.getContext('2d');
+const COZY={day:[255,244,228],dusk:[255,200,172],night:[104,88,148],fire:[235,128,18],me:[105,66,22],fireR:96,meR:66,edge:[220,200,186]};
+function cozyLight(night,dusk){
+ const w=Math.ceil(W),h=Math.ceil(H),cx=W/2,cy=H/2;if(LC.width!==w||LC.height!==h){LC.width=w;LC.height=h}
+ const mix=(a,b,t)=>a.map((v,k)=>Math.round(v+(b[k]-v)*t));
+ const amb=mix(mix(COZY.day,COZY.night,night),COZY.dusk,dusk*(1-night));
+ lx.globalCompositeOperation='source-over';lx.fillStyle=`rgb(${amb})`;lx.fillRect(0,0,w,h);
+ /* each light flickers on its own: two slow waves and a fast shimmer */
+ const fl=(x,y)=>1+Math.sin(time*2.3+x*.7)*.04+Math.sin(time*5.1+y*1.3)*.03+Math.sin(time*13+x+y)*.015;
+ const light=(x,y,r,c,a)=>{const g=lx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${c},${a.toFixed(3)})`);g.addColorStop(.4,`rgba(${c},${(a*.62).toFixed(3)})`);g.addColorStop(1,`rgba(${c},0)`);lx.fillStyle=g;lx.fillRect(x-r,y-r,r*2,r*2)};
+ const dark=Math.max(night,dusk*.35);
+ lx.globalCompositeOperation='lighter';
+ if(dark>0)light(cx,cy-6,COZY.meR*fl(1,2),COZY.me,dark);
+ for(const [fx,fy] of fireLights)light(fx,fy,COZY.fireR*fl(fx,fy),COZY.fire,.1+dark*.9);
+ /* vignette */
+ lx.globalCompositeOperation='multiply';
+ const R=Math.hypot(w,h)/2,v=lx.createRadialGradient(cx,cy,R*.5,cx,cy,R);v.addColorStop(0,'rgb(255,255,255)');v.addColorStop(1,`rgb(${COZY.edge})`);lx.fillStyle=v;lx.fillRect(0,0,w,h);
+ ctx.save();ctx.globalCompositeOperation='multiply';ctx.drawImage(LC,0,0,w,h);
+ /* a soft bloom right at each fire */
+ ctx.globalCompositeOperation='lighter';
+ for(const [fx,fy] of fireLights){const r=26*fl(fx,fy),g=ctx.createRadialGradient(fx,fy,0,fx,fy,r);g.addColorStop(0,`rgba(255,150,50,${(.1+dark*.14).toFixed(3)})`);g.addColorStop(1,'rgba(255,150,50,0)');ctx.fillStyle=g;ctx.fillRect(fx-r,fy-r,r*2,r*2)}
+ ctx.restore()}
+
 /* Kenji's new campfire: 5 frames (19x26, from his fire.gif), 150 ms each, drawn full size */
 const FIRE2=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABEklEQVR42u2TMQ4BQRSG/1kbWYVSIXROoZGNRk32FC4hTqCQOMVYN9hMNE6hkBAHUNiINQqezIwdS2JU/mrem/+9+fL2LfDXp2JFhl2pLdW4ka2sNd5PyEwiU3mEbslMomB81O7TUcVK6IasiMhUHuFXyXwzYRKVmgctzrZVzacSuiWzEZl5InS2Zw+yy/CszSAYv54Z+agOU1d7Fg0iCQCTxgbezNdfBbBY19Fv7W+zud/PezUsgzIAgMecMWoUdkOIRKCTnl6+TsXkWwZlUK1PjUyzTeQViSj+mmQOu2Hu2daYx/z2O4lEQCTCWpBHoYrHnAGAx2POKPhURPS0Z/ekVI0qqVIoVZq3FQ0iSSvzjq7693zVWBnmmgAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABLUlEQVR42u1TPWrDMBh9Uv6mbIFChsy9QqGDCT2B0dBD+AgZc4P4EKUIH8FoMBh6gs6FFDp3SoqjDvIXFEeyYnAgQ94kye89Pd4nA3d0BQsRvtmTtvdzXXo1vM9kt2vGQh0BwHj9BwDYr0ZnBnaH10nWTERpfGimnOuS9Zps6OvndEoVAOCAQWuPPDzuyrnu/DRc4jZD3sUo9O3YGU+qkw7Ga7eQeiMe6bDp+Z0dkyXbBQAgTb5wSAfYr0b1rea+t88HvD7+mHSpSff+MkOxndQOH+bRiljoaBlB5QrPv7vW24upEROvmE5A2iEZNck+EFflKjxNIkfLyLn2GctMmt9J5QoqV16BK4UNmUkGAFxmktGmKyjR2TTrQ20T7aSWUNtpLoaIhRax0Jfy/wE3NXiw1WXSFQAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABNklEQVR42sWTP07DMBTGv+dEVRg6MlSBiTMwZKmiLsxEOQUSZ0CcgAGJU5hwg8jq0qFn6FCVigMwNEIEM8BDbrDzp0rbb7Kfvvf883s2cGitvUivvUg3+USbQrb1TsWOds1eRW16ZVNYzqixWNfrmEX9OmNwv7HGi7sTa9zflaiaF5YzEi4iF1Udsejz+ZCJajvRO3vf2pevQ2cPe/0BzmlWiapxG6HYyw9Y3V5qABBP/tbEXD3jPn3dfAIAzh/ntB+yNEk1ADyEyz86PhUAXhYjXF+8waR/vjrFNBgAAGQmibhQPImhcoVx8VF7OiezbxoMwLk+F6qaXWKvylXzNNkcT2Lr2lVYZvJnACpXULlyJtgoTMlMEgAImUniTVcx0b8f8BvUptEkNRK1SdNaaZJqfjJt9A20yo0R/QTZAAAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABOUlEQVR42s2TMU7DMBSG/+dEURgYGVCrTr0CQxYUVRwARTkEE0fowAE6dOohTMQJIqtLB67AAqLiAAxEEZUZ6ENuaidulUr8k/303u/P79mAh9ZRotdRorvyhI+RbX2UWe/yveb/Ffk03qZBvaJOs0N7Y5qGbYnx9Msarx7OrPHwWKJm3aBekXARuajaiEWfb5FMVNuJwfBzZ795P3f2sNfv5Jxmk6gZtxGKk/yAt/srDQDBItyZmKtn3KfN3TcAYDR/ptOQ5VmuAWA2fP2j41MB4OnlErfjD5j0jzcXWMYRAEAWkoiN0kkKVSpcV3Xr6VzMecs4AteGbNRMdolzVam6p8nJ6SS1rl3GspC/A1ClgiqVs8BGYUoWkgBAyEISbw4VE+39gG1Qm4kmqVGoTRpv5Vmu+cn46AcNk40jp4NAqQAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABVklEQVR42s2VvUoDQRSFvx03BB8gXSSClbUpAjbL9gEJ+wqpfYW0lta+wrAI9ss0gm+QSlBYsLCxWxYjYxFvmGxmfyIqnmr2zj3nnrl3hoW/Rj6a2Hw0sW15qouQb723WJU8mJeNgmGb0GBeeveGzw/BXs58Qr5Yo1iXZvtyVJfj9aZLetPljruqoOrap7rjuoLqO0J1gqqtue7x3LWP0zhNH9kXE3eqbjJ1pKY99ZNv+P+Kbd7X4+W5BejffmxNqdqf97tTAF5v+gCUFwcAnFzfB7/jLJklFuDq6GXjTqoCFHnJ4XDtRvbfxisW9hgAneogFKEojjCZochLirFcntVW5SIv1+QzWARPm3gURwA2FCGBVKqD5C4y0z5NSY7iyLv25ZrMoFO9HoDJDCYztQTjceFCpzoAUDrVgXzsC3G08w/4Clo30XXqEK3rpjOSWWLlynTBJ47bqSF+vXjBAAAAAElFTkSuQmCC"].map(src=>{const im=new Image();im.src=src;return im});
 function drawFire(i,j,X,Y){const Yt=Y-fireLayer(i,j)*K,f=((Math.floor(time*1000/150+i*7+j*3)%5)+5)%5,im=FIRE2[f];if(!im.complete)return;
