@@ -1,6 +1,6 @@
 // Frostbound offline support. The game page is fetched fresh whenever there is internet,
 // so updates arrive as before; the saved copy is only used when offline.
-const CACHE = 'frostbound-v1';
+const CACHE = 'frostbound-v2';
 const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon.png'];
 
