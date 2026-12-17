@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.15)</title>
+<title>Frostbound (Version 1.00.16)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -119,6 +119,20 @@ canvas#c{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;u
 #craft button{font:inherit;font-size:16px;line-height:24px;cursor:pointer;background:#a8dcee;color:#070d14;border:3px solid #070d14;padding:2px 10px;box-shadow:2px 2px 0 #070d14}
 #craft button.alt{background:#132b42;color:#f2f7fa;font-size:16px;line-height:24px;flex:1}#craft button:disabled{opacity:.45;cursor:default}
 #craft .cbtns{display:flex;gap:6px}
+/* chat (servers and friends' worlds): messages bottom-left above the buttons, fading after a while; T to type */
+#chatlog{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:8;width:min(440px,72vw);display:flex;flex-direction:column;gap:2px;pointer-events:none}
+#chatlog div{background:rgba(6,16,26,.75);color:#f2f7fa;padding:2px 8px;font-size:16px;line-height:24px;overflow-wrap:anywhere;transition:opacity .8s}
+#chatlog div.old{opacity:0}#chatlog.typing div.old{opacity:1}
+#chatlog b{color:var(--acc);font-weight:normal}
+#chatform{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:13;width:min(440px,calc(100vw - 20px));margin:0}
+#chatform[hidden]{display:none}
+#chatin{width:100%;background:rgba(6,16,26,.95);color:#f2f7fa;border:3px solid #99d9ea;padding:6px 8px;outline:none;font-size:16px}
+.newbtn.chatbtn{left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(62px + env(safe-area-inset-bottom,0px))}/* above Menu, clear of the hotbar */
+#chatform{bottom:calc(112px + env(safe-area-inset-bottom,0px))}#chatlog.typing{bottom:calc(160px + env(safe-area-inset-bottom,0px))}/* typing box just above the buttons, messages above it */
+@media(pointer:coarse){.newbtn.chatbtn{bottom:auto;top:calc(100px + env(safe-area-inset-top,0px))}/* under Menu */
+ #chatform{bottom:auto;top:calc(100px + env(safe-area-inset-top,0px));left:calc(92px + env(safe-area-inset-left,0px));width:calc(100vw - 102px)}#chatlog,#chatlog.typing{bottom:auto;top:calc(152px + env(safe-area-inset-top,0px))}}
+body.inmenu #chatlog,body.inmenu #chatform{visibility:hidden}
+#craft.up .cbtns{order:9}#craft.lft .cbtns{flex-direction:row-reverse}/* the Pick up button sits on the side of the box nearest the item */
 #invtip{position:fixed;z-index:11;pointer-events:none;display:none}
 #hot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9;image-rendering:pixelated;cursor:pointer;touch-action:none}
 @media(pointer:coarse){/* phones: hotbar in the bottom-left corner (out of the way of the touch buttons), Menu and Bag up top */
@@ -247,7 +261,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.15</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.16</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -337,6 +351,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
   <button type="button" class="mbtn" id="sfxOpt">Sound effects: On</button>
   <button type="button" class="mbtn" id="infoOpt">Info screen (F3): Off</button>
   <button type="button" class="mbtn" id="fpsOpt">FPS counter: On</button>
+  <button type="button" class="mbtn" id="chatOpt">Chat: On</button>
   <button type="button" class="mbtn" id="infoMode">Info shows: Everything</button>
   <button type="button" class="mbtn" id="logout">Log Out</button>
   <button type="button" class="mbtn" data-go="main">Done</button>
@@ -414,6 +429,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Windows and doors</b><span>Break a block in the middle of a wall to make a window. Break 2 stacked blocks to make a doorway you can walk through.</span>
    <b>Underground</b><span>When there is ground over your head, the world is cut off at the top of your head: the ground around you shows as a flat grey floor and your tunnels are the dark holes in it. Click the ground next to you to dig sideways. To dig, point anywhere around yourself: above you digs up, below you digs down, and to a side digs that way (head height first, then your feet). The block you'll dig gets a yellow outline. After digging up, right click above yourself to climb up.</span>
    <b>E</b><span>Open your bag. Breaking gives you snow, stone, ice or wood.</span>
+   <b>T</b><span>Chat with other players on a server or in a friend's world (or tap Chat). Turn chat off in Options.</span>
    <b>M</b><span>Music on or off (sound effects are in Options).</span>
    <b>F3 or I</b><span>Info: your position, biome, time, days played and more.</span>
    <b>1 to 9</b><span>Pick a hotbar slot. Right click builds with the block you picked.</span>
@@ -474,13 +490,16 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
 <button class="newbtn" id="menubtn">Menu</button>
 <button class="newbtn bagbtn" id="bagbtn">Bag</button>
 <button class="newbtn infobtn" id="infobtn">Info</button>
+<button class="newbtn chatbtn" id="chatbtn" style="display:none">Chat</button>
+<div id="chatlog" aria-live="polite"></div>
+<form id="chatform" hidden><input id="chatin" maxlength="120" autocomplete="off" enterkeyhint="send" spellcheck="false" placeholder="Say something (Enter sends, Esc closes)" aria-label="Chat message"></form>
 <div id="info" hidden><table id="infoT"></table></div>
 <div id="fpsC" hidden></div>
 <div id="achPop"><canvas width="16" height="16"></canvas><div><b>Achievement get!</b><span id="achName"></span></div></div>
 <div id="invwrap" role="dialog" aria-label="Inventory"><canvas id="store" width="200" height="40" hidden aria-label="Chest and furnace"></canvas><canvas id="inv" width="200" height="190"></canvas>
- <div id="craft" hidden><b id="craftT">Wood</b><span class="csub">What you can make:</span>
-  <div id="crows"></div>
-  <div class="cbtns"><button type="button" id="craftMove" class="alt">Pick up wood</button><button type="button" id="craftX" class="alt">Close</button></div></div></div>
+ <div id="craft" hidden><div class="cbtns"><button type="button" id="craftMove" class="alt">Pick up wood</button><button type="button" id="craftX" class="alt">Close</button></div>
+  <b id="craftT">Wood</b><span class="csub">What you can make:</span>
+  <div id="crows"></div></div></div>
 <span class="chip" id="invtip"></span>
 <canvas id="hot" width="166" height="32" aria-label="Hotbar, heat and health"></canvas>
 <div id="tui" aria-label="Touch controls"><div id="joy"><div id="knob"></div></div>
@@ -630,9 +649,9 @@ const CYCLE=[0,1,0,2];
 /* input */
 const keys={},touch={};
 /* change-able keys and controller buttons (Options > Controls > Change Keys). Saved on this device */
-const BIND_ACTS=[['up','Walk up'],['down','Walk down'],['left','Walk left'],['right','Walk right'],['run','Run'],['jump','Jump'],['brk','Break (hold)'],['use','Place or use'],['bag','Open bag'],['fire','Campfire'],['bup','Build height up'],['bdown','Build height down'],['map','World map'],['drop','Drop item'],['zin','Zoom in'],['zout','Zoom out'],['music','Music on/off'],['info','Info']];
+const BIND_ACTS=[['up','Walk up'],['down','Walk down'],['left','Walk left'],['right','Walk right'],['run','Run'],['jump','Jump'],['brk','Break (hold)'],['use','Place or use'],['bag','Open bag'],['fire','Campfire'],['bup','Build height up'],['bdown','Build height down'],['map','World map'],['drop','Drop item'],['zin','Zoom in'],['zout','Zoom out'],['music','Music on/off'],['info','Info'],['chat','Chat']];
 const PAD_ACTS=[['jump','Jump'],['run','Run'],['brk','Break'],['use','Place or use'],['bag','Open bag'],['eat','Eat'],['prev','Hotbar left'],['next','Hotbar right'],['drop','Drop item'],['info','Info'],['menu','Menu']];
-const DEF_KEYS={up:'w',down:'s',left:'a',right:'d',run:'shift',jump:' ',brk:'z',use:'x',bag:'e',fire:'c',bup:'r',bdown:'f',map:'n',drop:'q',zin:'=',zout:'-',music:'m',info:'i'};
+const DEF_KEYS={up:'w',down:'s',left:'a',right:'d',run:'shift',jump:' ',brk:'z',use:'x',bag:'e',fire:'c',bup:'r',bdown:'f',map:'n',drop:'q',zin:'=',zout:'-',music:'m',info:'i',chat:'t'};
 const DEF_PAD={jump:0,run:1,brk:7,use:6,bag:3,eat:2,prev:4,next:5,drop:11,info:8,menu:9};
 let BINDS={k:{...DEF_KEYS},p:{...DEF_PAD}};
 try{const b=JSON.parse(localStorage.getItem('fb_binds')||'null');if(b){for(const a in DEF_KEYS)if(typeof (b.k||{})[a]==='string')BINDS.k[a]=b.k[a];if(BINDS.k.map==='tab'&&!Object.values(BINDS.k).includes('n'))BINDS.k.map='n';/* the map moved from Tab to N */for(const a in DEF_PAD)if(Number.isInteger((b.p||{})[a]))BINDS.p[a]=b.p[a]}}catch(e){}
@@ -1732,9 +1751,14 @@ function openCraft(q,cx,cy){craftSlot=q;invtip.style.display='none';const id=inv
  craftXY=[cx,cy];box.hidden=false;
  /* it stays clear of the hotbar at the bottom of the screen (which is drawn on top), scrolling if it's too tall for the room above it */
  const hr=document.getElementById('hot').getBoundingClientRect(),floor=hr.height?hr.top-6:innerHeight-6;box.style.maxHeight=Math.max(120,floor-6)+'px';
- const w=box.offsetWidth,h=box.offsetHeight;box.style.left=Math.max(6,Math.min(innerWidth-w-6,cx+12))+'px';
- /* opens below the slot, or above it when there isn't room underneath */
- let top=cy-20;if(top+h>floor)top=cy-h-8;box.style.top=Math.max(6,Math.min(floor-h,top))+'px'}
+ /* the box opens beside the item with its Pick up button level with your pointer, so you hardly move to pick the item up.
+    Right of the item, or left of it near the right edge; Pick up on top, or at the bottom when the box opens upward */
+ const w=box.offsetWidth;let left=cx+12;const lft=left+w>innerWidth-6;if(lft)left=cx-w-12;box.classList.toggle('lft',lft);box.style.left=Math.max(6,Math.min(innerWidth-w-6,left))+'px';
+ const mv=document.getElementById('craftMove');
+ /* try Pick up on top and at the bottom; keep whichever ends up nearer the item once the box is kept on screen */
+ const fit=up=>{box.classList.toggle('up',up);box.scrollTop=up?box.scrollHeight:0;const h=box.offsetHeight,off=mv.offsetTop-box.scrollTop+mv.offsetHeight/2,top=Math.max(6,Math.min(floor-h,cy-off));return{top,miss:Math.abs(top+off-cy)}};
+ const a=fit(false),b=fit(true),pick=a.miss<=b.miss?(fit(false),a):b;
+ box.style.top=pick.top+'px'}
 let craftXY=[0,0];
 const nearOk=R=>(!R.fire||nearFire())&&(!R.furnace||nearFurnace())&&(!R.heat||nearFire()||nearFurnace());
 const canMake=(id,R)=>count(id)>=R.n&&(R.also||[]).every(a=>count(a.id)>=a.n)&&nearOk(R);
@@ -2986,6 +3010,7 @@ function netChan(n){if(net!==n)return;
   .on('broadcast',{event:'bye'},({payload:q})=>{if(q)others.delete(q.u)}).on('broadcast',{event:'skin'},({payload:q})=>onSkin(q))
   .on('broadcast',{event:'ff'},()=>{if(net===n)netInfo(n,true)})
   .on('broadcast',{event:'hurt'},({payload:q})=>{if(net===n)gotHurt(n,q)})
+  .on('broadcast',{event:'chat'},({payload:q})=>{if(net===n)onChat(q)})
   .subscribe(st=>{if(net!==n||n.chan!==ch)return;
    if(st==='SUBSCRIBED'){const down=n.downAt?performance.now()-n.downAt:0;n.live=true;n.downAt=0;n.lastPos='';clearTimeout(n.retry);
     if(n.wasLive){netPull(n).catch(()=>{});if(down>4000)toast('Reconnected')}n.wasLive=true}
@@ -3109,6 +3134,7 @@ async function shareStart(){if(!cur||cur.srv||cur.guest)return;if(share&&share.r
   sh.chan=c.channel('frostbound-room-'+code,{config:{broadcast:{self:false}}})
    .on('broadcast',{event:'pos'},({payload:q})=>{if(share===sh)onPos(q)})
    .on('broadcast',{event:'hello'},({payload:q})=>{if(share!==sh||!q)return;const a=String(q.a||'').toLowerCase().slice(0,16);if(a)sh.who.set(q.u,a);sendSnap(sh,q.u,a);toast((String(q.n||'A friend')).slice(0,16)+' joined your world')})
+   .on('broadcast',{event:'chat'},({payload:q})=>{if(share===sh)onChat(q)})
    .on('broadcast',{event:'gedit'},({payload:q})=>{if(share!==sh||!q||sh.seen.has(q.id))return;sh.seen.add(q.id);if(validEdit(q.e)){applyEdit(q.e);sh.chan.send({type:'broadcast',event:'edit',payload:q})}})
    .on('broadcast',{event:'gsave'},({payload:q})=>{if(share!==sh||!q||!cur)return;const a=sh.who.get(q.u);if(!a||!q.s||!Array.isArray(q.s.inv)||q.s.inv.length>SLOTS.length)return;
      const g=q.s,num=v=>typeof v==='number'&&isFinite(v)?v:undefined;
@@ -3188,12 +3214,39 @@ async function joinCode(){commitUser();if(!user||!acctToken){showScr('account');
    .on('broadcast',{event:'pos'},({payload:q})=>{if(share===sh)onPos(q)})
    .on('broadcast',{event:'edit'},({payload:q})=>{if(share!==sh||!q||sh.seen.has(q.id))return;sh.seen.add(q.id);if(validEdit(q.e))applyEdit(q.e)})
    .on('broadcast',{event:'bye'},({payload:q})=>{if(q)others.delete(q.u)}).on('broadcast',{event:'skin'},({payload:q})=>onSkin(q))
+   .on('broadcast',{event:'chat'},({payload:q})=>{if(share===sh)onChat(q)})
    .on('broadcast',{event:'hostbye'},()=>{if(share!==sh)return;share=null;others.clear();try{sb.removeChannel(sh.chan)}catch(e){}cur=null;updateWho();openMenu();toast('Your friend closed their world')})
    .subscribe(st=>{if(st==='SUBSCRIBED')sh.chan.send({type:'broadcast',event:'hello',payload:{u:uid,n:user||'Player',a:(user||'').toLowerCase()}})});
   timer=setTimeout(()=>{if(!got){try{sb.removeChannel(sh.chan)}catch(e){}$('jmsg').textContent='No open world with code '+code+'. Check the code, and that your friend has it open.'}},9000)}
  catch(e){$('jmsg').textContent='Could not connect: '+(e.message||e)}}
 $('jgo').addEventListener('click',joinCode);
 $('jcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();joinCode()}});
+/* ---------- chat: on servers and in a friend's world. Off in Options hides it all ---------- */
+let chatOn=store.get('frostbound:chat')!=='off';
+const chatlog=$('chatlog'),chatform=$('chatform'),chatin=$('chatin'),chatbtn=$('chatbtn');
+const chatChan=()=>net&&net.chan&&net.live?net.chan:share&&share.chan&&cur?share.chan:null;
+const chatClean=t=>String(t||'').replace(/\s+/g,' ').trim().slice(0,120);
+function chatAdd(name,text){if(!chatOn)return;const d=document.createElement('div'),b=document.createElement('b');
+ b.textContent=name+': ';d.append(b,document.createTextNode(text));chatlog.appendChild(d);
+ while(chatlog.children.length>8)chatlog.firstChild.remove();setTimeout(()=>d.classList.add('old'),12000)}
+function onChat(q){if(!q)return;const t=chatClean(q.t);if(!t)return;chatAdd(chatClean(q.n).slice(0,16)||'Player',t);sfx('click')}
+function chatOpen(){if(!chatOn||!cur||menuOpen||invOpen||dead||mapOpen)return;
+ if(!chatChan()){toast('Chat works on servers and in a friend\'s world');return}
+ for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;chatform.hidden=false;chatlog.classList.add('typing');chatin.value='';chatin.focus()}
+function chatClose(){if(chatform.hidden)return;chatform.hidden=true;chatlog.classList.remove('typing');chatin.blur();cv.focus()}
+function chatSend(){const t=chatClean(chatin.value);chatClose();if(!t)return;const ch=chatChan();if(!ch){toast('Not connected, message not sent');return}
+ try{ch.send({type:'broadcast',event:'chat',payload:{u:uid,n:user||'Player',t}})}catch(e){}chatAdd(user||'You',t)}
+/* while you type, keys go to the message only (not walking, the bag, hotbar numbers...) */
+addEventListener('keydown',e=>{if(e.target===chatin){e.stopImmediatePropagation();if(e.key==='Enter'){e.preventDefault();chatSend()}else if(e.key==='Escape'){e.preventDefault();chatClose()}return}
+ if(chatOn&&cur&&!e.repeat&&keyAct(e.key.toLowerCase())==='chat'&&!(e.target&&e.target.tagName==='INPUT')&&!menuOpen&&!invOpen&&!dead&&!mapOpen&&!bindWait){e.preventDefault();e.stopImmediatePropagation();chatOpen()}},true);
+addEventListener('keyup',e=>{if(e.target===chatin)e.stopImmediatePropagation()},true);
+chatform.addEventListener('submit',e=>{e.preventDefault();chatSend()});
+chatin.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==chatin)chatClose()},150));
+chatbtn.addEventListener('click',()=>{chatform.hidden?chatOpen():chatClose()});
+function chatUI(){$('chatOpt').textContent='Chat: '+(chatOn?'On':'Off');const live=chatOn&&!!cur&&!!chatChan();chatbtn.style.display=live?'':'none';
+ if(!live){if(chatlog.firstChild)chatlog.textContent='';chatClose()}}
+$('chatOpt').addEventListener('click',()=>{chatOn=!chatOn;store.set('frostbound:chat',chatOn?'on':'off');chatUI()});
+setInterval(chatUI,500);chatUI();
 loadData();updateWho();
 openMenu();/* the game always opens on the title menu; pick a world from there (Singleplayer) */
 /* the HJ55 Studios intro plays when the game starts and can't be skipped: clicks and keys wait until it's done (about 5 seconds) */
