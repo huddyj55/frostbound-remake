@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.18)</title>
+<title>Frostbound (Version 1.00.19)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -261,7 +261,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.18</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.19</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -1532,7 +1532,7 @@ function draw(){
  ctx.setTransform(RS,0,0,RS,0,0);
  const night=Math.max(0,-Math.cos(dayT*Math.PI*2)),dusk=Math.max(0,1-Math.abs(Math.cos(dayT*Math.PI*2))*3);
  const ttl=!cur,aur=auroraAmt(ttl?.8:night,Math.min(.05,lastDt||.016));/* behind the title screen it's always a night with northern lights */
- cozyLight(ttl?.8:night,ttl?0:dusk,aur);drawAurora(aur);
+ cozyLight(ttl?.8:night,ttl?0:dusk,aur);
  drawBlizzard(Math.min(.033,lastDt));drawWeatherFx();
  document.getElementById('clock').textContent=bliz>.5?'Blizzard':night>.5?'Night':dusk>.3?(dayT<.5?'Dusk':'Dawn'):'Day';/* the sun sets on the way to dayT .5 (midnight) */
 }
@@ -2600,35 +2600,14 @@ let fireLights=[];
    a deep plum at night that campfires, furnaces and a little glow around you light up in firelight orange,
    flickering softly. A gentle warm vignette frames it all */
 const LC=document.createElement('canvas'),lx=LC.getContext('2d');
-/* ---------- northern lights: on some clear nights (and always behind the title screen). Only light and colour:
-   chunky 2x2 pixel curtains of green fading up to violet, drifting and shimmering, that also tint the snow a little green.
+/* ---------- northern lights: on some clear nights (and always behind the title screen). Seen from above, so there are
+   no curtains in the sky: just their soft green and violet light rippling slowly across the snow (only light, in cozyLight).
    Which nights have them comes from the world (or server), so everyone on a server sees the same sky ---------- */
-const AUR=document.createElement('canvas'),ax=AUR.getContext('2d');let aurA=0,aurImg=null;
+let aurA=0;
 function auroraNight(){if(!cur)return true;const key=(weatherKey()||('w:'+(cur.id||cur.seed||'')))+':aurora:'+dayNum();let h=Math.floor(wHash(key)*4294967296);h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return (h>>>0)/4294967296<.34}/* mixed well, so about 1 night in 3, not in long runs */
 function auroraAmt(night,dt){const want=(!cur?1:auroraNight()?Math.max(0,(night-.35)/.65):0)*(1-Math.min(1,bliz*1.5))*(1-Math.min(1,fogA*1.2))*(UG!==null?0:1);
  aurA+=(want-aurA)*Math.min(1,dt*.6);if(aurA<.003)aurA=0;return aurA}
-function drawAurora(a){if(a<=0)return;
- const S=2,w=Math.ceil(W/S),h=Math.ceil(H*.5/S);if(AUR.width!==w||AUR.height!==h){AUR.width=w;AUR.height=h;aurImg=ax.createImageData(w,h)}
- const d=aurImg.data;d.fill(0);const t=time;
- /* three curtains: where each one's bright lower edge sits, how tall it is, how fast it drifts */
- const R=[[.62,.42,.9,0],[.45,.34,1.25,2.1],[.78,.3,.7,4.3]];
- for(let x=0;x<w;x++){const u=x/w;
-  for(const [base,tall,sp,ph] of R){
-   const yb=h*(base+.10*Math.sin(u*5.1+t*.16*sp+ph)+.05*Math.sin(u*13.3-t*.23*sp+ph*2));
-   const pulse=.55+.45*Math.sin(u*9.7+t*.5*sp+ph)*Math.sin(u*3.1-t*.21+ph);/* bright folds that slide along the curtain */
-   const ray=.55+.45*Math.sin(x*1.9+ph)*Math.sin(x*.61+t*.35*sp);/* thin vertical rays in the curtain */
-   if(pulse<.08)continue;const top=yb-h*tall*(.8+.3*ray);
-   for(let y=Math.max(0,Math.floor(top));y<Math.min(h,Math.ceil(yb)+2);y++){
-    let f=(yb-y)/(yb-top);/* 0 at the bottom edge, 1 at the top */
-    let al=y>yb?Math.max(0,1-(y-yb)/2)*.9:Math.pow(1-f,1.6)*.85+(f<.06?.25:0);
-    al*=pulse*(.55+.45*ray);al=Math.round(al*5)/5;/* stepped, like pixel art */
-    if(al<=0)continue;
-    const r=Math.round(30+190*f*f),g=Math.round(255-185*f),b=Math.round(130+110*f);/* green at the bottom, violet up top */
-    const o=(y*w+x)*4,A=al*255;if(A>d[o+3]){d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=A}}}}
- ax.putImageData(aurImg,0,0);
- ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalCompositeOperation='screen';ctx.globalAlpha=Math.min(1,a)*(cur?.6:1);
- if(!cur)ctx.drawImage(AUR,0,0,w*S,h*S);/* behind the title it's drawn twice, to glow; in a world it stays faint so you can see what's under it */
- ctx.drawImage(AUR,0,0,w*S,h*S);ctx.restore()}
+
 
 const COZY={day:[255,244,228],dusk:[255,200,172],night:[104,88,148],fire:[235,128,18],me:[105,66,22],fireR:96,meR:66,edge:[220,200,186]};
 function cozyLight(night,dusk,aur=0){
@@ -2643,7 +2622,10 @@ function cozyLight(night,dusk,aur=0){
  lx.globalCompositeOperation='lighter';
  if(dark>0)light(cx,cy-6,COZY.meR*fl(1,2),COZY.me,dark);
  for(const [fx,fy] of fireLights)light(fx,fy,COZY.fireR*fl(fx,fy),COZY.fire,.1+dark*.9);
- if(aur>0){lx.globalCompositeOperation='lighter';const g=lx.createLinearGradient(0,0,0,h);g.addColorStop(0,`rgba(40,150,110,${(aur*.42).toFixed(3)})`);g.addColorStop(.7,'rgba(40,150,110,0)');lx.fillStyle=g;lx.fillRect(0,0,w,h)}
+ if(aur>0){lx.globalCompositeOperation='lighter';/* big soft pools of aurora light drifting across the snow, green and violet */
+  const L=[[30,210,100,.0,.31,.21],[20,190,140,2.1,.23,.27],[130,60,200,4.2,.19,.17],[40,220,90,5.6,.27,.33]],Rr=Math.max(w,h)*.55;
+  for(const [r,g,b,ph,sx,sy] of L){const x=w*(.5+.55*Math.sin(time*sx*.25+ph)),y=h*(.5+.45*Math.sin(time*sy*.25+ph*1.7)),pul=.75+.25*Math.sin(time*.4+ph*3),
+   gr=lx.createRadialGradient(x,y,0,x,y,Rr);gr.addColorStop(0,`rgba(${r},${g},${b},${(aur*.44*pul).toFixed(3)})`);gr.addColorStop(.6,`rgba(${r},${g},${b},${(aur*.14*pul).toFixed(3)})`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);lx.fillStyle=gr;lx.fillRect(0,0,w,h)}}
  /* vignette */
  lx.globalCompositeOperation='multiply';
  const R=Math.hypot(w,h)/2,v=lx.createRadialGradient(cx,cy,R*.5,cx,cy,R);v.addColorStop(0,'rgb(255,255,255)');v.addColorStop(1,`rgb(${COZY.edge})`);lx.fillStyle=v;lx.fillRect(0,0,w,h);
