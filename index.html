@@ -1337,7 +1337,9 @@ let UG=null;
    and one up on the surface doesn't glow while you're underground */
 function fireLit(i,j){const L=fireLayer(i,j);if(ghost(L))return false;if(UG!==null)return true;
  const t=tile(i,j);for(let q=L;q<Math.min(t.l,t.base);q++)if(solid(i,j,q))return false;return true}
-function undergroundCut(){const i=Math.floor(pl.x),j=Math.floor(pl.y),t=tile(i,j),z=Math.round(pl.z);
+function undergroundCut(){const i=Math.floor(pl.x),j=Math.floor(pl.y),t=tile(i,j);let z=Math.round(pl.z);
+ /* riding a cart in a tunnel: cut the view as if you were on the tunnel floor, so the walls don't hide the train you're on */
+ if(carts.size){const m=cartAtV(pl.x,pl.y);if(m&&pl.z>=cartTop(m[0],m[1])-.4)z=Math.min(z,m[0].L)}
  /* only the real ground counts (below the natural surface): a roof or bridge you built over your head doesn't switch to the underground view */
  for(let L=z+2;L<Math.min(t.l,t.base);L++)if(solid(i,j,L))return z+2;return null}/* the cut is just above your head: you see 2 layers of the walls around you, and the floor stays lit */
 const ghost=L=>UG!==null&&L>=UG;/* is this layer above your head while you're underground? */
@@ -2262,7 +2264,10 @@ function cartClean(c,i,j){if(!c||typeof c.id!=='string'||!Number.isInteger(c.L))
  const chs=[0,1,2,3].map(q=>{const C=Array.isArray(c.chs)?c.chs[q]:null;if(!C||typeof C!=='object'||engs[q])return null;/* a chest on a square (its things travel with the cart) */
   const it=Array.isArray(C.items)?C.items:[];return{items:[...Array(CHEST_N).keys()].map(n=>{const x=it[n];return x&&ITEMS[x.id]&&x.n>0?{id:x.id,n:Math.min(STACK,x.n|0)}:null})}});
  return{id:c.id.slice(0,40),i,j,w,h,L:c.L,ax:c.ax?1:0,v:+c.v||0,cols,base,engs,chs}}
-const cartOut=c=>({id:c.id,w:c.w,h:c.h,L:c.L,ax:c.ax,v:c.v,cols:c.cols,base:c.base,engs:c.engs,chs:c.chs});
+/* a cart as it's sent and saved: empty parts are left out, so it stays small (the server only keeps edits up to a certain size) */
+const cartOut=c=>{const o={id:c.id,w:c.w,h:c.h,L:c.L,ax:c.ax,v:c.v};if(c.cols.some(x=>x.length))o.cols=c.cols;if(c.base.some(x=>x))o.base=c.base;
+ if(c.engs.some(x=>x))o.engs=c.engs.map(e=>e&&{d:e.d,on:e.on,by:e.by});
+ if(c.chs&&c.chs.some(x=>x))o.chs=c.chs.map(x=>{if(!x)return null;const it=x.items.slice();while(it.length&&!it[it.length-1])it.pop();return{items:it}});return o};
 const cartCh=(c,q)=>!!(c.chs&&c.chs[q]);/* is there a chest on square q */
 const cartCap=(c,q)=>!!(c.engs[q]||cartCh(c,q));/* a furnace or chest sits on top: nothing more can be built there */
 const fkey=(c,q)=>'cart:'+c.id+':'+q;/* the contents of the furnace on square q of a cart */
@@ -2363,7 +2368,7 @@ function cartItems(items,ci,cj,R){
   /* the ground (no higher than the track) and the rails all round the train go first of all, so they never end up on top of a cart square */
   const inBox=(i,j)=>{for(const B of boxes)if(i>=B[0]&&j>=B[1]&&i<=B[2]&&j<=B[3])return B;return null};
   for(const it of items){const t=it[1];if(t!==0&&t!==12&&t!==13)continue;const B=inBox(it[2],it[3]);if(!B)continue;
-   if(t===0){if(tile(it[2],it[3]).l<=B[4])it[0]=Math.min(it[0],pk-1.6)}
+   if(t===0){if(tile(it[2],it[3]).l<=B[4]||!buried(it[2],it[3],B[4]))it[0]=Math.min(it[0],pk-1.6)}/* (in a tunnel: its floor, when nothing you can see is over it) */
    else{const r=rails.get(it[2]+','+it[3]);if(r&&r.L<=B[4])it[0]=Math.min(it[0],pk-(t===12?1.59:1.585))}}
   cells.filter(e=>e.low).sort((x,y)=>x.s-y.s).forEach((e,r)=>{e.key=Math.min(e.key,pk-1.55+r*.002)})}
  for(const e of cells)items.push([e.key,14,e.c,e.q,(e.fi-e.fj)*16,(e.fi+e.fj)*8]);
