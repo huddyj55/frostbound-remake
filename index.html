@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.10)</title>
+<title>Frostbound (Version 1.00.11)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
 <style>
@@ -240,7 +240,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.10</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.11</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -868,11 +868,11 @@ function update(dt){
  const sx=ax/(len||1)*spd*mag,sy=ay/(len||1)*spd*mag;
  const tvx=(sx/16+sy/8)/2,tvy=(sy/8-sx/16)/2;
  /* on ice you slide: speed changes slowly, so you keep gliding after you let go and turn wide */
- const onIce=pl.h<=0&&topMatOf(Math.floor(pl.x),Math.floor(pl.y),groundAt(Math.floor(pl.x),Math.floor(pl.y),pl.z)-1)==='ice';/* any ice block, natural or placed */
+ const onIce=pl.h<=0&&topMatOf(Math.floor(pl.x),Math.floor(pl.y),groundAt(Math.floor(pl.x),Math.floor(pl.y),pl.z,pl.x,pl.y)-1)==='ice';/* any ice block, natural or placed */
  const k=Math.min(1,dt*(onIce?(len?6:3.8):12));/* a bit of slide on ice, but not too much */pl.vx+=(tvx-pl.vx)*k;pl.vy+=(tvy-pl.vy)*k;
  if(onIce&&Math.hypot(pl.vx,pl.vy)>.5){iceT-=dt;if(iceT<=0){iceT=.05;const p=scr(pl.x,pl.y);parts.push({x:p.x+(Math.random()-.5)*6,y:p.y-pl.z*K,vx:(Math.random()-.5)*10,vy:-Math.random()*6,life:.3,c:'#ffffff'})}}
  if(carts.size||riderMv)cartTick(dt);/* carts roll, and carry you if you're on one */
- const ez=pl.z+Math.max(0,pl.h)/K,ox=pl.x,oy=pl.y,lv=(x,y)=>groundAt(Math.floor(x),Math.floor(y),ez),l0=groundAt(Math.floor(ox),Math.floor(oy),pl.z);
+ const ez=pl.z+Math.max(0,pl.h)/K,ox=pl.x,oy=pl.y,lv=(x,y)=>groundAt(Math.floor(x),Math.floor(y),ez,x,y),l0=groundAt(Math.floor(ox),Math.floor(oy),pl.z,ox,oy);
  /* how high you can get onto: 1 block walking, and up to 2 blocks while you're high enough in a jump */
  const upTo=pl.h>0?Math.min(2.1,Math.max(1.1,pl.h/K+.1)):1.1;
  const wnd={x:0,y:0};/* blizzards no longer push you around */
@@ -881,8 +881,8 @@ function update(dt){
  pl.x+=(pl.vx+wnd.x)*dt;if(hit(pl.x,pl.y)||(carts.size&&cartBump(pl.x,pl.y,ez,ox,oy,Math.sign(pl.vx),0))||lv(pl.x,pl.y)-(pl.h>0?Math.max(l0,pl.z):pl.z)>upTo){pl.x=ox;pl.vx=0}/* bumping into something stops a slide */
  pl.y+=(pl.vy+wnd.y)*dt;if(hit(pl.x,pl.y)||(carts.size&&cartBump(pl.x,pl.y,ez,pl.x,oy,0,Math.sign(pl.vy)))||lv(pl.x,pl.y)-(pl.h>0?Math.max(l0,pl.z):pl.z)>upTo){pl.y=oy;pl.vy=0}
  if(pl.h>0){/* in the air over a higher block: your feet are counted from its top now, so you land on it */const g=lv(pl.x,pl.y);if(g!==null&&g!==undefined&&g>pl.z+.5&&ez>=g-.05){pl.h=Math.max(0,pl.h-(g-pl.z)*K);pl.z=g}}
- if(pl.h<=0){const g=groundAt(Math.floor(pl.x),Math.floor(pl.y),pl.z);if(g<=pl.z+1.1){pl.z+=(g-pl.z)*Math.min(1,dt*(g>pl.z?20:12));if(Math.abs(g-pl.z)<.04)pl.z=g}}/* settle exactly on the step, so the next step up counts as one step */
- if(carts.size&&pl.h<=0){const m=cartAt(Math.floor(pl.x),Math.floor(pl.y));if(m){const tp=cartTop(m[0],m[1]);if(pl.z<tp-.05&&pl.z>m[0].L-.5){pl.z=tp;pl.vz=0}}}/* never inside or under a cart: you end up on top of it */
+ if(pl.h<=0){const g=groundAt(Math.floor(pl.x),Math.floor(pl.y),pl.z,pl.x,pl.y);if(g<=pl.z+1.1){pl.z+=(g-pl.z)*Math.min(1,dt*(g>pl.z?20:12));if(Math.abs(g-pl.z)<.04)pl.z=g}}/* settle exactly on the step, so the next step up counts as one step */
+ if(carts.size&&pl.h<=0){const m=cartAtV(pl.x,pl.y);if(m){const tp=cartTop(m[0],m[1]);if(pl.z<tp-.05&&pl.z>m[0].L-.5){pl.z=tp;pl.vz=0}}}/* never inside or under a cart: you end up on top of it */
  {const i=Math.floor(pl.x),j=Math.floor(pl.y),zf=Math.round(pl.z);/* safety net: if you ever end up inside the ground, or far below the world, you're put back on top */
   const inside=pl.h<=0&&Math.abs(pl.z-zf)<.2&&solid(i,j,zf)&&solid(i,j,zf+1);stuckT=inside?stuckT+dt:0;
   if(stuckT>.25){/* stuck for a moment: move up to the nearest open space (a cave or tunnel counts), not all the way to the surface */
@@ -1035,7 +1035,7 @@ function worldPress0(p,button){const e={button};
  /* right click a chest: open it */
  if(e.button===2){const ch=chestAtPt(p.x-lastOX,p.y-lastOY);if(ch){openChest(ch);return}}
  if(e.button===2){const fu=furnAtPt(p.x-lastOX,p.y-lastOY);if(fu&&!(ok(inv[HOT0+sel])&&BLOCK_IDS.includes(inv[HOT0+sel].id))){openStore('f',fu);return}}
- if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='chest'){placeChest(thingPick(pickAt(p.x-lastOX,p.y-lastOY)));return}}
+ if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='chest'&&!(carts.size&&cartAtPt(p.x-lastOX,p.y-lastOY))){/* (pointing at a cart: it goes on the cart) */placeChest(thingPick(pickAt(p.x-lastOX,p.y-lastOY)));return}}
  if(carts.size||wheels.size){const lx=p.x-lastOX,ly=p.y-lastOY,cm=carts.size?cartAtPt(lx,ly):null;/* carts: right click to build on, left click to take a block off (or pick up an empty cart) */
   if(cm){if(e.button===2){cartBuild(cm);return}if(e.button===0){cartBreak(cm);return}}
   if(e.button===0&&wheels.size){const wk=wheelAtPt(lx,ly);if(wk){pickWheel(wk);return}}}
@@ -1116,10 +1116,10 @@ function colLo(i,j){const t=tile(i,j);let lo=Math.min(t.l-1,tile(i+1,j).l,tile(i
  for(const c of [cutsOf(i+1,j),cutsOf(i,j+1)])for(const L of c)lo=Math.min(lo,L);
  return Math.max(lo,t.l-90)}
 /* where you can stand in a column: on top, or on the floor of an opening at least 2 blocks tall */
-function floorsOf(i,j){const t=tile(i,j),f=[t.l];
- for(const L of cutsOf(i,j))if(L<t.l&&solid(i,j,L-1)&&!solid(i,j,L+1))f.push(L);if(carts.size){const cm=cartAt(i,j);if(cm)f.push(cartTop(cm[0],cm[1]))}/* the top of a cart */return f}
+function floorsOf(i,j,px,py){const t=tile(i,j),f=[t.l];
+ for(const L of cutsOf(i,j))if(L<t.l&&solid(i,j,L-1)&&!solid(i,j,L+1))f.push(L);if(carts.size){const cm=px!==undefined?cartAtV(px,py):cartAt(i,j);if(cm)f.push(cartTop(cm[0],cm[1]))}/* the top of a cart (where it is on screen, for you: a rolling cart is part way to its next square) */return f}
 /* the floor you'd be on from height z: the highest one you can step up to (one block) */
-function groundAt(i,j,z){const f=floorsOf(i,j),top=Math.round(z);/* (stepping down a 2-high stair tunnel is fine: only room from the new floor up to where your feet are now is needed) */let best=null;
+function groundAt(i,j,z,px,py){const f=floorsOf(i,j,px,py),top=Math.round(z);/* (stepping down a 2-high stair tunnel is fine: only room from the new floor up to where your feet are now is needed) */let best=null;
  /* a floor only counts if you can actually get to it from height z: nothing solid between it and your head.
     (Before, a tunnel deeper down let you walk into a solid wall and drop through to it) */
  for(const v of f){if(v>z+1.1||(best!==null&&v<=best))continue;let clear=true;for(let L=v;L<=Math.max(v+1,top);L++)if(solid(i,j,L)||(carts.size&&cartSolid(i,j,L))){clear=false;break}if(clear)best=v}
@@ -1151,7 +1151,7 @@ function applyEdit(e){const i=e.i,j=e.j,k=i+','+j,t=tile(i,j);
  else if(e.o==='w')wheels.delete(k);
  else if(e.o==='Q'){const c=cartClean(e.c,i,j);if(c){const o=carts.get(c.id);if(!(o&&o.v>c.v)&&!((cartGone.get(c.id)||0)>=c.v)){
    if(o){const di=c.i-o.i,dj=c.j-o.j;if(Math.abs(di)+Math.abs(dj)===1){c.mv={di,dj,t:0}}else if(!di&&!dj&&o.mv)c.mv=o.mv}/* it rolled one square: slide it there */
-   carts.set(c.id,c);cartsDirty=true}}}
+   carts.set(c.id,c);cartsDirty=true;if(invOpen&&storeC&&storeC.startsWith('cart:'+c.id+':')){if(!chestGet(storeC))closeInv();else drawInv()}}}}
  else if(e.o==='q'){if(typeof e.id==='string'){const o=carts.get(e.id),v=+e.v||0;if(o&&o.v<=v){carts.delete(e.id);cartsDirty=true}cartGone.set(e.id,Math.max(cartGone.get(e.id)||0,v))}}
  else if(e.o==='K'){if(e.f&&Array.isArray(e.f.s))furnInv.set(typeof e.cart==='string'?'cart:'+e.cart.slice(0,44):k,furnClean(e.f))}/* what's in a furnace */
  else if(e.o==='H'){if(!chests.has(k))chests.set(k,{L:Number.isInteger(e.L)?e.L:null,items:new Array(CHEST_N).fill(null)})}
@@ -1703,7 +1703,7 @@ function drawInv(){ictx.clearRect(0,0,200,190);ictx.imageSmoothingEnabled=false;
 function fitInv(){const extra=(typeof SSLOTS!=='undefined'&&SSLOTS.length)?stc.height+4:0,s=Math.max(1,Math.floor(Math.min(innerWidth*.94/200,innerHeight*.9/(190+extra))));icv.style.width=200*s+'px';icv.style.height=190*s+'px';if(extra){stc.style.width=200*s+'px';stc.style.height=stc.height*s+'px'}}
 addEventListener('resize',fitInv);
 function openInv(){if(!cur||menuOpen)return;invOpen=true;for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;storePick();storeLayout();fitInv();invwrap.classList.add('open');drawInv()}
-function closeInv(){if(!invOpen)return;closeCraft();if(held_){give(held_.id,held_.n,true);held_=null}invOpen=false;invMouse=null;hotMouse=null;invwrap.classList.remove('open');invtip.style.display='none';storeC=storeF=null;storeMouse=null;stc.hidden=true;saveProgress();cv.focus()}
+function closeInv(){if(!invOpen)return;closeCraft();if(held_){give(held_.id,held_.n,true);held_=null}invOpen=false;invMouse=null;hotMouse=null;invwrap.classList.remove('open');invtip.style.display='none';storeC=storeF=null;storeMouse=null;stc.hidden=true;SSLOTS=[];SPANEL=[];saveProgress();cv.focus()}
 INVIMG.onload=()=>{if(invOpen)drawInv()};
 function invXY(e){const r=icv.getBoundingClientRect();return{x:(e.clientX-r.left)*200/r.width,y:(e.clientY-r.top)*190/r.height,cx:e.clientX,cy:e.clientY}}
 icv.addEventListener('pointermove',e=>{invMouse=invXY(e);storeMouse=null;drawInv()});
@@ -2259,8 +2259,12 @@ function cartClean(c,i,j){if(!c||typeof c.id!=='string'||!Number.isInteger(c.L))
  const base=[0,1,2,3].map(q=>Array.isArray(c.base)&&BLOCK_IDS.includes(c.base[q])?c.base[q]:null);
  const E=Array.isArray(c.engs)?c.engs:[0,1,2,3].map(q=>c.eng&&c.eng.q===q?c.eng:null);/* (one furnace per cart in the first version) */
  const engs=[0,1,2,3].map(q=>{const e=E[q];return e&&typeof e==='object'?{d:(e.d|0)&3,on:!!e.on,by:typeof e.by==='string'?e.by.slice(0,20):''}:null});
- return{id:c.id.slice(0,40),i,j,w,h,L:c.L,ax:c.ax?1:0,v:+c.v||0,cols,base,engs}}
-const cartOut=c=>({id:c.id,w:c.w,h:c.h,L:c.L,ax:c.ax,v:c.v,cols:c.cols,base:c.base,engs:c.engs});
+ const chs=[0,1,2,3].map(q=>{const C=Array.isArray(c.chs)?c.chs[q]:null;if(!C||typeof C!=='object'||engs[q])return null;/* a chest on a square (its things travel with the cart) */
+  const it=Array.isArray(C.items)?C.items:[];return{items:[...Array(CHEST_N).keys()].map(n=>{const x=it[n];return x&&ITEMS[x.id]&&x.n>0?{id:x.id,n:Math.min(STACK,x.n|0)}:null})}});
+ return{id:c.id.slice(0,40),i,j,w,h,L:c.L,ax:c.ax?1:0,v:+c.v||0,cols,base,engs,chs}}
+const cartOut=c=>({id:c.id,w:c.w,h:c.h,L:c.L,ax:c.ax,v:c.v,cols:c.cols,base:c.base,engs:c.engs,chs:c.chs});
+const cartCh=(c,q)=>!!(c.chs&&c.chs[q]);/* is there a chest on square q */
+const cartCap=(c,q)=>!!(c.engs[q]||cartCh(c,q));/* a furnace or chest sits on top: nothing more can be built there */
 const fkey=(c,q)=>'cart:'+c.id+':'+q;/* the contents of the furnace on square q of a cart */
 const cartsOut=()=>[...carts.values()].map(c=>({...cartOut(c),i:c.i,j:c.j}));
 const cellAB=(c,q)=>[q%c.w,(q/c.w)|0];
@@ -2269,7 +2273,12 @@ function cartIndex(){if(!cartsDirty)return cartCellMap;cartCellMap=new Map();
 /* the cart square at (i,j), if any: [cart, which square]. While a cart is rolling, the square it's leaving counts too */
 function cartAt(i,j){if(!carts.size)return null;const m=cartIndex().get(i+','+j);if(m)return m;
  for(const c of carts.values())if(c.mv){const a=i-(c.i-c.mv.di),b=j-(c.j-c.mv.dj);if(a>=0&&b>=0&&a<c.w&&b<c.h)return[c,a+b*c.w]}return null}
-const cartTop=(c,q)=>c.L+1+c.cols[q].length+(c.engs[q]?2:0);/* the wheels take one layer (a block can go in it, between the wheels), then the blocks built on that square, then a furnace if there is one */
+/* the cart square under point (x,y) as it is drawn: a rolling cart already counts as on its next square, but it's drawn part way there,
+   and you ride (and stand, and bump into it) where you see it. (Using the next square made you drop a level and pop back up every step) */
+function cartAtV(x,y){if(!carts.size)return null;
+ for(const c of carts.values())if(c.mv){const [oi,oj]=cartOff(c),a=Math.floor(x-c.i-oi),b=Math.floor(y-c.j-oj);if(a>=0&&b>=0&&a<c.w&&b<c.h)return[c,a+b*c.w]}
+ const m=cartIndex().get(Math.floor(x)+','+Math.floor(y));return m&&!m[0].mv?m:null}
+const cartTop=(c,q)=>c.L+1+c.cols[q].length+(cartCap(c,q)?2:0);/* the wheels take one layer (a block can go in it, between the wheels), then the blocks built on that square, then a furnace if there is one */
 function cartSolid(i,j,L){const m=cartAt(i,j);return!!m&&L>=m[0].L&&L<cartTop(m[0],m[1])}
 const cartOff=c=>{if(!c.mv)return[0,0];const f=1-Math.min(1,c.mv.t/(c.mv.T||CART_T));return[-c.mv.di*f,-c.mv.dj*f]};
 function cartTick(dt){cartCD=Math.max(0,cartCD-dt);
@@ -2278,13 +2287,13 @@ function cartTick(dt){cartCD=Math.max(0,cartCD-dt);
   if(co.k>=COAST.length||!cartMove(c,co.di,co.dj,true,COAST[co.k]))cartCoast.delete(id);else co.k++}
  cartEngines(dt);
  /* riding: you move exactly as much as the cart under you moved this frame, so you stay put on it at any speed */
- {const m=cartAt(Math.floor(pl.x),Math.floor(pl.y));
+ {const m=cartAtV(pl.x,pl.y);
   if(m&&pl.z>=cartTop(m[0],m[1])-.35){const c=m[0],[oi,oj]=cartOff(c),x=c.i+oi,y=c.j+oj;if(rideRef&&rideRef.id===c.id){pl.x+=x-rideRef.x;pl.y+=y-rideRef.y}rideRef={id:c.id,x,y}}
   else if(rideRef&&pl.h<=0)rideRef=null}}
 /* walking into a cart from the ground: it's in the way, and if you're pushing along its track it rolls */
 function cartBump(x,y,ez,ox,oy,di,dj){/* a cart is solid from the rail up to its top: you can't walk or jump into it or under it, only land on top */
- const om=cartAt(Math.floor(ox),Math.floor(oy));if(om&&ez>=cartTop(om[0],om[1])-.2)return false;/* riding: walk around on it as normal */
- for(const [cx,cy] of [[x-.22,y-.22],[x+.22,y-.22],[x-.22,y+.22],[x+.22,y+.22]]){const m=cartAt(Math.floor(cx),Math.floor(cy));if(!m)continue;const c=m[0];
+ const om=cartAtV(ox,oy);if(om&&ez>=cartTop(om[0],om[1])-.2)return false;/* riding: walk around on it as normal */
+ for(const [cx,cy] of [[x-.22,y-.22],[x+.22,y-.22],[x-.22,y+.22],[x+.22,y+.22]]){const m=cartAtV(cx,cy);if(!m)continue;const c=m[0];
   if(ez<c.L-.5||ez>=cartTop(c,m[1])-(pl.h>0?.05:.5))continue;
   const along=(c.ax===0&&di&&Math.abs(pl.vx)>=Math.abs(pl.vy))||(c.ax===1&&dj&&Math.abs(pl.vy)>=Math.abs(pl.vx));/* pushing: walking mostly along the track */if(pl.h<=0&&!along&&cartTop(c,m[1])-ez<=1.1)continue;/* from the side you step up onto it, like a block */
   if(pl.h<=0&&along)cartPush(c,c.ax===0?di:0,c.ax===1?dj:0);return true}
@@ -2313,7 +2322,7 @@ function cartMove(c,di,dj,auto,dur){const T=cartTrain(c),ids=new Set(T.map(x=>x.
  if(!auto){cartCD=CART_T;sfx('place','stone');saveProgress()}return true}
 const ENG_DIR=[[-1,0],[0,-1],[1,0],[0,1]];/* the cart goes the way the back of the furnace points (away from its door), as Kenji wanted *//* which way a furnace faces: 0 +X, 1 +Y, 2 -X, 3 -Y (same as furnaces on the ground) */
 const ENG_STEP=.3;/* a furnace cart rolls a square every this many seconds */
-const engWait=new Map();/* carts that couldn't move: try again in a moment */
+const engWait=new Map(),engLit=new Map();/* carts that couldn't move: try again in a moment */
 /* furnace carts: every furnace with coal or wood in it pulls the way the back of it points. The more furnaces pulling
    (on one cart or on carts joined together), the faster the whole train goes; furnaces pulling opposite ways cancel out */
 function cartEngines(dt){const done=new Set();
@@ -2322,34 +2331,44 @@ function cartEngines(dt){const done=new Set();
   const list=[];
   for(const x0 of T)for(let q=0;q<4;q++){const x=carts.get(x0.id)||x0,e=x.engs[q];if(!e)continue;const fk=fkey(x,q),F=furnInv.get(fk),
     fs=F?(F.s[1]&&FUEL[F.s[1].id]?1:F.s[0]&&FUEL[F.s[0].id]&&!SMELT[F.s[0].id]?0:-1):-1,fuel=!!F&&(F.burn>1e-6||fs>=0);/* coal or wood in either slot */
-   if(fuel!==e.on)cartSetOn(x,q,fuel);
+   if(fuel!==e.on){cartSetOn(x,q,fuel);if(fuel)engLit.set(fk,performance.now())}
    if(fuel){const [di,dj]=ENG_DIR[e.d],p=x.ax===0?di:dj;list.push({id:x.id,q,F,fs,fk,p})}}
   const c=carts.get(c0.id);if(!c||!list.length||cartTrain(c).some(x=>x.mv))continue;
   const w=engWait.get(c.id)||0;if(w>0){engWait.set(c.id,w-dt);continue}
-  let pull=0;for(const f of list)pull+=f.p;const near=Math.hypot(c.i+.5-pl.x,c.j+.5-pl.y)<14;
-  if(!pull){engWait.set(c.id,2);if(near)toast(list.every(f=>!f.p)?'The furnace faces across the track, so the cart can\'t go':'The furnaces pull opposite ways, so the cart stays still');continue}
-  const dur=Math.max(.07,ENG_STEP/Math.abs(pull)),di=c.ax===0?Math.sign(pull):0,dj=c.ax===1?Math.sign(pull):0,pulling=list.filter(f=>f.p);
+  const near=Math.hypot(c.i+.5-pl.x,c.j+.5-pl.y)<14;
+  /* furnaces facing different ways: the train goes the way most of the lit ones point (if it's even, the way of the one lit last).
+     Only the ones pointing that way burn fuel, and each of them makes it faster */
+  let fw=0,bw=0,last=null;for(const f of list){if(f.p>0)fw++;else if(f.p<0)bw++;if(f.p&&(!last||(engLit.get(f.fk)||0)>(engLit.get(last.fk)||0)))last=f}
+  if(!fw&&!bw){engWait.set(c.id,2);if(near)toast('The furnace faces across the track, so the cart can\'t go');continue}
+  const way=fw>bw?1:bw>fw?-1:Math.sign(last.p),pulling=list.filter(f=>Math.sign(f.p)===way);
+  const dur=Math.max(.07,ENG_STEP/pulling.length),di=c.ax===0?way:0,dj=c.ax===1?way:0;
   for(const f of pulling)if(f.F.burn<=1e-6){const b=f.F.s[f.fs];f.F.burn+=FUEL[b.id];if(--b.n<=0)f.F.s[f.fs]=null;const x=carts.get(f.id);if(x)doEdit({o:'K',i:x.i,j:x.j,cart:x.id+':'+f.q,f:f.F});if(invOpen&&storeF===f.fk)drawInv()}/* burn the next piece of fuel */
   if(cartMove(c,di,dj,true,dur)){for(const f of pulling)f.F.burn=Math.max(0,f.F.burn-dur);engWait.delete(c.id)}
   else{if(!engWait.has(c.id)&&near)toast('The furnace cart stopped: the track ends or something is in the way');engWait.set(c.id,1)}}}
 function cartSetOn(c,q,on){const x=carts.get(c.id)||c,engs=x.engs.slice();if(!engs[q])return;engs[q]={...engs[q],on};doEdit({o:'Q',i:x.i,j:x.j,c:{...cartOut(x),engs,v:Date.now()}})}
-function cartItems(items,ci,cj,R){const low=new Map();
+function cartItems(items,ci,cj,R){
  for(const [k,w] of wheels){const [i,j]=k.split(',').map(Number);if(Math.abs(i-ci)>R||Math.abs(j-cj)>R)continue;items.push([i+j+.04,15,i,j,(i-j)*16,(i+j)*8])}
- /* cart squares near you: the ones behind you, or no higher than your feet, are drawn before you, all in their own back-to-front
-    order (decided for the whole cart at once, so nothing on it pops in front of or behind something else as you walk around) */
- const pk=pl.x+pl.y,feet=pl.z+.05,cells=[];
+ /* cart squares near you that are behind you, or no higher than your feet, are drawn before you, in their own back-to-front order
+    (decided for the whole train at once, so nothing on it pops in front of or behind something else as it rolls or you walk around) */
+ const pk=pl.x+pl.y,px=pl.x-pl.y,feet=pl.z+.05,cells=[],boxes=[];
  for(const c of carts.values()){if(Math.abs(c.i-ci)>R||Math.abs(c.j-cj)>R)continue;const [oi,oj]=cartOff(c);
-  const cs=[0,1,2,3].map(q=>{const [a,b]=cellAB(c,q);return{c,q,fi:c.i+a+oi,fj:c.j+b+oj}}),nearC=cs.some(e=>Math.abs(e.fi+.5-pl.x)<3.5&&Math.abs(e.fj+.5-pl.y)<3.5);
-  for(const e of cs){e.key=Math.ceil(e.fi+e.fj-1e-6)+.03;e.low=nearC&&(cartTop(e.c,e.q)<=feet||e.fi+e.fj+1<=pk+1e-6);cells.push(e)}}
- /* the ground under those squares (both squares a rolling one is between) goes first too, so a cart square never ends up under its own ground */
- const under=new Set();for(const e of cells)if(e.low){for(const a of [Math.floor(e.fi),Math.ceil(e.fi)])for(const b of [Math.floor(e.fj),Math.ceil(e.fj)])under.add(a+','+b);
-  /* and the low ground (with its rail) just in front of the cart, whose rail reaches back under it */
-  for(const [a,b] of [[Math.ceil(e.fi)+1,Math.round(e.fj)],[Math.round(e.fi),Math.ceil(e.fj)+1]])if(tile(a,b).l<=e.c.L&&!cartAt(a,b))under.add(a+','+b)}
- if(under.size)for(const it of items)if(it[1]===0&&under.has(it[2]+','+it[3]))it[0]=Math.min(it[0],pk-1.6);
- cells.filter(e=>e.low).sort((x,y)=>x.fi+x.fj-(y.fi+y.fj)).forEach((e,r)=>{e.key=Math.min(e.key,pk-1.55+r*.002)});
- for(const k of under)if(!low.has(k))low.set(k,pk-1.55);/* rails on those squares go with them */
- for(const e of cells){items.push([e.key,14,e.c,e.q,(e.fi-e.fj)*16,(e.fi+e.fj)*8]);const tk=Math.round(e.fi)+','+Math.round(e.fj),o=low.get(tk);if(o===undefined||e.key<o)low.set(tk,e.key)}
+  const cs=[0,1,2,3].map(q=>{const [a,b]=cellAB(c,q),fi=c.i+a+oi,fj=c.j+b+oj;return{c,q,fi,fj,s:fi+fj,x:fi-fj}});
+  const nearC=cs.some(e=>Math.abs(e.fi+.5-pl.x)<3.5&&Math.abs(e.fj+.5-pl.y)<3.5);
+  for(const e of cs){e.key=Math.ceil(e.s-1e-6)+.03;/* only squares that could overlap you on screen need to go before you */
+   e.low=nearC&&Math.abs(e.x-px)<2.2&&e.s-pk<3&&(cartTop(e.c,e.q)<=feet||e.s+1<=pk+1e-6);cells.push(e)}
+  if(nearC)boxes.push([Math.floor(c.i+oi)-3,Math.floor(c.j+oj)-3,Math.ceil(c.i+oi)+c.w+2,Math.ceil(c.j+oj)+c.h+2,c.L])}
+ /* a square drawn before you must have every square behind it that overlaps it drawn before it too */
+ for(let ch=true;ch;){ch=false;for(const x of cells)if(x.low)for(const y of cells)if(!y.low&&y.s<x.s&&Math.abs(y.x-x.x)<2&&x.s-y.s<3){y.low=true;ch=true}}
+ if(cells.some(e=>e.low)){
+  /* the ground (no higher than the track) and the rails all round the train go first of all, so they never end up on top of a cart square */
+  const inBox=(i,j)=>{for(const B of boxes)if(i>=B[0]&&j>=B[1]&&i<=B[2]&&j<=B[3])return B;return null};
+  for(const it of items){const t=it[1];if(t!==0&&t!==12&&t!==13)continue;const B=inBox(it[2],it[3]);if(!B)continue;
+   if(t===0){if(tile(it[2],it[3]).l<=B[4])it[0]=Math.min(it[0],pk-1.6)}
+   else{const r=rails.get(it[2]+','+it[3]);if(r&&r.L<=B[4])it[0]=Math.min(it[0],pk-(t===12?1.59:1.585))}}
+  cells.filter(e=>e.low).sort((x,y)=>x.s-y.s).forEach((e,r)=>{e.key=Math.min(e.key,pk-1.55+r*.002)})}
+ for(const e of cells)items.push([e.key,14,e.c,e.q,(e.fi-e.fj)*16,(e.fi+e.fj)*8]);
  /* the rails under a cart (and rail ends reaching under it) are always drawn before the cart, so they never show on top of it */
+ const low=new Map();for(const e of cells){const tk=Math.round(e.fi)+','+Math.round(e.fj),o=low.get(tk);if(o===undefined||e.key<o)low.set(tk,e.key)}
  if(low.size)for(const it of items){if(it[1]===12){const m=low.get(it[2]+','+it[3]);if(m!==undefined)it[0]=Math.min(it[0],m-.006)}
   else if(it[1]===13){const r=rails.get(it[2]+','+it[3]);if(!r)continue;const m=low.get(r.d===0?(it[2]+1)+','+it[3]:it[2]+','+(it[3]+1))??(r.d===2?low.get(it[2]+','+(it[3]+1)):undefined);if(m!==undefined)it[0]=Math.min(it[0],m-.004)}}}
 /* one block of a cart, with the same faces as the blocks in the world */
@@ -2367,20 +2386,22 @@ function drawCube(m,X,Yv,top,r,d){const ba=BLOCKART[m];
  if(r&&d){ctx.moveTo(X+.5,Yv+16.5);ctx.lineTo(X+.5,Yv+16.5+K)}ctx.stroke()}
 function drawCartCell(c,q,X,Y){if(ghost(c.L))return;{const [a,b]=cellAB(c,q);if(buried(c.i+a,c.j+b,c.L))return}/* in a tunnel you can't see into */
 
- const col=c.cols[q],[a,b]=cellAB(c,q),built=!!(c.base[q]||col.length||c.engs[q]),Yw=Y-c.L*K;
+ const col=c.cols[q],[a,b]=cellAB(c,q),built=!!(c.base[q]||col.length||cartCap(c,q)),Yw=Y-c.L*K;
  /* with blocks on a square its wheel is hidden under them, so the wheels at the near end of the cart show where they sit on the rail */
  const sides=[];if(built){{const f=c.base[q]?1:0,o=f?12:8;if(c.ax===1){if(b===c.h-1)sides.push([-o,o/2,f])}else{if(a===c.w-1)sides.push([o,o/2,f])}}/* drawn before the blocks, so the cart's body always covers the wheel and only the part on the rail in front shows */}/* on the rail, at the cart's front end, so the wheels always sit on the track */
  const wf=wheelFr(c);if(!built)drawWheelAt(X,Yw,c.ax,wf);for(const [dx,dy,f] of sides)if(!f)drawWheelAt(X+dx,Yw+dy,c.ax,wf);
- {const bm=c.base[q];if(bm){const [a,b]=cellAB(c,q),hb=(aa,bb)=>aa>=0&&bb>=0&&aa<c.w&&bb<c.h&&!!c.base[aa+bb*c.w];drawCube(bm,X,Y-(c.L+1)*K,!c.cols[q].length&&!c.engs[q],!hb(a+1,b),!hb(a,b+1))}}/* the block between the wheels *//* the block between the wheels goes over the wheel */
+ {const bm=c.base[q];if(bm){const [a,b]=cellAB(c,q),hb=(aa,bb)=>aa>=0&&bb>=0&&aa<c.w&&bb<c.h&&!!c.base[aa+bb*c.w];drawCube(bm,X,Y-(c.L+1)*K,!c.cols[q].length&&!cartCap(c,q),!hb(a+1,b),!hb(a,b+1))}}/* the block between the wheels *//* the block between the wheels goes over the wheel */
  const has=(aa,bb,L)=>aa>=0&&bb>=0&&aa<c.w&&bb<c.h&&c.cols[aa+bb*c.w].length>L-(c.L+1);
- for(let n=0;n<col.length;n++){const L=c.L+1+n;if(ghost(L))break;drawCube(col[n],X,Y-(L+1)*K,n===col.length-1&&!c.engs[q],!has(a+1,b,L),!has(a,b+1,L))}
+ for(let n=0;n<col.length;n++){const L=c.L+1+n;if(ghost(L))break;drawCube(col[n],X,Y-(L+1)*K,n===col.length-1&&!cartCap(c,q),!has(a+1,b,L),!has(a,b+1,L))}
  for(const [dx,dy,f] of sides)if(f){/* a block between the wheels: only the bit of the wheel sticking out in front of the cart shows, never over its body */
   const Yt=Y-cartTop(c,q)*K,Yb=Y-c.L*K+16;ctx.save();ctx.beginPath();ctx.rect(X-60,Yt-40,120,120);
   ctx.moveTo(X,Yt);ctx.lineTo(X-16,Yt+8);ctx.lineTo(X-16,Yb-8);ctx.lineTo(X,Yb);ctx.lineTo(X+16,Yb-8);ctx.lineTo(X+16,Yt+8);ctx.closePath();ctx.clip('evenodd');
   drawWheelAt(X+dx,Yw+dy,c.ax,wf);ctx.restore()}
  if(c.engs[q]){const e=c.engs[q],L=c.L+1+col.length;if(ghost(L))return;const Yt=Y-L*K;/* the furnace: lit and flickering while it's running */
   ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X,Yt+9,15,6,0,0,7);ctx.fill();
-  furnFaces(ctx,X,Yt,e.on?Math.floor(time*10/3+q)%2:0,e.d);if(e.on)fireLights.push([X-8+lastOX,Yt+4+lastOY])}}
+  furnFaces(ctx,X,Yt,e.on?Math.floor(time*10/3+q)%2:0,e.d);if(e.on)fireLights.push([X-8+lastOX,Yt+4+lastOY])}
+ if(cartCh(c,q)){const L=c.L+1+col.length;if(ghost(L))return;const Yt=Y-L*K;/* a chest: Kenji's chest picture, same as on the ground */
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X,Yt+8,13,6,0,0,7);ctx.fill();if(CHESTIMG.complete){ctx.imageSmoothingEnabled=false;ctx.drawImage(CHESTIMG,X-16,Yt-12)}}}
 function cartAtPt(lx,ly){let best=null,bk=-1e9;
  for(const c of carts.values()){const [oi,oj]=cartOff(c);
   for(let q=0;q<4;q++){const [a,b]=cellAB(c,q),fi=c.i+a+oi,fj=c.j+b+oj,X=(fi-fj)*16,Y=(fi+fj)*8,dx=Math.abs(lx-X);if(dx>16||ghost(c.L)||buried(c.i+a,c.j+b,c.L))continue;
@@ -2406,23 +2427,26 @@ function cartForm1(i,j,w0,d){const L=w0.L;
  const tries=[[i,j,2,2],[i-1,j,2,2],[i,j-1,2,2],[i-1,j-1,2,2]];for(let s=0;s<4;s++)tries.push(d===0?[i-s,j,4,1]:[i,j-s,1,4]);
  for(const [oi,oj,w,h] of tries){let all=true;for(let q=0;q<4&&all;q++)if(!okW(oi+q%w,oj+((q/w)|0)))all=false;if(!all)continue;
   for(let q=0;q<4;q++)doEdit({o:'w',i:oi+q%w,j:oj+((q/w)|0)});
-  doEdit({o:'Q',i:oi,j:oj,c:{id:Math.random().toString(36).slice(2,10)+Date.now().toString(36),w,h,L,ax:d,v:Date.now(),cols:[[],[],[],[]],base:[null,null,null,null],engs:[null,null,null,null]}});
+  doEdit({o:'Q',i:oi,j:oj,c:{id:Math.random().toString(36).slice(2,10)+Date.now().toString(36),w,h,L,ax:d,v:Date.now(),cols:[[],[],[],[]],base:[null,null,null,null],engs:[null,null,null,null],chs:[null,null,null,null]}});
   toast('Cart made! Walk into it to push it, jump on to ride');return true}
  return false}
 function cartBuild(m){if(TEST()){toast('You can\'t build in the test world');return}const c=m[0];let q=m[1];
- if(!c.engs[q]&&(m[2]==='R'||m[2]==='L')){/* clicking the side of a cart block builds on the square next to it, like blocks on the ground */
+ if(!cartCap(c,q)&&(m[2]==='R'||m[2]==='L')){/* clicking the side of a cart block builds on the square next to it, like blocks on the ground */
   const [a0,b0]=cellAB(c,q),na=m[2]==='R'?a0+1:a0,nb=m[2]==='L'?b0+1:b0;if(na<c.w&&nb<c.h)q=na+nb*c.w}
  const [a,b]=cellAB(c,q);
  if(!cartNear(c,q)){toast('Too far away');return}
- if(c.engs[q]){openInv();storeF=fkey(c,q);storeC=null;storeLayout();fitInv();drawInv();return}/* right click the furnace: open it, like one on the ground */
+ if(c.engs[q]){openInv();storeF=fkey(c,q);storeC=null;storeLayout();fitInv();drawInv();return}
+ if(cartCh(c,q)){openInv();storeC=fkey(c,q);storeF=null;storeLayout();fitInv();drawInv();return}/* right click a chest on a cart: open it *//* right click the furnace: open it, like one on the ground */
  const s=inv[HOT0+sel];
- if(ok(s)&&s.id==='furnace'){if(cartTop(c,q)+2>=BUILD_TOP){toast('Too high to build');return}
+ if(ok(s)&&(s.id==='furnace'||s.id==='chest')){const isF=s.id==='furnace';if(cartTop(c,q)+2>=BUILD_TOP){toast('Too high to build');return}
   if(meIn(c.i+a,c.j+b)&&pl.z<cartTop(c,q)+2.5&&pl.z>c.L-.5){toast('Not on yourself');return}
   if(!CREATIVE){if(--s.n<=0)inv[HOT0+sel]=null}
-  const dx=pl.x-(c.i+a+.5),dy=pl.y-(c.j+b+.5),d=c.ax===0?(dx>=0?0:2):(dy>=0?1:3);/* it always faces along the track, its door toward you, so the cart can go (away from you) */
-  const engs=c.engs.slice();engs[q]={d,on:false,by:uid};doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),engs,v:Date.now()}});toast('Furnace on: right click it and put coal or wood in. The cart will go away from you');sfx('place','stone');saveProgress();return}
+  if(!isF){const chs=(c.chs||[null,null,null,null]).slice();chs[q]={items:new Array(CHEST_N).fill(null)};doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),chs,v:Date.now()}});toast('Chest on the cart: right click it to put things in. They ride along');sfx('place');saveProgress();return}
+  const dx=pl.x-(c.i+a+.5),dy=pl.y-(c.j+b+.5),d=c.ax===0?(dx>=0?0:2):(dy>=0?1:3);/* it faces along the track, its door toward whichever end of it you're at: so on one train some can face each way */
+  const engs=c.engs.slice();engs[q]={d,on:false,by:uid};doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),engs,v:Date.now()}});
+  toast('Furnace on: put coal or wood in it and the train goes away from its door');sfx('place','stone');saveProgress();return}
  if(ok(s)&&!BLOCK_IDS.includes(s.id)){toast('Pick a block in your hotbar to build on the cart');return}
- if(c.engs[q]){toast('The furnace is on that square');return}
+ if(cartCap(c,q)){toast(c.engs[q]?'The furnace is on that square':'The chest is on that square');return}
  if(!c.base[q]&&!c.cols[q].length){/* the first block goes between the wheels (under your feet if you're standing there, which is fine) */
   const mat=useBlock();if(!mat){toast('You need a block');return}const base=c.base.slice();base[q]=mat;
   doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),base,v:Date.now()}});sfx('place');saveProgress();return}
@@ -2434,9 +2458,11 @@ function cartBuild(m){if(TEST()){toast('You can\'t build in the test world');ret
 function cartBreak(m){if(TEST())return;const [c,q]=m;if(!cartNear(c,q)){toast('Too far away');return}
  if(c.engs[q]){const fk=fkey(c,q),F=furnInv.get(fk);if(F){furnSettle(F,Date.now());for(const x of F.s)if(ok(x))give(x.id,x.n);furnInv.delete(fk);if(storeF===fk)closeInv()}/* what was inside comes with it */
   give('furnace',1);const engs=c.engs.slice();engs[q]=null;doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),engs,v:Date.now()}});sfx('break','stone');saveProgress();return}/* the furnace comes off first */
+ if(cartCh(c,q)){const C=c.chs[q];for(const x of C.items)if(ok(x))give(x.id,x.n);if(storeC===fkey(c,q))closeInv();/* what was inside comes with it */
+  give('chest',1);const chs=c.chs.slice();chs[q]=null;doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),chs,v:Date.now()}});sfx('break');saveProgress();return}
  if(!c.cols[q].length&&c.base[q]){const base=c.base.slice(),mat=base[q];base[q]=null;give(mat,1);doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),base,v:Date.now()}});sfx('break','stone');saveProgress();return}
  if(c.cols[q].length){const cols=c.cols.map(x=>x.slice()),mat=cols[q].pop();give(mat,1);doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),cols,v:Date.now()}});sfx('break','stone');saveProgress();return}
- if(c.cols.some(x=>x.length)||c.base.some(x=>x)||c.engs.some(x=>x)){toast('Take the blocks off the cart first');return}
+ if(c.cols.some(x=>x.length)||c.base.some(x=>x)||c.engs.some(x=>x)||(c.chs||[]).some(x=>x)){toast('Take the blocks off the cart first');return}
  doEdit({o:'q',i:c.i,j:c.j,id:c.id,v:Date.now()});give('wheel',4);toast('Got your 4 wheels back');sfx('break','stone');saveProgress()}
 function placeChest(h){if(TEST()){toast('You can\'t build in the test world');return}
  if(!h||h.tree){toast('Point at the ground');return}
@@ -2474,6 +2500,7 @@ function furnAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=
  for(let j=cj-9;j<=cj+8;j++)for(let i=ci-9;i<=ci+8;i++){if(!furnaces.has(i+','+j)||ghost(furnLayer(i,j)))continue;const X=(i-j)*16,Yt=(i+j)*8-furnLayer(i,j)*K;
   if(lx>=X-16&&lx<=X+16&&ly>=Yt-14+Math.abs(lx-X)/2&&ly<=Yt+16-Math.abs(lx-X)/2&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best}
 let storeC=null,storeF=null,storeMouse=null;
+const chestGet=k=>{if(!k)return null;if(k.startsWith('cart:')){const [,id,qs]=k.split(':'),c=carts.get(id);return c&&c.chs?c.chs[+qs]||null:null}return chests.get(k)||null};
 const furnExists=k=>!!k&&(furnaces.has(k)||(k.startsWith('cart:')&&!!((carts.get(k.split(':')[1])||{}).engs||[])[+k.split(':')[2]]));/* a furnace on the ground, or one on a cart *//* the chest and furnace shown above the bag */
 const nearObj=(set,lay)=>{let b=null,bd=9;const ci=Math.floor(pl.x),cj=Math.floor(pl.y);for(let j=cj-4;j<=cj+3;j++)for(let i=ci-4;i<=ci+3;i++){const k=i+','+j;if(!set.has(k))continue;const d=Math.hypot(i+.5-pl.x,j+.5-pl.y);if(d<=REACH&&Math.abs(lay(i,j)-pl.z)<=2&&d<bd){bd=d;b=k}}return b};
 function storePick(){storeC=nearObj(chests,chestLayer);storeF=nearObj(furnaces,furnLayer)}
@@ -2487,10 +2514,10 @@ function panelImg(cols,rows){const key=cols+'x'+rows;if(panelCache[key])return p
  return panelCache[key]=c}
 const stc=document.getElementById('store'),sctx=stc.getContext('2d');let SSLOTS=[],SPANEL=[];
 function storeLayout(){SSLOTS=[];SPANEL=[];let y=0;
- if(storeC&&chests.has(storeC)){SPANEL.push({cols:9,rows:2,x:15,y:y+9,label:'Chest'});for(let q=0;q<CHEST_N;q++)SSLOTS.push({k:'c',q,x:15+6+(q%9)*18,y:y+9+6+Math.floor(q/9)*18});y+=9+44+4}
+ if(chestGet(storeC)){SPANEL.push({cols:9,rows:2,x:15,y:y+9,label:'Chest'});for(let q=0;q<CHEST_N;q++)SSLOTS.push({k:'c',q,x:15+6+(q%9)*18,y:y+9+6+Math.floor(q/9)*18});y+=9+44+4}
  if(furnExists(storeF)){SPANEL.push({cols:5,rows:1,x:51,y:y+9,label:'Furnace',furn:true});[0,1,4].forEach((c,q)=>SSLOTS.push({k:'f',q,x:51+6+c*18,y:y+9+6}));y+=9+26+2}
  stc.hidden=!SSLOTS.length;if(!SSLOTS.length)return;stc.height=y}
-function storeArr(sl){if(sl.k==='c'){const c=chests.get(storeC);return c&&c.items}const F=furnGet(storeF);return F.s}
+function storeArr(sl){if(sl.k==='c'){const c=chestGet(storeC);return c&&c.items}const F=furnGet(storeF);return F.s}
 function drawStore(){if(stc.hidden)return;sctx.clearRect(0,0,stc.width,stc.height);sctx.imageSmoothingEnabled=false;
  if(furnExists(storeF))furnSettle(furnGet(storeF),Date.now());
  sctx.font='8px Silkscreen';sctx.textBaseline='alphabetic';sctx.textAlign='left';
@@ -2507,7 +2534,7 @@ function drawStore(){if(stc.hidden)return;sctx.clearRect(0,0,stc.width,stc.heigh
  else if(hq>=0&&!held_&&storeMouse&&SSLOTS[hq].k==='f'){invtip.textContent=['Put something to smelt here','Put fuel here (coal, wood, planks)','Smelted things come out here'][SSLOTS[hq].q];invtip.style.display='inline-block';invtip.style.left=(storeMouse.cx+14)+'px';invtip.style.top=(storeMouse.cy+10)+'px'}}
 function storeSlotAt(x,y){return SSLOTS.findIndex(sl=>x>=sl.x&&x<sl.x+16&&y>=sl.y&&y<sl.y+16)}
 const storeFits=(sl,id)=>sl.k==='c'||(sl.q===0?!!SMELT[id]||(!!FUEL[id]&&!!storeF&&storeF.startsWith('cart:')):sl.q===1?!!FUEL[id]:false);/* a cart's furnace takes fuel in its top slot too */
-function storeSave(sl){if(sl.k==='c'){const c=chests.get(storeC);const [i,j]=storeC.split(',').map(Number);doEdit({o:'C',i,j,items:c.items})}
+function storeSave(sl){if(sl.k==='c'){if(storeC.startsWith('cart:')){const [,id,qs]=storeC.split(':'),c=carts.get(id);if(c&&c.chs){doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),v:Date.now()}})}}else{const c=chests.get(storeC);const [i,j]=storeC.split(',').map(Number);doEdit({o:'C',i,j,items:c.items})}}
  else if(storeF.startsWith('cart:')){const [,id,qs]=storeF.split(':'),q=+qs,c=carts.get(id),F=furnGet(storeF);if(c){doEdit({o:'K',i:c.i,j:c.j,cart:id+':'+q,f:F});if(net&&c.engs[q]&&c.engs[q].by!==uid){const engs=c.engs.slice();engs[q]={...engs[q],by:uid};doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),engs,v:Date.now()}})}}}/* on a server, whoever fuels it drives it */
  else{const F=furnGet(storeF),[i,j]=storeF.split(',').map(Number);doEdit({o:'K',i,j,f:F})}saveProgress()}
 function storeClick(n,right,shift){const sl=SSLOTS[n],arr=storeArr(sl);if(!arr)return;if(sl.k==='f')furnSettle(furnGet(storeF),Date.now());const q=sl.q,s=ok(arr[q])?arr[q]:null;
