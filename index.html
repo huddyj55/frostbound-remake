@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.08)</title>
+<title>Frostbound (Version 1.00.09)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
 <style>
@@ -121,6 +121,8 @@ canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:10
 /* info screen (F3 or the Info button): where you are and how your world is going */
 #info{position:fixed;z-index:6;left:calc(10px + env(safe-area-inset-left,0px));top:calc(52px + env(safe-area-inset-top,0px));background:rgba(7,13,20,.82);border:3px solid #132b42;padding:8px 12px;color:#f2f7fa;font-family:Silkscreen,monospace;font-size:14px;line-height:21px;pointer-events:none;max-width:calc(100vw - 20px)}
 #info[hidden]{display:none}
+#fpsC{position:fixed;z-index:6;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));background:rgba(7,13,20,.82);border:3px solid #132b42;padding:3px 8px;color:#f2f7fa;font-family:Silkscreen,monospace;font-size:14px;line-height:18px;pointer-events:none;white-space:nowrap}#fpsC b{color:#a8dcee;font-weight:normal}
+@media (pointer:coarse){#fpsC{bottom:auto;top:calc(124px + env(safe-area-inset-top,0px));font-size:12px}}
 #info table{border-collapse:collapse}#info td{padding:0 10px 0 0;white-space:nowrap;vertical-align:top}#info td:first-child{color:#a8dcee}
 @media (pointer:coarse){#info{top:calc(96px + env(safe-area-inset-top,0px));font-size:12px;line-height:18px}}
 /* menu: same look as the 2D Frostbound title card */
@@ -235,7 +237,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.08</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.09</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -316,6 +318,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
   <button type="button" class="mbtn" id="musicOpt">Music: On</button>
   <button type="button" class="mbtn" id="sfxOpt">Sound effects: On</button>
   <button type="button" class="mbtn" id="infoOpt">Info screen (F3): Off</button>
+  <button type="button" class="mbtn" id="fpsOpt">FPS counter: On</button>
   <button type="button" class="mbtn" id="infoMode">Info shows: Everything</button>
   <button type="button" class="mbtn" id="logout">Log Out</button>
   <button type="button" class="mbtn" data-go="main">Done</button>
@@ -454,6 +457,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
 <button class="newbtn bagbtn" id="bagbtn">Bag</button>
 <button class="newbtn infobtn" id="infobtn">Info</button>
 <div id="info" hidden><table id="infoT"></table></div>
+<div id="fpsC" hidden></div>
 <div id="invwrap" role="dialog" aria-label="Inventory"><canvas id="store" width="200" height="40" hidden aria-label="Chest and furnace"></canvas><canvas id="inv" width="200" height="190"></canvas>
  <div id="craft" hidden><b id="craftT">Wood</b><span class="csub">What you can make:</span>
   <div id="crows"></div>
@@ -468,7 +472,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
 addEventListener('error',e=>{const b=document.getElementById('errbox');if(b){b.style.display='block';b.textContent='Frostbound error: '+(e.message||e.error)+(e.lineno?' (line '+e.lineno+')':'')}});
 
 {
-const cv=document.getElementById('c'),ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
+const cv=document.getElementById('c');let ctx=cv.getContext('2d');/* (let: the ground is pre-drawn into small pictures with the same code) */ctx.imageSmoothingEnabled=false;
 let W,H;
 let RS=2;/* canvas pixels per game pixel: the game is drawn at full screen sharpness so block edges are smooth; pixel art is still drawn crisp */
 /* zoom: 0 = the normal view (the farthest out); each step brings the camera closer, up to twice as close. Whole steps keep the pixel art sharp */
@@ -982,14 +986,14 @@ function radialClick(h){/* right click around yourself underground */
  if(L<tile(h.i,h.j).l)fill(h.i,h.j,L);else addAt(h.i,h.j,L)}
 /* selection drawing happens in the world pass, right after the selected block is drawn, so anything in front of it covers it properly */
 let curBT=null,hovCart=null;
-function selHook(i,j,L){const a0=ctx.globalAlpha;ctx.globalAlpha=1;
+function selHook(i,j,L){if(TC_ON)return;const a0=ctx.globalAlpha;ctx.globalAlpha=1;
  if(mine&&!mine.h.tree&&mine.h.i===i&&mine.h.j===j&&mine.h.L===L)drawCracks();
  const h=hov;if(h&&!h.tree&&h.i===i&&h.j===j&&h.L===L&&!h.open){const X=h.X,Yv=h.Y-(L+1)*K;
   if(h.radial){ctx.fillStyle='rgba(255,255,255,.18)';poly(ctx,[X,Yv,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K,X-16,Yv+8+K,X-16,Yv+8],ctx.fillStyle);ctx.strokeStyle='#ffcf3f';ctx.lineWidth=1;cubePath(X,Yv);ctx.stroke()}
   else{const q=h.face==='top'?[[X,Yv],[X+16,Yv+8],[X,Yv+16],[X-16,Yv+8]]:h.face==='R'?[[X,Yv+16],[X+16,Yv+8],[X+16,Yv+8+K],[X,Yv+16+K]]:[[X-16,Yv+8],[X,Yv+16],[X,Yv+16+K],[X-16,Yv+8+K]];
    ctx.strokeStyle=inReach(h)?'#1b3d8f':'#6f8fb8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q[0][0]+.5,q[0][1]+.5);for(const p of q.slice(1))ctx.lineTo(p[0]+.5,p[1]+.5);ctx.closePath();ctx.stroke()}}
  ctx.globalAlpha=a0}
-function colHook(i,j){const h=hov;
+function colHook(i,j){if(TC_ON)return;const h=hov;
  if(h&&h.radial&&h.open&&h.i===i&&h.j===j){const X=h.X,Yv=h.Y-(h.L+1)*K;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1;ctx.setLineDash([2,2]);cubePath(X,Yv);ctx.stroke();ctx.setLineDash([])}
  if(curBT&&curBT.i===i&&curBT.j===j)ghostBlock(curBT)}
 function drawRadial(){const h=hov;if(!h||!h.radial)return;const X=h.X,Yv=h.Y-(h.L+1)*K;
@@ -1146,7 +1150,7 @@ function applyEdit(e){const i=e.i,j=e.j,k=i+','+j,t=tile(i,j);
  else if(e.o==='i'){const a=drops.get(k);if(a){const x=a.find(d=>d.id===e.id&&(!Number.isInteger(e.L)||d.L===e.L));if(x){x.n-=e.n|0;if(x.n<=0)a.splice(a.indexOf(x),1)}if(!a.length)drops.delete(k)}}
  else if(e.o==='C'){const c=chests.get(k);if(c&&Array.isArray(e.items))c.items=e.items.slice(0,CHEST_N).map(x=>x&&ITEMS[x.id]&&x.n>0?{id:x.id,n:Math.min(STACK,x.n|0)}:null);if(chestOpen===k)chestDraw()}
  if(e.o==='d'||e.o==='a'||e.o==='p'){if(t.l!==t.base)dug.set(k,t.l-t.base);else dug.delete(k)}
- editVer++;lastMini=''}
+ if(e.o!=='Q'&&e.o!=='q'&&e.o!=='K'){editVer++;lastMini=''}}/* (carts rolling and furnace contents don't change the ground) */
 /* ---------- fresh snow: a blizzard leaves one block of snow on top of the ground. It melts during the next day.
    Digging it just takes the snow; building on it puts your block where the snow was ---------- */
 function snowRefresh(lift){tiles.clear();TN.clear();editVer++;lastMini='';
@@ -1253,6 +1257,23 @@ function artFace(im,a,b,c,d,e,f){ctx.save();ctx.transform(a,b,c,d,e,f);ctx.image
 function shape(col,pts){/* each face is grown by a hair (instead of an outline) so faces next to each other leave no gaps: much faster to draw */
  ctx.fillStyle=col;const n=pts.length;let cx=0,cy=0;for(let k=0;k<n;k+=2){cx+=pts[k];cy+=pts[k+1]}cx/=n/2;cy/=n/2;ctx.beginPath();
  for(let k=0;k<n;k+=2){const dx=pts[k]-cx,dy=pts[k+1]-cy,d=Math.hypot(dx,dy)||1,x=pts[k]+dx/d*.3,y=pts[k+1]+dy/d*.3;if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y)}ctx.closePath();ctx.fill()}
+/* speed: each square of ground (its whole column of blocks) is drawn once into a small picture and then just copied every frame.
+   It's drawn again only when the world changes, or while you're pointing at it, mining it or building next to it, or underground. */
+let TC_ON=false,TC_ART=false,TC_FRAME=0;const TCACHE=new Map();
+function tcArtReady(){if(TC_ART)return true;if(!SPR||!woodSprites())return false;for(const m in BLOCKART_SRC)if(!BLOCKART[m])return false;for(const n in MVSRC)if(!MV[n])return false;return TC_ART=true}
+/* the ground cache is off: on real graphics cards hundreds of small saved pictures drew slower than drawing the ground straight */
+const TC_USE=false;
+function drawTileC(i,j,X,Y){
+ if(!TC_USE||UG!==null||!tcArtReady()||(hov&&(hov.radial||(!hov.tree&&hov.i===i&&hov.j===j)))||(mine&&mine.h&&mine.h.i===i&&mine.h.j===j)||(curBT&&curBT.i===i&&curBT.j===j))return drawTile(i,j,X,Y);
+ const t=tile(i,j),k=i+','+j;let e=TCACHE.get(k);
+ if(!e||e.t!==t||e.v!==editVer||e.rs!==RS){
+  const vl=layersAt(i,j),lo=vl.length?vl[0]:t.l-1,top=Math.floor(Y-t.l*K-2),bot=Math.ceil(Y-lo*K+16+K+2),w=36,h=Math.max(1,bot-top);
+  const c=e&&e.c&&e.c.width===w*RS&&e.c.height===h*RS?e.c:document.createElement('canvas');c.width=w*RS;c.height=h*RS;const g=c.getContext('2d');
+  g.setTransform(RS,0,0,RS,-(X-17)*RS,-top*RS);g.imageSmoothingEnabled=false;
+  const saved=ctx;ctx=g;TC_ON=true;try{drawTile(i,j,X,Y)}finally{ctx=saved;TC_ON=false}
+  e={t,v:editVer,rs:RS,c,x:X-17,y:top,w,h};TCACHE.set(k,e);
+  if(TCACHE.size>2500){/* forget the ones not drawn for a while */const old=[...TCACHE.entries()].sort((a,b)=>a[1].f-b[1].f).slice(0,800);for(const [kk] of old)TCACHE.delete(kk)}}
+ e.f=TC_FRAME;ctx.drawImage(e.c,e.x,e.y,e.w,e.h)}
 function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
  ctx.strokeStyle='#cfd6dc';ctx.lineWidth=1;
  if(!SPR){const Yt=Y-t.l*K,water=t.g<2;
@@ -1262,7 +1283,7 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
  const vl=layersAt(i,j),lo=vl.length?vl[0]:t.l-1;
  const a0=ctx.globalAlpha;
  for(const L of vl){if(cutAt(i,j,L)||(t.flat&&L<0))continue;/* test world: the floor is invisible */
-  const gh=ghost(L);if(gh)continue;{const sy=Y-(L+1)*K+lastOY;if(sy>H||sy+16+K<0)continue}/* off the screen *//* underground: nothing above the cut is drawn (no faint ceiling or surface showing through) */ctx.globalAlpha=a0;
+  const gh=ghost(L);if(gh)continue;if(!TC_ON){const sy=Y-(L+1)*K+lastOY;if(sy>H||sy+16+K<0)continue}/* off the screen *//* underground: nothing above the cut is drawn (no faint ceiling or surface showing through) */ctx.globalAlpha=a0;
   const cut0=cutTop(i,j,L)&&solid(i,j,L+1),Yv=Y-(L+1)*K,m=matOf(i,j,L),st=m==='stone',wd=m==='wood'&&woodSprites(),top=!solid(i,j,L+1)||cut0,r=!solid(i+1,j,L),d=!solid(i,j+1,L),under=!solid(i,j,L-1);
   if(!gh&&UG!==null&&sealed(i,j,L)){/* underground (in a cave or hole), blocks that don't touch air are just black */
    if(r)shape('#000',[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);if(d)shape('#000',[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);if(top)shape('#000',[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8]);continue}
@@ -1430,13 +1451,13 @@ function draw(){
  items.push([pl.x+pl.y-.501,3],[pl.x+pl.y-.5,2]);/* -.5: blocks right next to you in front (like tunnel walls) count as in front */
  for(const p of pens)items.push([p.x+p.y-.5,4,p]);
  for(const o of others.values())items.push([o.x+o.y-.5,6,o]);
- items.sort((a,b)=>a[0]-b[0]);
+ items.sort((a,b)=>a[0]-b[0]);TC_FRAME++;
  {const hb=UG!==null&&ptr.on&&!menuOpen?floorPick(ptr.x-ox,ptr.y-oy,hov):hov;curBT=hb?buildTarget(hb):null}if(curBT&&carts.size&&(cartAt(curBT.i,curBT.j)||(ptr.on&&cartAtPt(ptr.x-ox,ptr.y-oy))))curBT=null;/* pointing at a cart: no block outline behind it */
  const pIdx=items.findIndex(it=>it[1]===2),fadeSet0=pIdx>=0&&UG===null&&!menuOpen?findCover(items,pIdx,P,pz+pl.h):new Set();coverT=fadeSet0.size?coverT+1/60:0;const fadeSet=coverT>=.15?fadeSet0:new Set();fadeCount=fadeSet.size;
  fadeKeys=new Set();for(const it of fadeSet)if(it[1]===0||it[1]===1)fadeKeys.add(it[2]+','+it[3]);
  for(const it of items){
   ctx.globalAlpha=fadeSet.has(it)?.35:1;
-  if(it[1]===0)drawTile(it[2],it[3],it[4],it[5]);
+  if(it[1]===0)drawTileC(it[2],it[3],it[4],it[5]);
   else if(it[1]===1)drawObj(it[6],it[2],it[3],it[4],it[5]-tile(it[2],it[3]).l*K);
   else if(it[1]===4)drawPen(it[2]);
   else if(it[1]===6)drawOther(it[2]);
@@ -2253,13 +2274,20 @@ function cartEngines(dt){const done=new Set();
 function cartSetOn(c,q,on){const x=carts.get(c.id)||c,engs=x.engs.slice();if(!engs[q])return;engs[q]={...engs[q],on};doEdit({o:'Q',i:x.i,j:x.j,c:{...cartOut(x),engs,v:Date.now()}})}
 function cartItems(items,ci,cj,R){const low=new Map();
  for(const [k,w] of wheels){const [i,j]=k.split(',').map(Number);if(Math.abs(i-ci)>R||Math.abs(j-cj)>R)continue;items.push([i+j+.04,15,i,j,(i-j)*16,(i+j)*8])}
+ /* cart squares near you: the ones behind you, or no higher than your feet, are drawn before you, all in their own back-to-front
+    order (decided for the whole cart at once, so nothing on it pops in front of or behind something else as you walk around) */
+ const pk=pl.x+pl.y,feet=pl.z+.05,cells=[];
  for(const c of carts.values()){if(Math.abs(c.i-ci)>R||Math.abs(c.j-cj)>R)continue;const [oi,oj]=cartOff(c);
-  for(let q=0;q<4;q++){const [a,b]=cellAB(c,q),fi=c.i+a+oi,fj=c.j+b+oj;let key=Math.ceil(fi+fj-1e-6)+.03;
-   {const pk=pl.x+pl.y;if(Math.abs(fi+.5-pl.x)<2.5&&Math.abs(fj+.5-pl.y)<2.5&&(cartTop(c,q)<=pl.z+.05||fi+fj+1<=pk)){
-    /* drawn before you, but never before the ground of its own square (or that ground covers it) */
-    const ti=Math.round(fi),tj=Math.round(fj),near=Math.abs(ti+.5-pl.x)<2.5&&Math.abs(tj+.5-pl.y)<2.5&&tile(ti,tj).l<=pl.z+.05,own=near?Math.min(ti+tj,pk-1.6):ti+tj;
-    key=Math.min(key,Math.max(pk-1.55+Math.max(-.04,Math.min(.04,(fi+fj-pk)*.008)),own+.02))}}/* cart squares no higher than your feet, or behind you, are drawn before you (still back to front) */
-   items.push([key,14,c,q,(fi-fj)*16,(fi+fj)*8]);{const tk=Math.round(fi)+','+Math.round(fj),o=low.get(tk);if(o===undefined||key<o)low.set(tk,key)}}}
+  const cs=[0,1,2,3].map(q=>{const [a,b]=cellAB(c,q);return{c,q,fi:c.i+a+oi,fj:c.j+b+oj}}),nearC=cs.some(e=>Math.abs(e.fi+.5-pl.x)<3.5&&Math.abs(e.fj+.5-pl.y)<3.5);
+  for(const e of cs){e.key=Math.ceil(e.fi+e.fj-1e-6)+.03;e.low=nearC&&(cartTop(e.c,e.q)<=feet||e.fi+e.fj+1<=pk+1e-6);cells.push(e)}}
+ /* the ground under those squares (both squares a rolling one is between) goes first too, so a cart square never ends up under its own ground */
+ const under=new Set();for(const e of cells)if(e.low){for(const a of [Math.floor(e.fi),Math.ceil(e.fi)])for(const b of [Math.floor(e.fj),Math.ceil(e.fj)])under.add(a+','+b);
+  /* and the low ground (with its rail) just in front of the cart, whose rail reaches back under it */
+  for(const [a,b] of [[Math.ceil(e.fi)+1,Math.round(e.fj)],[Math.round(e.fi),Math.ceil(e.fj)+1]])if(tile(a,b).l<=e.c.L&&!cartAt(a,b))under.add(a+','+b)}
+ if(under.size)for(const it of items)if(it[1]===0&&under.has(it[2]+','+it[3]))it[0]=Math.min(it[0],pk-1.6);
+ cells.filter(e=>e.low).sort((x,y)=>x.fi+x.fj-(y.fi+y.fj)).forEach((e,r)=>{e.key=Math.min(e.key,pk-1.55+r*.002)});
+ for(const k of under)if(!low.has(k))low.set(k,pk-1.55);/* rails on those squares go with them */
+ for(const e of cells){items.push([e.key,14,e.c,e.q,(e.fi-e.fj)*16,(e.fi+e.fj)*8]);const tk=Math.round(e.fi)+','+Math.round(e.fj),o=low.get(tk);if(o===undefined||e.key<o)low.set(tk,e.key)}
  /* the rails under a cart (and rail ends reaching under it) are always drawn before the cart, so they never show on top of it */
  if(low.size)for(const it of items){if(it[1]===12){const m=low.get(it[2]+','+it[3]);if(m!==undefined)it[0]=Math.min(it[0],m-.006)}
   else if(it[1]===13){const r=rails.get(it[2]+','+it[3]);if(!r)continue;const m=low.get(r.d===0?(it[2]+1)+','+it[3]:it[2]+','+(it[3]+1))??(r.d===2?low.get(it[2]+','+(it[3]+1)):undefined);if(m!==undefined)it[0]=Math.min(it[0],m-.004)}}}
@@ -2277,22 +2305,25 @@ function drawCube(m,X,Yv,top,r,d){const ba=BLOCKART[m];
  if(r){ctx.moveTo(X+16.5,Yv+8.5);ctx.lineTo(X+16.5,Yv+8.5+K)}if(d){ctx.moveTo(X-15.5,Yv+8.5);ctx.lineTo(X-15.5,Yv+8.5+K)}
  if(r&&d){ctx.moveTo(X+.5,Yv+16.5);ctx.lineTo(X+.5,Yv+16.5+K)}ctx.stroke()}
 function drawCartCell(c,q,X,Y){if(ghost(c.L))return;{const [a,b]=cellAB(c,q);if(buried(c.i+a,c.j+b,c.L))return}/* in a tunnel you can't see into */
- {const bm=c.base[q];if(bm){const [a,b]=cellAB(c,q),hb=(aa,bb)=>aa>=0&&bb>=0&&aa<c.w&&bb<c.h&&!!c.base[aa+bb*c.w];drawCube(bm,X,Y-(c.L+1)*K,!c.cols[q].length&&!c.engs[q],!hb(a+1,b),!hb(a,b+1))}}/* the block between the wheels */
+
  const col=c.cols[q],[a,b]=cellAB(c,q),built=!!(c.base[q]||col.length||c.engs[q]),Yw=Y-c.L*K;
- /* with blocks on a square, its wheel is under them where you can't see it: show it on the cart's outside edge instead,
-    like a wheel on the side of a wagon (only the near side: the far side's wheels are hidden behind the cart) */
- const sides=[];if(built){if(c.ax===1){if(a===c.w-1)sides.push([8,4,1])}else{if(b===c.h-1)sides.push([-8,4,1])}}
+ /* with blocks on a square its wheel is hidden under them, so the wheels at the near end of the cart show where they sit on the rail */
+ const sides=[];if(built){{const f=c.base[q]?1:0,o=f?12:8;if(c.ax===1){if(b===c.h-1)sides.push([-o,o/2,f])}else{if(a===c.w-1)sides.push([o,o/2,f])}}/* drawn before the blocks, so the cart's body always covers the wheel and only the part on the rail in front shows */}/* on the rail, at the cart's front end, so the wheels always sit on the track */
  const wf=wheelFr(c);if(!built)drawWheelAt(X,Yw,c.ax,wf);for(const [dx,dy,f] of sides)if(!f)drawWheelAt(X+dx,Yw+dy,c.ax,wf);
+ {const bm=c.base[q];if(bm){const [a,b]=cellAB(c,q),hb=(aa,bb)=>aa>=0&&bb>=0&&aa<c.w&&bb<c.h&&!!c.base[aa+bb*c.w];drawCube(bm,X,Y-(c.L+1)*K,!c.cols[q].length&&!c.engs[q],!hb(a+1,b),!hb(a,b+1))}}/* the block between the wheels *//* the block between the wheels goes over the wheel */
  const has=(aa,bb,L)=>aa>=0&&bb>=0&&aa<c.w&&bb<c.h&&c.cols[aa+bb*c.w].length>L-(c.L+1);
  for(let n=0;n<col.length;n++){const L=c.L+1+n;if(ghost(L))break;drawCube(col[n],X,Y-(L+1)*K,n===col.length-1&&!c.engs[q],!has(a+1,b,L),!has(a,b+1,L))}
- for(const [dx,dy,f] of sides)if(f)drawWheelAt(X+dx,Yw+dy,c.ax,wf);
+ for(const [dx,dy,f] of sides)if(f){/* a block between the wheels: only the bit of the wheel sticking out in front of the cart shows, never over its body */
+  const Yt=Y-cartTop(c,q)*K,Yb=Y-c.L*K+16;ctx.save();ctx.beginPath();ctx.rect(X-60,Yt-40,120,120);
+  ctx.moveTo(X,Yt);ctx.lineTo(X-16,Yt+8);ctx.lineTo(X-16,Yb-8);ctx.lineTo(X,Yb);ctx.lineTo(X+16,Yb-8);ctx.lineTo(X+16,Yt+8);ctx.closePath();ctx.clip('evenodd');
+  drawWheelAt(X+dx,Yw+dy,c.ax,wf);ctx.restore()}
  if(c.engs[q]){const e=c.engs[q],L=c.L+1+col.length;if(ghost(L))return;const Yt=Y-L*K;/* the furnace: lit and flickering while it's running */
   ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X,Yt+9,15,6,0,0,7);ctx.fill();
   furnFaces(ctx,X,Yt,e.on?Math.floor(time*10/3+q)%2:0,e.d);if(e.on)fireLights.push([X-8+lastOX,Yt+4+lastOY])}}
 function cartAtPt(lx,ly){let best=null,bk=-1e9;
  for(const c of carts.values()){const [oi,oj]=cartOff(c);
   for(let q=0;q<4;q++){const [a,b]=cellAB(c,q),fi=c.i+a+oi,fj=c.j+b+oj,X=(fi-fj)*16,Y=(fi+fj)*8,dx=Math.abs(lx-X);if(dx>16||ghost(c.L)||buried(c.i+a,c.j+b,c.L))continue;
-   const top=Y-cartTop(c,q)*K,bot=Y-c.L*K+16;if(ly>=top+dx/2&&ly<=bot-dx/2&&fi+fj>bk){bk=fi+fj;best=[c,q]}}}return best}
+   const top=Y-cartTop(c,q)*K,bot=Y-c.L*K+16;if(ly>=top+dx/2&&ly<=bot-dx/2&&fi+fj>bk){bk=fi+fj;best=[c,q,dx/16+Math.abs(ly-(top+8))/8<=1?'top':lx>=X?'R':'L']}}}return best}/* which face: its top, or its right (+X) or left (+Y) side */
 function wheelAtPt(lx,ly){let best=null;
  for(const [k,w] of wheels){if(ghost(w.L))continue;const [i,j]=k.split(',').map(Number);if(buried(i,j,w.L))continue;const X=(i-j)*16,Yt=(i+j)*8-w.L*K;
   if(Math.abs(lx-X)/16+Math.abs(ly-(Yt+8))/8<=1&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best}
@@ -2317,7 +2348,10 @@ function cartForm1(i,j,w0,d){const L=w0.L;
   doEdit({o:'Q',i:oi,j:oj,c:{id:Math.random().toString(36).slice(2,10)+Date.now().toString(36),w,h,L,ax:d,v:Date.now(),cols:[[],[],[],[]],base:[null,null,null,null],engs:[null,null,null,null]}});
   toast('Cart made! Walk into it to push it, jump on to ride');return true}
  return false}
-function cartBuild(m){if(TEST()){toast('You can\'t build in the test world');return}const [c,q]=m,[a,b]=cellAB(c,q);
+function cartBuild(m){if(TEST()){toast('You can\'t build in the test world');return}const c=m[0];let q=m[1];
+ if(!c.engs[q]&&(m[2]==='R'||m[2]==='L')){/* clicking the side of a cart block builds on the square next to it, like blocks on the ground */
+  const [a0,b0]=cellAB(c,q),na=m[2]==='R'?a0+1:a0,nb=m[2]==='L'?b0+1:b0;if(na<c.w&&nb<c.h)q=na+nb*c.w}
+ const [a,b]=cellAB(c,q);
  if(!cartNear(c,q)){toast('Too far away');return}
  if(c.engs[q]){openInv();storeF=fkey(c,q);storeC=null;storeLayout();fitInv();drawInv();return}/* right click the furnace: open it, like one on the ground */
  const s=inv[HOT0+sel];
@@ -2838,7 +2872,7 @@ $('screate').addEventListener('click',async()=>{commitUser();
   const w={srv:id,id:'srv-'+id,name,seed,gen:7,hp:10,th:10,pwh,created:Date.now()};data.worlds.push(w);loadWorld(w);smsg('');closeMenu();toast('Server made: friends can join it from the menu')}
  catch(err){smsg('Could not create the server: '+(err.message||err))}});
 async function netJoin(w){
- const n={id:w.srv,pwh:w.pwh||'',seen:new Set(),pulled:0,ready:false,queue:[],chunks:new Set(),loadingCh:new Set(),pend:[],areaBusy:false,areaT:0,chan:null,sendT:0,pollT:0,live:false,owner:'',ff:false,isOwner:false,hurtT:new Map()};net=n;others.clear();
+ const n={id:w.srv,pwh:w.pwh||'',seen:new Set(),eids:new Set(),pulled:0,ready:false,queue:[],chunks:new Set(),loadingCh:new Set(),pend:[],areaBusy:false,areaT:0,chan:null,sendT:0,pollT:0,live:false,owner:'',ff:false,isOwner:false,hurtT:new Map()};net=n;others.clear();
  try{await sbc();netChan(n);netInfo(n);
   /* only load what's around you (the screen plus a little extra); more loads as you walk */
   joinShow(.04,'Connecting...','Joining '+w.name);
@@ -2921,16 +2955,20 @@ async function netLoadArea(n,onProg){if(n.areaBusy)return;
    done++;if(onProg)onProg(done/rowsList.length)}}
  catch(err){for(const m of miss)n.loadingCh.delete(m[2]);throw err}
  finally{n.areaBusy=false}}
-function netApply(seq,e){if(!net||net.seen.has(seq))return;
+function netApply(seq,e){if(!net||(seq!=null&&net.seen.has(seq)))return;
  if(e&&Number.isInteger(e.i)&&Number.isInteger(e.j)){const k=netChunkOf(e);
   if(net.loadingCh.has(k)){net.pend.push({s:seq,e});return}/* that part is loading right now: use it when it's done */
   if(!net.chunks.has(k))return}/* far away and not loaded: it's saved on the server and will load when you get near */
- net.seen.add(seq);
+ if(seq!=null)net.seen.add(seq);
+ if(e&&e.eid){if(net.eids.has(e.eid))return;net.eids.add(e.eid)}/* already got it straight from the player who made it */
  if(e&&typeof e.o==='string'&&Number.isInteger(e.i)&&Number.isInteger(e.j))try{applyEdit(e)}catch(err){}}
+let eidN=0;
 function netEdit(e){if(share)shareEdit(e);const n=net;if(!n)return;
+ /* less lag: everyone else gets the change straight away; saving it on the server happens at the same time (it carries an id, so nobody does it twice) */
+ e.eid=uid+'.'+(++eidN).toString(36);n.eids.add(e.eid);
+ try{n.chan&&n.chan.send({type:'broadcast',event:'edit',payload:{s:null,e}})}catch(err){}
  sb.rpc('fb_add_edit',{p_id:n.id,p_pw_hash:n.pwh,p_edit:e}).then(({data:seq,error})=>{if(error){toast('Server: '+error.message);if(net===n)netPull(n).catch(()=>{});return}
-  if(net!==n)return;n.seen.add(seq);
-  n.chan&&n.chan.send({type:'broadcast',event:'edit',payload:{s:seq,e}})})}
+  if(net!==n)return;n.seen.add(seq)})}
 function netTick(dt){shareTick(dt);const n=net;
  for(const [k,o] of others){if(performance.now()-o.last>15000){others.delete(k);continue}/* (they send at least once a second; a hidden tab can pause for a while) */
   smoothOther(o,dt);o.anim=o.m?o.anim+dt*8:0}
@@ -2959,10 +2997,12 @@ function onPos(q){if(!q||q.u===uid||!Number.isFinite(q.x)||!Number.isFinite(q.y)
  const lb=o.buf[o.buf.length-1];if(lb&&Math.hypot(q.x-lb.x,q.y-lb.y)>4)o.buf=[];/* they teleported (respawn): jump straight there */
  o.buf.push({t:now,x:q.x,y:q.y,z:q.z});if(o.buf.length>12)o.buf.shift();
  Object.assign(o,{h:q.h||0,d:q.d,m:q.m,sl:!!q.sl,n:String(q.n||'').slice(0,16),last:now})}
-const LAG_MS=160;/* draw other players this far in the past, so there are always two positions to slide between */
+const LAG_MS=110;/* draw other players this far in the past, so there are always two positions to slide between */
 function smoothOther(o,dt){const b=o.buf;if(!b||!b.length)return;const rt=performance.now()-LAG_MS;let a=b[0],c=null;
  for(let k=0;k<b.length;k++){if(b[k].t<=rt)a=b[k];else{c=b[k];break}}
- let x,y,z;if(c&&c!==a&&rt>=a.t){const f=(rt-a.t)/(c.t-a.t);x=a.x+(c.x-a.x)*f;y=a.y+(c.y-a.y)*f;z=a.z+(c.z-a.z)*f}else{const l=c||b[b.length-1];x=l.x;y=l.y;z=l.z}
+ let x,y,z;if(c&&c!==a&&rt>=a.t){const f=(rt-a.t)/(c.t-a.t);x=a.x+(c.x-a.x)*f;y=a.y+(c.y-a.y)*f;z=a.z+(c.z-a.z)*f}
+ else if(!c&&b.length>1){/* the next position is late: keep them moving the way they were going for a moment */const l=b[b.length-1],p=b[b.length-2],f=Math.min(.5,Math.max(0,(rt-l.t)/Math.max(30,l.t-p.t)));x=l.x+(l.x-p.x)*f;y=l.y+(l.y-p.y)*f;z=l.z}
+ else{const l=c||b[b.length-1];x=l.x;y=l.y;z=l.z}
  if(Math.hypot(x-o.x,y-o.y)>4){o.x=x;o.y=y;o.z=z}else{const f=Math.min(1,dt*20);o.x+=(x-o.x)*f;o.y+=(y-o.y)*f;o.z+=(z-o.z)*f}}
 /* send where you are: 10 times a second while something changes, once a second while you stand still (fewer messages = less lag) */
 function sendPos(st,chan,dt){st.skinT=(st.skinT||0)-dt;if(st.skinT<=0){st.skinT=5;try{chan.send({type:'broadcast',event:'skin',payload:{u:uid,s:mySkin}})}catch(e){}}
@@ -3318,7 +3358,10 @@ function biomeAt(i,j){if(TESTW)return 'Test world';const t=tile(i,j);
 const fmtTime=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return(h?h+'h ':'')+(h||m?m+'m ':'')+x+'s'};
 const MAT_NAME={icestone:'Ice stone',isofrost:'Isofrost',planks:'Planks',brick:'Brick',clay:'Clay',snow:'Snow',stone:'Stone',ice:'Ice',wood:'Wood',mvraw:'Mervanum ore',mv:'Mervanum block',coalore:'Coal ore',ironore:'Iron ore',iron:'Iron block'};
 /* Options: the info screen can stay on (remembered), and can show everything or just the basics */
-let infoOn=store.get('frostbound:info')==='on',infoBasic=store.get('frostbound:infomode')==='basic',fpsN=0,fpsT=0,fps=0,infoT=0;
+let infoOn=store.get('frostbound:info')==='on',infoBasic=store.get('frostbound:infomode')==='basic',fpsN=0,fpsT=0,fps=0,infoT=0,fpsOn=store.get('frostbound:fps')!=='off',workMs=0,workN=0,fpsMax=0,fpsShown='';
+/* the screen only shows as many frames as it refreshes (often 60), so "max" is how many frames a second the game could make: 1 second / the time one frame takes to work out */
+function fpsUI(){document.getElementById('fpsOpt').textContent='FPS counter: '+(fpsOn?'On':'Off');document.getElementById('fpsC').hidden=!fpsOn||!cur||menuOpen}
+document.getElementById('fpsOpt').addEventListener('click',()=>{fpsOn=!fpsOn;store.set('frostbound:fps',fpsOn?'on':'off');fpsUI()});
 function infoUI(){document.getElementById('infoOpt').textContent='Info screen (F3): '+(infoOn?'On':'Off');document.getElementById('infoMode').textContent='Info shows: '+(infoBasic?'Basics':'Everything')}
 function setInfo(on){infoOn=on;store.set('frostbound:info',on?'on':'off');document.getElementById('info').hidden=!on;infoUI();if(on)updInfo()}
 document.getElementById('infoOpt').addEventListener('click',()=>setInfo(!infoOn));
@@ -3336,17 +3379,18 @@ function updInfo(){if(!infoOn)return;document.getElementById('info').style.visib
   ['Time',String(hr).padStart(2,'0')+':'+String(mn).padStart(2,'0')+' ('+part+')'],['Day',String(cur.days||1)],['Played',fmtTime(cur.playT||0)],
   ['Weather',WX_NAME[wx]||'Clear'],['Health',(Math.round(hp*10)/10)+' / 10'],['Heat',(Math.round(th*10)/10)+' / 10'],
   ['Underground',UG!==null?'Yes':'No'],['Build height',String(buildOff)],['Penguins near',String(nearPens)],
-  ['World',cur.name],['Seed',String(cur.seed)],['Mode',mode],['FPS',String(fps)]];
- const BASIC=['Position','Height','Facing','Biome','Time','Day','Played'];
+  ['World',cur.name],['Seed',String(cur.seed)],['Mode',mode],['FPS',String(fps)+(fpsMax?' (max '+fpsMax+')':'')]];
+ const BASIC=['FPS','Position','Height','Facing','Biome','Time','Day','Played'];
  el.innerHTML=(infoBasic?rows.filter(r=>BASIC.includes(r[0])):rows).map(([a,b])=>'<tr><td>'+a+'</td><td>'+String(b).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')+'</td></tr>').join('')}
 addEventListener('keydown',e=>{if(e.key==='F3'||(keyAct(e.key.toLowerCase())==='info'&&!e.repeat&&!(e.target&&e.target.tagName==='INPUT')&&!menuOpen)){e.preventDefault();if(!e.repeat)setInfo(!infoOn)}});
 document.getElementById('infobtn').addEventListener('click',()=>{setInfo(!infoOn);cv.focus()});
-document.getElementById('info').hidden=!infoOn;infoUI();
-function infoTick(dt){fpsN++;fpsT+=dt;if(fpsT>=1){fps=Math.round(fpsN/fpsT);fpsN=0;fpsT=0}infoT-=dt;if(infoT<=0){infoT=.25;updInfo()}}
+document.getElementById('info').hidden=!infoOn;infoUI();fpsUI();
+function infoTick(dt){fpsN++;fpsT+=dt;if(fpsT>=.5){fps=Math.round(fpsN/fpsT);fpsN=0;fpsT=0;if(workN){fpsMax=Math.round(1000/Math.max(.25,workMs/workN));workMs=0;workN=0}
+  const c=document.getElementById('fpsC'),h=!fpsOn||!cur||menuOpen;if(c.hidden!==h)c.hidden=h;const txt=fps+' FPS <b>max '+fpsMax+'</b>';if(!h&&txt!==fpsShown){fpsShown=txt;c.innerHTML=txt}}infoT-=dt;if(infoT<=0){infoT=.25;updInfo()}}
 let heldShown=null;
 function heldTick(){if(!cur||menuOpen)return;const s=inv[HOT0+sel],id=ok(s)?s.id:'';const k=sel+':'+id;if(heldShown===null){heldShown=k;return}
  if(k!==heldShown){const same=heldShown.split(':')[0]===String(sel);heldShown=k;if(!(same&&!id))toast(id?ITEMS[id]||id:'Empty hand')}}/* (not when the thing you held just ran out) *//* when you pick another hotbar slot, its name shows */
-function loop(t){heldTick();infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur&&!joinLoad&&!dead){stats(dt)}sleepTick(dt);if(!menuOpen&&!invOpen&&!joinLoad&&(dead||sleeping||mapOpen))netTick(dt);/* still tell others where you are (and that you're asleep) */wmTick(Math.min(.05,lastDt||dt));if(!menuOpen&&!invOpen&&!joinLoad&&!dead&&!sleeping&&!mapOpen){update(dt);dropTick(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();{const pl_=!!cur&&!menuOpen&&!invOpen&&!dead&&!joinLoad&&!mapOpen;if(pl_!==playingCls){playingCls=pl_;document.body.classList.toggle('playing',pl_)}}requestAnimationFrame(loop)}
+function loop(t){const w0=performance.now();heldTick();infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur&&!joinLoad&&!dead){stats(dt)}sleepTick(dt);if(!menuOpen&&!invOpen&&!joinLoad&&(dead||sleeping||mapOpen))netTick(dt);/* still tell others where you are (and that you're asleep) */wmTick(Math.min(.05,lastDt||dt));if(!menuOpen&&!invOpen&&!joinLoad&&!dead&&!sleeping&&!mapOpen){update(dt);dropTick(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();{const pl_=!!cur&&!menuOpen&&!invOpen&&!dead&&!joinLoad&&!mapOpen;if(pl_!==playingCls){playingCls=pl_;document.body.classList.toggle('playing',pl_)}}workMs+=performance.now()-w0;workN++;requestAnimationFrame(loop)}
 let playingCls=false;
 requestAnimationFrame(loop);
 }
