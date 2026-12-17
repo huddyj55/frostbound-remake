@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.19)</title>
+<title>Frostbound (Version 1.00.20)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -261,7 +261,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.19</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.20</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -1532,7 +1532,7 @@ function draw(){
  ctx.setTransform(RS,0,0,RS,0,0);
  const night=Math.max(0,-Math.cos(dayT*Math.PI*2)),dusk=Math.max(0,1-Math.abs(Math.cos(dayT*Math.PI*2))*3);
  const ttl=!cur,aur=auroraAmt(ttl?.8:night,Math.min(.05,lastDt||.016));/* behind the title screen it's always a night with northern lights */
- cozyLight(ttl?.8:night,ttl?0:dusk,aur);
+ cozyLight(ttl?.8:night,ttl?0:dusk,aur);drawAurora(aur);
  drawBlizzard(Math.min(.033,lastDt));drawWeatherFx();
  document.getElementById('clock').textContent=bliz>.5?'Blizzard':night>.5?'Night':dusk>.3?(dayT<.5?'Dusk':'Dawn'):'Day';/* the sun sets on the way to dayT .5 (midnight) */
 }
@@ -2604,6 +2604,26 @@ const LC=document.createElement('canvas'),lx=LC.getContext('2d');
    no curtains in the sky: just their soft green and violet light rippling slowly across the snow (only light, in cozyLight).
    Which nights have them comes from the world (or server), so everyone on a server sees the same sky ---------- */
 let aurA=0;
+/* a faint hint of the curtains themselves near the top of the screen: smooth, blurry ribbons (drawn small, then
+   smoothly stretched) that fade out on the way down, so they never cover what you're doing */
+const AUR=document.createElement('canvas'),ax=AUR.getContext('2d');let aurImg=null;
+function drawAurora(a){if(a<=0)return;
+ const S=4,w=Math.ceil(W/S),h=Math.ceil(H*.42/S);if(AUR.width!==w||AUR.height!==h){AUR.width=w;AUR.height=h;aurImg=ax.createImageData(w,h)}
+ const d=aurImg.data;d.fill(0);const t=time;
+ const R=[[.55,.5,1,0],[.8,.4,.75,2.6]];/* where each ribbon's lower edge sits, how tall, how fast */
+ for(let x=0;x<w;x++){const u=x/w;
+  for(const [base,tall,sp,ph] of R){
+   const yb=h*(base+.12*Math.sin(u*4.3+t*.12*sp+ph)+.05*Math.sin(u*9.1-t*.17*sp+ph*2)),top=yb-h*tall;
+   const pulse=.5+.5*Math.sin(u*6.3+t*.35*sp+ph);if(pulse<.05)continue;
+   for(let y=Math.max(0,Math.floor(top));y<Math.min(h,Math.ceil(yb)+3);y++){
+    const f=(yb-y)/(yb-top);
+    let al=y>yb?Math.max(0,1-(y-yb)/3):Math.pow(1-f,2);
+    al*=pulse*Math.pow(1-y/h,.8);/* fades away toward the middle of the screen */
+    if(al<=.01)continue;
+    const o=(y*w+x)*4,A=al*255;if(A>d[o+3]){d[o]=Math.round(40+150*f*f);d[o+1]=Math.round(235-150*f);d[o+2]=Math.round(140+90*f);d[o+3]=A}}}}
+ ax.putImageData(aurImg,0,0);
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,a)*(cur?.38:.8);
+ ctx.drawImage(AUR,0,0,w*S,h*S);ctx.restore()}
 function auroraNight(){if(!cur)return true;const key=(weatherKey()||('w:'+(cur.id||cur.seed||'')))+':aurora:'+dayNum();let h=Math.floor(wHash(key)*4294967296);h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return (h>>>0)/4294967296<.34}/* mixed well, so about 1 night in 3, not in long runs */
 function auroraAmt(night,dt){const want=(!cur?1:auroraNight()?Math.max(0,(night-.35)/.65):0)*(1-Math.min(1,bliz*1.5))*(1-Math.min(1,fogA*1.2))*(UG!==null?0:1);
  aurA+=(want-aurA)*Math.min(1,dt*.6);if(aurA<.003)aurA=0;return aurA}
