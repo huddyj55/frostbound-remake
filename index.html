@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.11)</title>
+<title>Frostbound (Version 1.00.12)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
 <style>
@@ -106,7 +106,7 @@ canvas#c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:10
 #invwrap.open{display:flex}#invwrap{flex-direction:column;gap:6px}#store{image-rendering:pixelated}#store[hidden]{display:none}
 #inv{image-rendering:pixelated;cursor:pointer;touch-action:none}
 #craft{position:fixed;z-index:12;width:min(340px,94vw);background:rgba(11,23,38,.97);border:3px solid #070d14;box-shadow:0 0 0 3px #132b42,4px 4px 0 3px rgba(0,0,0,.45);padding:10px;display:flex;flex-direction:column;gap:6px;color:#f2f7fa}
-#craft[hidden]{display:none}#craft .csub{display:block;font-size:16px;line-height:22px;color:#c9e3ee}
+#craft[hidden]{display:none}#craft{overflow-y:auto;box-sizing:border-box}#craft .csub{display:block;font-size:16px;line-height:22px;color:#c9e3ee}
 #craft .crow{display:flex;align-items:center;gap:8px;background:#070d14;border:3px solid #132b42;padding:6px}
 #craft .crow canvas{width:32px;height:32px;image-rendering:pixelated;flex:none}#craft .crow>span{flex:1}
 #craft button{font:inherit;font-size:16px;line-height:24px;cursor:pointer;background:#a8dcee;color:#070d14;border:3px solid #070d14;padding:2px 10px;box-shadow:2px 2px 0 #070d14}
@@ -240,7 +240,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.11</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.12</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -1702,7 +1702,12 @@ function drawInv(){ictx.clearRect(0,0,200,190);ictx.imageSmoothingEnabled=false;
  const s=hq>=0?inv[hq]:null;
  if(ok(s)&&!held_&&invMouse&&invMouse.cx!=null&&document.getElementById('craft').hidden){invtip.textContent=ITEMS[s.id]+(s.n>1?' x'+s.n:'');invtip.style.display='inline-block';invtip.style.left=(invMouse.cx+14)+'px';invtip.style.top=(invMouse.cy+10)+'px'}
  else if(!storeMouse)invtip.style.display='none';drawStore()}
-function fitInv(){const extra=(typeof SSLOTS!=='undefined'&&SSLOTS.length)?stc.height+4:0,s=Math.max(1,Math.floor(Math.min(innerWidth*.94/200,innerHeight*.9/(190+extra))));icv.style.width=200*s+'px';icv.style.height=190*s+'px';if(extra){stc.style.width=200*s+'px';stc.style.height=stc.height*s+'px'}}
+const TOUCHUI=matchMedia('(pointer:coarse)').matches;
+/* the bag: on a computer as big as fits in whole steps; on a phone or tablet it fills the room above the hotbar */
+function fitInv(){const extra=(typeof SSLOTS!=='undefined'&&SSLOTS.length)?stc.height+4:0;
+ if(TOUCHUI){const hr=document.getElementById('hot').getBoundingClientRect(),bot=hr.height?Math.max(0,innerHeight-hr.top+6):0;invwrap.style.paddingBottom=bot+'px';invwrap.style.boxSizing='border-box';
+  const s=Math.max(1,Math.min(innerWidth*.98/200,(innerHeight-bot)*.96/(190+extra)));icv.style.width=200*s+'px';icv.style.height=190*s+'px';if(extra){stc.style.width=200*s+'px';stc.style.height=stc.height*s+'px'}return}
+ const s=Math.max(1,Math.floor(Math.min(innerWidth*.94/200,innerHeight*.9/(190+extra))));icv.style.width=200*s+'px';icv.style.height=190*s+'px';if(extra){stc.style.width=200*s+'px';stc.style.height=stc.height*s+'px'}}
 addEventListener('resize',fitInv);
 function openInv(){if(!cur||menuOpen)return;invOpen=true;for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;storePick();storeLayout();fitInv();invwrap.classList.add('open');drawInv()}
 function closeInv(){if(!invOpen)return;closeCraft();if(held_){give(held_.id,held_.n,true);held_=null}invOpen=false;invMouse=null;hotMouse=null;invwrap.classList.remove('open');invtip.style.display='none';storeC=storeF=null;storeMouse=null;stc.hidden=true;SSLOTS=[];SPANEL=[];saveProgress();cv.focus()}
@@ -1731,9 +1736,12 @@ function openCraft(q,cx,cy){craftSlot=q;invtip.style.display='none';const id=inv
   row.querySelector('b').textContent=ITEMS[R.out];row.querySelector('.csub').textContent='needs '+R.n+' '+R.what+alsoTxt(R)+(R.fire?', next to a campfire':R.furnace?', next to a furnace':R.heat?', next to a campfire or furnace':'')+' (you have '+have+')'+(fireOk?'':R.furnace?'. Go stand by a furnace':R.heat?'. Go stand by a fire or furnace':'. Go stand by a fire');
   const go=row.querySelector('button');go.disabled=!canMake(id,R);go.addEventListener('click',()=>makeIt(id,R));rows.appendChild(row)});
  document.getElementById('craftMove').textContent='Pick up '+(RS_[0]?RS_[0].what:ITEMS[id]);
- craftXY=[cx,cy];box.hidden=false;const w=box.offsetWidth,h=box.offsetHeight;box.style.left=Math.max(6,Math.min(innerWidth-w-6,cx+12))+'px';
+ craftXY=[cx,cy];box.hidden=false;
+ /* it stays clear of the hotbar at the bottom of the screen (which is drawn on top), scrolling if it's too tall for the room above it */
+ const hr=document.getElementById('hot').getBoundingClientRect(),floor=hr.height?hr.top-6:innerHeight-6;box.style.maxHeight=Math.max(120,floor-6)+'px';
+ const w=box.offsetWidth,h=box.offsetHeight;box.style.left=Math.max(6,Math.min(innerWidth-w-6,cx+12))+'px';
  /* opens below the slot, or above it when there isn't room underneath */
- let top=cy-20;if(top+h>innerHeight-6)top=cy-h-8;box.style.top=Math.max(6,Math.min(innerHeight-h-6,top))+'px'}
+ let top=cy-20;if(top+h>floor)top=cy-h-8;box.style.top=Math.max(6,Math.min(floor-h,top))+'px'}
 let craftXY=[0,0];
 const nearOk=R=>(!R.fire||nearFire())&&(!R.furnace||nearFurnace())&&(!R.heat||nearFire()||nearFurnace());
 const canMake=(id,R)=>count(id)>=R.n&&(R.also||[]).every(a=>count(a.id)>=a.n)&&nearOk(R);
