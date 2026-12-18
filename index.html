@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.23)</title>
+<title>Frostbound (Version 1.00.24)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -264,7 +264,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.23</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.24</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -3698,14 +3698,14 @@ function updInfo(){if(!infoOn)return;document.getElementById('info').style.visib
   ['Time',String(hr).padStart(2,'0')+':'+String(mn).padStart(2,'0')+' ('+part+')'],['Day',String(cur.days||1)],['Played',fmtTime(cur.playT||0)],
   ['Weather',WX_NAME[wx]||'Clear'],['Health',(Math.round(hp*10)/10)+' / 10'],['Heat',(Math.round(th*10)/10)+' / 10'],
   ['Underground',UG!==null?'Yes':'No'],['Build height',String(buildOff)],['Penguins near',String(nearPens)],
-  ['World',cur.name],['Seed',String(cur.seed)],['Mode',mode],['FPS',String(fps)+(fpsMax?' (max '+fpsMax+')':'')]];
+  ['World',cur.name],['Seed',String(cur.seed)],['Mode',mode],['FPS',String(fps)]];
  const BASIC=['FPS','Position','Height','Facing','Biome','Time','Day','Played'];
  el.innerHTML=(infoBasic?rows.filter(r=>BASIC.includes(r[0])):rows).map(([a,b])=>'<tr><td>'+a+'</td><td>'+String(b).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')+'</td></tr>').join('')}
 addEventListener('keydown',e=>{if(e.key==='F3'||(keyAct(e.key.toLowerCase())==='info'&&!e.repeat&&!(e.target&&e.target.tagName==='INPUT')&&!menuOpen)){e.preventDefault();if(!e.repeat)setInfo(!infoOn)}});
 document.getElementById('infobtn').addEventListener('click',()=>{setInfo(!infoOn);cv.focus()});
 document.getElementById('info').hidden=!infoOn;infoUI();fpsUI();
 function infoTick(dt){achPopTick(dt);fpsN++;fpsT+=dt;if(fpsT>=.5){fps=Math.round(fpsN/fpsT);fpsN=0;fpsT=0;gfxWatch(fps);if(workN){fpsMax=Math.round(1000/Math.max(.25,workMs/workN));workMs=0;workN=0}
-  const c=document.getElementById('fpsC'),h=!fpsOn||!cur||menuOpen;if(c.hidden!==h)c.hidden=h;const txt=fps+' FPS <b>max '+fpsMax+'</b>';if(!h&&txt!==fpsShown){fpsShown=txt;c.innerHTML=txt}}infoT-=dt;if(infoT<=0){infoT=.25;updInfo()}}
+  const c=document.getElementById('fpsC'),h=!fpsOn||!cur||menuOpen;if(c.hidden!==h)c.hidden=h;const txt=fps+' FPS';/* just the speed the game is running at right now */if(!h&&txt!==fpsShown){fpsShown=txt;c.innerHTML=txt}}infoT-=dt;if(infoT<=0){infoT=.25;updInfo()}}
 let heldShown=null;
 function heldTick(){if(!cur||menuOpen)return;const s=inv[HOT0+sel],id=ok(s)?s.id:'';const k=sel+':'+id;if(heldShown===null){heldShown=k;return}
  if(k!==heldShown){const same=heldShown.split(':')[0]===String(sel);heldShown=k;if(!(same&&!id))toast(id?ITEMS[id]||id:'Empty hand')}}/* (not when the thing you held just ran out) *//* when you pick another hotbar slot, its name shows */
