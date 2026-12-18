@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.28)</title>
+<title>Frostbound (Version 1.00.29)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -264,7 +264,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.28</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.29</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -1474,10 +1474,10 @@ let coverT=0;/* how long you've been hidden: the fade waits a moment so it doesn
    than the screen, and each frame that picture is copied in one go. Only the small patches around things that move (you, animals,
    fires, furnaces, carts, the block you point at) are drawn again, with everything there in the right order, so they still go behind and
    in front of things exactly as before. When you walk near the edge of the saved picture a new one is drawn a little each frame ---------- */
-const WC_M=160;let WC=null,WB=null,WC_OLD=null,WC_ALL=false,WC_RE=false;/* WC_RE: drawing a still thing again on top of itself: its see-through shadow is already there */const WC_DIRTY=[];
+let WC=null,WC_ALL=false,WC_RE=false;/* WC: the chunks on the screen this frame and how tall and deep their columns go *//* WC_RE: drawing a still thing again on top of itself: its see-through shadow is already there */const WC_DIRTY=[];
 const wcStatic=t=>t===0||t===1||t===8||t===10||t===12||t===13;
 function wcArt(){return tcArtReady()&&!!TEX.tree&&BEDIMG.complete&&BEDIMGF.complete&&CHESTIMG.complete&&RAILIMG.complete&&RAILIMG1.complete&&RAILN0.complete&&RAILN1.complete}
-const wcKey=()=>UG+'|'+RS+'|'+W+'|'+H+'|'+(cur?cur.id:'');
+const wcKey=()=>UG+'|'+RS+'|'+(cur?cur.id:'');
 const bxHit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
 const bxJoin=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];
 function colBox(i,j){const t=tile(i,j),vl=layersAt(i,j),lo=vl.length?vl[0]:t.l-1,X=(i-j)*16,Y=(i+j)*8;return[X-17,Y-t.l*K-2,X+17,Y-lo*K+16+K+2]}
@@ -1512,25 +1512,40 @@ function wcItems(B){let hi=0,lo=0;const out=[],u0=Math.floor((B[0]-18)/16),u1=Ma
 function wcDrawStatic(it){const ty=it[1],i=it[2],j=it[3],X=it[4],Y=it[5];ctx.globalAlpha=1;
  if(ty===0)drawTile(i,j,X,Y);else if(ty===1)drawObj(it[6],i,j,X,Y-tile(i,j).l*K);else if(ty===8)drawChest(i,j,X,Y);else if(ty===10)drawBed(i,j,X,Y);else if(ty===12)drawRail(i,j,X,Y);else if(ty===13)drawRail(i,j,X,Y,true)}
 function wcPaint(C,list,a,b){const s=ctx;ctx=C.g;TC_ON=true;fadeBelow=null;try{for(let n=a;n<b;n++)wcDrawStatic(list[n])}finally{ctx=s;TC_ON=false;C.g.globalAlpha=1}}
-let WC_SPARE=null;/* the last picture that's no longer needed: its memory is reused for the next one */
-function wcNew(ox,oy){const x0=-ox-WC_M,y0=-oy-WC_M,w=W+WC_M*2,h=H+WC_M*2,c=WC_SPARE&&WC_SPARE.width===w*RS&&WC_SPARE.height===h*RS?WC_SPARE:document.createElement('canvas');WC_SPARE=null;if(c.width!==w*RS)c.width=w*RS;if(c.height!==h*RS)c.height=h*RS;
- const g=c.getContext('2d',{alpha:false});g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle=UG!==null?'#0d1218':'#99d9ea';g.fillRect(0,0,c.width,c.height);g.setTransform(RS,0,0,RS,-x0*RS,-y0*RS);g.imageSmoothingEnabled=false;const list=wcItems([x0,y0,x0+w,y0+h]);return{c,g,x0,y0,w,h,key:wcKey(),list,n:0,hi:list.hi,lo:list.lo}}
+/* ---------- chunks: the still world is saved in square pieces (chunks) 256 world pixels across. Only the chunks on the screen are
+   copied each frame. The ring of chunks just off the screen is drawn a little at a time in the background, so walking never waits;
+   chunks far away are thrown away (their memory is reused). Digging or building redraws just that spot of the chunks it touches ---------- */
+const CH=256;let CK=null,CK_OLD=null;const CK_SPARE=[];
+function chReset(C){const g=C.g;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle=UG!==null?'#0d1218':'#99d9ea';g.fillRect(0,0,C.c.width,C.c.height);
+ g.setTransform(RS,0,0,RS,-C.x0*RS,-C.y0*RS);g.imageSmoothingEnabled=false;C.list=wcItems([C.x0,C.y0,C.x0+CH,C.y0+CH]);C.n=0;C.hi=C.list.hi;C.lo=C.list.lo}
+function chMake(cx,cy){const n=CH*RS,c=CK_SPARE.pop()||document.createElement('canvas');if(c.width!==n)c.width=n;if(c.height!==n)c.height=n;
+ const C={c,g:c.getContext('2d',{alpha:false}),x0:cx*CH,y0:cy*CH,n:0,list:[],hi:0,lo:0};chReset(C);return C}
 function wcStep(C,ms){const t0=performance.now();while(C.n<C.list.length){const e=Math.min(C.list.length,C.n+40);wcPaint(C,C.list,C.n,e);C.n=e;if(performance.now()-t0>ms)break}return C.n>=C.list.length}
-const wcHas=(C,ox,oy,m)=>C&&-ox>=C.x0+m&&-oy>=C.y0+m&&-ox+W<=C.x0+C.w-m&&-oy+H<=C.y0+C.h-m;
-/* a square was dug or built on: just that patch of the saved picture is drawn again */
-function wcEditBox(i,j){if(!WC&&!WB)return null;let b=null;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const x=colBox(i+a,j+c);b=b?bxJoin(b,x):x}b[1]-=24+2*K;b[0]-=26;b[2]+=26;b[3]+=26;return b}
-function wcDirty(b0,i,j){if(!WC&&!WB)return;const b1=wcEditBox(i,j);const b=b0?bxJoin(b0,b1):b1;if(b)WC_DIRTY.push(b)}
+/* a square was dug or built on: just that patch of the chunks is drawn again */
+function wcEditBox(i,j){if(!CK)return null;let b=null;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const x=colBox(i+a,j+c);b=b?bxJoin(b,x):x}b[1]-=24+2*K;b[0]-=26;b[2]+=26;b[3]+=26;return b}
+function wcDirty(b0,i,j){if(!CK)return;const b1=wcEditBox(i,j);const b=b0?bxJoin(b0,b1):b1;if(b)WC_DIRTY.push(b)}
 function wcFix(C,B){const g=C.g;g.save();g.beginPath();g.rect(B[0],B[1],B[2]-B[0],B[3]-B[1]);g.clip();g.fillStyle=UG!==null?'#0d1218':'#99d9ea';g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);const L=wcItems(B);wcPaint(C,L,0,L.length);g.restore();C.hi=Math.max(C.hi,L.hi);C.lo=Math.min(C.lo,L.lo)}
-/* get the saved picture ready for this frame; false: draw the world the old way this frame */
-function wcReady(ox,oy){if(WC_OFF||!wcArt()){WC=WB=WC_OLD=null;return false}
- const key=wcKey();if(WC_ALL){WC=WB=WC_OLD=null;WC_ALL=false}
- if(WC&&WC.key!==key){/* going into or out of a tunnel: keep the other picture, to swap straight back */const o=WC;WC=WC_OLD&&WC_OLD.key===key?WC_OLD:null;WC_OLD=o;WB=null}if(WB&&WB.key!==key)WB=null;
- if(WC_DIRTY.length){for(const C of [WC,WC_OLD])if(C)for(const b of WC_DIRTY)if(bxHit(b,[C.x0,C.y0,C.x0+C.w,C.y0+C.h])){if(C===WC)wcFix(C,b);else{const k0=UG;UG=C.key.split('|')[0]==='null'?null:+C.key.split('|')[0];try{wcFix(C,b)}finally{UG=k0}}}if(WB){WB=null}WC_DIRTY.length=0}
- if(!wcHas(WC,ox,oy,0)){/* off the edge of the saved picture: use the one being drawn if it covers the screen, else draw one now */
-  if(WB&&wcHas(WB,ox,oy,0)){wcStep(WB,1e9);if(WC)WC_SPARE=WC.c;WC=WB;WB=null}else{if(WC)WC_SPARE=WC.c;WC=wcNew(ox,oy);wcStep(WC,1e9);WB=null}}
- else if(!WB&&!wcHas(WC,ox,oy,WC_M/3))WB=wcNew(ox,oy);
- if(WB&&wcStep(WB,4)){if(wcHas(WB,ox,oy,0)){if(WC)WC_SPARE=WC.c;WC=WB}WB=null}
- return true}
+const chFree=C=>{if(CK_SPARE.length<8)CK_SPARE.push(C.c)};
+/* get the chunks ready for this frame; false: draw the world the old way this frame */
+function wcReady(ox,oy){if(WC_OFF||!wcArt()){CK=CK_OLD=WC=null;return false}
+ const key=wcKey();if(WC_ALL){CK=CK_OLD=null;WC_ALL=false}
+ if(CK&&CK.key!==key){/* going into or out of a tunnel: keep the other set of chunks, to swap straight back */const o=CK;CK=CK_OLD&&CK_OLD.key===key?CK_OLD:null;CK_OLD=o}
+ if(!CK)CK={key,map:new Map()};
+ if(WC_DIRTY.length){for(const S of [CK,CK_OLD])if(S){const ug=S.key.split('|')[0],k0=UG;UG=ug==='null'?null:+ug;
+   try{for(const C of S.map.values()){const r=[C.x0,C.y0,C.x0+CH,C.y0+CH];for(const b of WC_DIRTY){if(!bxHit(b,r))continue;
+    if(C.n<C.list.length)chReset(C);else wcFix(C,[Math.max(b[0],r[0]),Math.max(b[1],r[1]),Math.min(b[2],r[2]),Math.min(b[3],r[3])])}}}finally{UG=k0}}
+  WC_DIRTY.length=0}
+ const cx0=Math.floor(-ox/CH),cy0=Math.floor(-oy/CH),cx1=Math.floor((-ox+W-1)/CH),cy1=Math.floor((-oy+H-1)/CH),vis=[];let hi=0,lo=0;
+ for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){const k=cx+','+cy;let C=CK.map.get(k);if(!C){C=chMake(cx,cy);CK.map.set(k,C)}
+  if(C.n<C.list.length)wcStep(C,1e9);/* on the screen: must be finished now */vis.push(C);hi=Math.max(hi,C.hi);lo=Math.min(lo,C.lo)}
+ /* the ring just off the screen, a little each frame */
+ const t0=performance.now();
+ ring:for(let cy=cy0-1;cy<=cy1+1;cy++)for(let cx=cx0-1;cx<=cx1+1;cx++){if(cy>=cy0&&cy<=cy1&&cx>=cx0&&cx<=cx1)continue;if(performance.now()-t0>3)break ring;
+  const k=cx+','+cy;let C=CK.map.get(k);if(!C){C=chMake(cx,cy);CK.map.set(k,C)}if(C.n<C.list.length)wcStep(C,3)}
+ /* far away chunks are let go */
+ for(const S of [CK,CK_OLD])if(S)for(const [k,C] of S.map){const cx=C.x0/CH,cy=C.y0/CH;if(cx<cx0-2||cx>cx1+2||cy<cy0-2||cy>cy1+2){S.map.delete(k);chFree(C)}}
+ WC={hi,lo,vis};return true}
+function wcBlit(ox,oy){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;for(const C of WC.vis)ctx.drawImage(C.c,(C.x0+ox)*RS,(C.y0+oy)*RS);ctx.restore()}
 function draw(){
  ctx.setTransform(RS,0,0,RS,0,0);ctx.imageSmoothingEnabled=false;/* (the background is filled later, only when the saved world picture isn't used) */
  const P=scr(pl.x,pl.y),pz=pl.z*K;let ox=Math.round(W/2-P.x),oy=Math.round(H/2+10-(P.y-pz));
@@ -1619,7 +1634,7 @@ function draw(){
    const bob=pl.moving?-Math.abs(Math.sin(pl.anim*Math.PI/2))*1.2:0,img=sprite(pl.dir==='left'?'right':pl.dir,pl.moving?CYCLE[Math.floor(pl.anim)%4]:0);
    ctx.save();ctx.translate(Math.round(P.x),Math.round(py+bob));if(pl.dir==='left')ctx.scale(-1,1);ctx.drawImage(img,-5,-14);drawTool();ctx.restore()}};
  /* the saved picture of the still world, then only the patches around moving things drawn again */
- if(regs){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='copy';ctx.drawImage(WC.c,(WC.x0+ox)*RS,(WC.y0+oy)*RS);ctx.restore();/* (copy: it covers the whole screen, nothing to blend) */
+ if(regs){wcBlit(ox,oy);/* the chunks on the screen */
   const bg=UG!==null?'#0d1218':'#99d9ea';
   const hookT=it=>it[1]===0&&((hov&&!hov.tree&&hov.i===it[2]&&hov.j===it[3])||(curBT&&curBT.i===it[2]&&curBT.j===it[3])||(mine&&mine.h&&!mine.h.tree&&mine.h.i===it[2]&&mine.h.j===it[3]));
   for(const R of regs){const inR=[];let kmin=1e9,full=false;
@@ -3710,16 +3725,16 @@ let lastWork=0,infoOn=store.get('frostbound:info')==='on',infoBasic=store.get('f
 function fpsUI(){document.getElementById('fpsOpt').textContent='FPS counter: '+(fpsOn?'On':'Off');document.getElementById('fpsC').hidden=!fpsOn||!cur||menuOpen}
 document.getElementById('fpsOpt').addEventListener('click',()=>{fpsOn=!fpsOn;store.set('frostbound:fps',fpsOn?'on':'off');fpsUI()});
 /* Graphics: Auto (sharp, but switches itself to Fast if the game runs slowly), Sharp (block edges drawn at twice the detail), Fast (a quarter of the pixels to draw: the most frames per second) */
-/* Graphics. Sharp: everything at its best. Fast: half the pixels and simple lighting. Auto: starts sharp and, if the game runs under 60 FPS,
+/* Graphics. Sharp: everything at its best (cozy lighting). Fast: half the pixels and simple lighting. Auto: simple lighting, sharp pixels and, if the game runs under 60 FPS,
    tries the different ways of drawing on THIS computer for a couple of seconds each and keeps whichever runs fastest
    (computers differ a lot: what's fast on one can be slow on another). Its choice is remembered */
 const GFX_NAME={auto:'Auto',sharp:'Sharp',fast:'Fast'};let gfxLowT=0,gfxTry=null;
-const TUNES=[{},{rs:1},{rs:1,lite:1},{rs:1,lite:1,off:1},{rs:1,off:1},{lite:1}];
-try{if(localStorage.getItem('frostbound:gfxv')!=='26'){localStorage.setItem('frostbound:gfxv','26');localStorage.setItem('frostbound:gfx','auto');localStorage.setItem('frostbound:tune','0');GFX='auto'}}catch(e){}/* (once, after the graphics changes: back to Auto so it finds the best for this computer) */
+const TUNES=[{lite:1},{rs:1,lite:1},{rs:1,lite:1,off:1},{lite:1,off:1}];/* Auto always uses the cheap lighting; Sharp has the cozy lighting */
+try{if(localStorage.getItem('frostbound:gfxv')!=='29'){localStorage.setItem('frostbound:gfxv','29');localStorage.setItem('frostbound:gfx','auto');localStorage.setItem('frostbound:tune','0');GFX='auto'}}catch(e){}/* (once, after the graphics changes: back to Auto so it finds the best for this computer) */
 let tuneI=(()=>{try{const v=+localStorage.getItem('frostbound:tune');return v>0&&v<TUNES.length?v:0}catch(e){return 0}})();
 function gfxApply(){const t=GFX==='auto'?TUNES[gfxTry?gfxTry.order[gfxTry.k]:tuneI]:GFX==='fast'?{rs:1,lite:1}:{};
  rsAuto=t.rs||2;LITE=!!t.lite;WC_OFF=!!t.off;if(LITE&&AUR.style.display!=='none')AUR.style.display='none';fit()}
-function gfxUI(){document.getElementById('gfxOpt').textContent='Graphics: '+GFX_NAME[GFX]+(GFX==='auto'?(gfxTry?' (testing...)':tuneI?' (fast now)':' (sharp now)'):'')}
+function gfxUI(){document.getElementById('gfxOpt').textContent='Graphics: '+GFX_NAME[GFX]+(GFX==='auto'?(gfxTry?' (testing...)':TUNES[tuneI].rs===1?' (fast now)':' (sharp now)'):'')}
 document.getElementById('gfxOpt').addEventListener('click',()=>{GFX=GFX==='auto'?'fast':GFX==='fast'?'sharp':'auto';gfxLowT=0;gfxTry=null;tuneI=0;store.set('frostbound:tune','0');store.set('frostbound:gfx',GFX);gfxApply();gfxUI()});
 function gfxWatch(fps){if(GFX!=='auto'||!cur||menuOpen||invOpen||document.hidden||mapOpen){gfxLowT=0;if(gfxTry){gfxTry.n=0;gfxTry.sum=0}return}
  if(gfxTry){const T=gfxTry;T.skip>0?T.skip--:(T.sum+=fps,T.n++);if(T.n<4)return;/* half a second to settle, then 2 seconds measured */
@@ -3747,7 +3762,7 @@ function updInfo(){if(!infoOn)return;document.getElementById('info').style.visib
  const look=hov?(hov.tree?'Tree':(MAT_NAME[matOf(hov.i,hov.j,hov.L)]||'Snow')+' at '+hov.i+', '+hov.j+', height '+hov.L):'Nothing';
  const nearPens=pens.filter(p=>Math.hypot(p.x-pl.x,p.y-pl.y)<12).length;
  const mode=share?(share.role==='host'?'Hosting (code '+share.code+')':'Joined a friend'):cur.srv?'Server':CREATIVE?'Creative':'Singleplayer';
- const rows=[['Speed',fps+' FPS, game work '+(lastWork?lastWork.toFixed(1):'?')+' ms a frame'],['Drawing',(RS===2?'sharp':'half pixels')+(LITE?', simple light':', cozy light')+(WC_OFF?', no saved picture':WC?', saved picture':'')+', '+cv.width+'x'+cv.height+(gfxTry?' (testing)':'')],['Graphics card',gpuName()],['Position','X '+pl.x.toFixed(1)+'  Y '+pl.y.toFixed(1)+(EARTH?(()=>{const [a,o]=earthLL(pl.x,pl.y);return '  ('+Math.abs(a).toFixed(1)+(a>=0?'N':'S')+' '+Math.abs(o).toFixed(1)+(o>=0?'E':'W')+')'})():'')],['Height',String(z)+(z<t.base?' ('+(t.base-z)+' below the surface)':'')],['Facing',{up:'North',down:'South',left:'West',right:'East'}[pl.dir]||'South'],
+ const rows=[['Speed',fps+' FPS, game work '+(lastWork?lastWork.toFixed(1):'?')+' ms a frame'],['Drawing',(RS===2?'sharp':'half pixels')+(LITE?', simple light':', cozy light')+(WC_OFF?', no chunks':WC?', '+WC.vis.length+' chunks':'')+', '+cv.width+'x'+cv.height+(gfxTry?' (testing)':'')],['Graphics card',gpuName()],['Position','X '+pl.x.toFixed(1)+'  Y '+pl.y.toFixed(1)+(EARTH?(()=>{const [a,o]=earthLL(pl.x,pl.y);return '  ('+Math.abs(a).toFixed(1)+(a>=0?'N':'S')+' '+Math.abs(o).toFixed(1)+(o>=0?'E':'W')+')'})():'')],['Height',String(z)+(z<t.base?' ('+(t.base-z)+' below the surface)':'')],['Facing',{up:'North',down:'South',left:'West',right:'East'}[pl.dir]||'South'],
   ['Biome',biomeAt(i,j)],['Standing on',um],['Looking at',look],
   ['Time',String(hr).padStart(2,'0')+':'+String(mn).padStart(2,'0')+' ('+part+')'],['Day',String(cur.days||1)],['Played',fmtTime(cur.playT||0)],
   ['Weather',WX_NAME[wx]||'Clear'],['Health',(Math.round(hp*10)/10)+' / 10'],['Heat',(Math.round(th*10)/10)+' / 10'],
