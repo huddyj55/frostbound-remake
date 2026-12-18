@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.24)</title>
+<title>Frostbound (Version 1.00.25)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -264,7 +264,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.24</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.25</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -1474,7 +1474,7 @@ let coverT=0;/* how long you've been hidden: the fade waits a moment so it doesn
    than the screen, and each frame that picture is copied in one go. Only the small patches around things that move (you, animals,
    fires, furnaces, carts, the block you point at) are drawn again, with everything there in the right order, so they still go behind and
    in front of things exactly as before. When you walk near the edge of the saved picture a new one is drawn a little each frame ---------- */
-const WC_M=192;let WC=null,WB=null,WC_ALL=false,WC_RE=false;/* WC_RE: drawing a still thing again on top of itself: its see-through shadow is already there */const WC_DIRTY=[];
+const WC_M=192;let WC=null,WB=null,WC_OLD=null,WC_ALL=false,WC_RE=false;/* WC_RE: drawing a still thing again on top of itself: its see-through shadow is already there */const WC_DIRTY=[];
 const wcStatic=t=>t===0||t===1||t===8||t===10||t===12||t===13;
 function wcArt(){return tcArtReady()&&!!TEX.tree&&BEDIMG.complete&&BEDIMGF.complete&&CHESTIMG.complete&&RAILIMG.complete&&RAILIMG1.complete&&RAILN0.complete&&RAILN1.complete}
 const wcKey=()=>UG+'|'+RS+'|'+W+'|'+H+'|'+(cur?cur.id:'');
@@ -1501,29 +1501,30 @@ function itemBox(it){const ty=it[1];
  if(ty===12||ty===13)return[X-42,Yt-22,X+42,Yt+42];
  return[X-26,Yt-24,X+26,Yt+28]}
 /* the still things of every square that could reach into a box, in drawing order */
-function wcItems(B){const out=[],u0=Math.floor((B[0]-18)/16),u1=Math.ceil((B[2]+18)/16),v0=Math.floor((B[1]-30-(DIG_DEPTH+12)*K)/8),v1=Math.ceil((B[3]+(BUILD_TOP+30)*K+60)/8);
+function wcItems(B){let hi=0,lo=0;const out=[],u0=Math.floor((B[0]-18)/16),u1=Math.ceil((B[2]+18)/16),v0=Math.floor((B[1]-30-(DIG_DEPTH+12)*K)/8),v1=Math.ceil((B[3]+(BUILD_TOP+30)*K+60)/8);
  for(let v=v0;v<=v1;v++)for(let u=u0;u<=u1;u++){if((u+v)&1)continue;const i=(u+v)/2,j=(v-u)/2,X=u*16,Y=v*8,k=i+','+j;
-  const it=[i+j,0,i,j,X,Y];if(bxHit(colBox(i,j),B))out.push(it);
+  const it=[i+j,0,i,j,X,Y];if(bxHit(colBox(i,j),B)){out.push(it);const t=tile(i,j),vl=layersAt(i,j),l0=vl.length?vl[0]:t.l-1;if(t.l>hi)hi=t.l;if(l0<lo)lo=l0}
   const o=objAt(i,j);if(o){const t=[i+j+.999,1,i,j,X,Y,o];if(bxHit(itemBox(t),B))out.push(t)}
   if(chests.has(k)){const t=[i+j+.997,8,i,j,X,Y];if(bxHit(itemBox(t),B))out.push(t)}
   if(beds.has(k)){const t=[i+j+.997,10,i,j,X,Y];if(bxHit(itemBox(t),B))out.push(t)}
   if(rails.size&&rails.has(k)){const t=[i+j+.02,12,i,j,X,Y];if(bxHit(itemBox(t),B)){out.push(t);out.push([i+j+1.01,13,i,j,X,Y])}}}
- out.sort((a,b)=>a[0]-b[0]);return out}
+ out.sort((a,b)=>a[0]-b[0]);out.hi=hi;out.lo=lo;return out}/* hi, lo: the tallest column and deepest visible layer there */
 function wcDrawStatic(it){const ty=it[1],i=it[2],j=it[3],X=it[4],Y=it[5];ctx.globalAlpha=1;
  if(ty===0)drawTile(i,j,X,Y);else if(ty===1)drawObj(it[6],i,j,X,Y-tile(i,j).l*K);else if(ty===8)drawChest(i,j,X,Y);else if(ty===10)drawBed(i,j,X,Y);else if(ty===12)drawRail(i,j,X,Y);else if(ty===13)drawRail(i,j,X,Y,true)}
 function wcPaint(C,list,a,b){const s=ctx;ctx=C.g;TC_ON=true;fadeBelow=null;try{for(let n=a;n<b;n++)wcDrawStatic(list[n])}finally{ctx=s;TC_ON=false;C.g.globalAlpha=1}}
 function wcNew(ox,oy){const x0=-ox-WC_M,y0=-oy-WC_M,w=W+WC_M*2,h=H+WC_M*2,c=document.createElement('canvas');c.width=w*RS;c.height=h*RS;
- const g=c.getContext('2d',{alpha:false});g.fillStyle=UG!==null?'#0d1218':'#99d9ea';g.fillRect(0,0,c.width,c.height);g.setTransform(RS,0,0,RS,-x0*RS,-y0*RS);g.imageSmoothingEnabled=false;return{c,g,x0,y0,w,h,key:wcKey(),list:wcItems([x0,y0,x0+w,y0+h]),n:0}}
+ const g=c.getContext('2d',{alpha:false});g.fillStyle=UG!==null?'#0d1218':'#99d9ea';g.fillRect(0,0,c.width,c.height);g.setTransform(RS,0,0,RS,-x0*RS,-y0*RS);g.imageSmoothingEnabled=false;const list=wcItems([x0,y0,x0+w,y0+h]);return{c,g,x0,y0,w,h,key:wcKey(),list,n:0,hi:list.hi,lo:list.lo}}
 function wcStep(C,ms){const t0=performance.now();while(C.n<C.list.length){const e=Math.min(C.list.length,C.n+40);wcPaint(C,C.list,C.n,e);C.n=e;if(performance.now()-t0>ms)break}return C.n>=C.list.length}
 const wcHas=(C,ox,oy,m)=>C&&-ox>=C.x0+m&&-oy>=C.y0+m&&-ox+W<=C.x0+C.w-m&&-oy+H<=C.y0+C.h-m;
 /* a square was dug or built on: just that patch of the saved picture is drawn again */
 function wcEditBox(i,j){if(!WC&&!WB)return null;let b=null;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const x=colBox(i+a,j+c);b=b?bxJoin(b,x):x}b[1]-=24+2*K;b[0]-=26;b[2]+=26;b[3]+=26;return b}
 function wcDirty(b0,i,j){if(!WC&&!WB)return;const b1=wcEditBox(i,j);const b=b0?bxJoin(b0,b1):b1;if(b)WC_DIRTY.push(b)}
-function wcFix(C,B){const g=C.g;g.save();g.beginPath();g.rect(B[0],B[1],B[2]-B[0],B[3]-B[1]);g.clip();g.fillStyle=UG!==null?'#0d1218':'#99d9ea';g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);const L=wcItems(B);wcPaint(C,L,0,L.length);g.restore()}
+function wcFix(C,B){const g=C.g;g.save();g.beginPath();g.rect(B[0],B[1],B[2]-B[0],B[3]-B[1]);g.clip();g.fillStyle=UG!==null?'#0d1218':'#99d9ea';g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);const L=wcItems(B);wcPaint(C,L,0,L.length);g.restore();C.hi=Math.max(C.hi,L.hi);C.lo=Math.min(C.lo,L.lo)}
 /* get the saved picture ready for this frame; false: draw the world the old way this frame */
 function wcReady(ox,oy){if(!wcArt()){WC=WB=null;return false}
- const key=wcKey();if(WC_ALL||(WC&&WC.key!==key)){WC=null;WB=null;WC_ALL=false}if(WB&&WB.key!==key)WB=null;
- if(WC_DIRTY.length){if(WC)for(const b of WC_DIRTY)if(bxHit(b,[WC.x0,WC.y0,WC.x0+WC.w,WC.y0+WC.h]))wcFix(WC,b);if(WB){WB=null}WC_DIRTY.length=0}
+ const key=wcKey();if(WC_ALL){WC=WB=WC_OLD=null;WC_ALL=false}
+ if(WC&&WC.key!==key){/* going into or out of a tunnel: keep the other picture, to swap straight back */const o=WC;WC=WC_OLD&&WC_OLD.key===key?WC_OLD:null;WC_OLD=o;WB=null}if(WB&&WB.key!==key)WB=null;
+ if(WC_DIRTY.length){for(const C of [WC,WC_OLD])if(C)for(const b of WC_DIRTY)if(bxHit(b,[C.x0,C.y0,C.x0+C.w,C.y0+C.h])){if(C===WC)wcFix(C,b);else{const k0=UG;UG=C.key.split('|')[0]==='null'?null:+C.key.split('|')[0];try{wcFix(C,b)}finally{UG=k0}}}if(WB){WB=null}WC_DIRTY.length=0}
  if(!wcHas(WC,ox,oy,0)){/* off the edge of the saved picture: use the one being drawn if it covers the screen, else draw one now */
   if(WB&&wcHas(WB,ox,oy,0)){wcStep(WB,1e9);WC=WB;WB=null}else{WC=wcNew(ox,oy);wcStep(WC,1e9);WB=null}}
  else if(!WB&&!wcHas(WC,ox,oy,WC_M/3))WB=wcNew(ox,oy);
@@ -1543,26 +1544,61 @@ function draw(){
  const lowKey=new Map();
  for(const c of [...pens,...others.values()]){const a=Math.floor(c.x),b=Math.floor(c.y),key=c.x+c.y-1.6;if(Math.abs(a-ci)>R||Math.abs(b-cj)>R)continue;
   for(let jj=b-2;jj<=b+2;jj++)for(let ii=a-2;ii<=a+2;ii++){const l=tile(ii,jj).l;if((ii===a&&jj===b&&l<=c.z+1.1)||l<=c.z+.05){const k=ii+','+jj,o=lowKey.get(k);if(o===undefined||key<o)lowKey.set(k,key)}}}
- for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++){const X=(i-j)*16,Y=(i+j)*8;if(X+ox<-24||X+ox>W+24||Y+oy<-(DIG_DEPTH+4)*K-20||Y+oy>H+(BUILD_TOP+2)*K+20)continue;/* room for tall towers and deep pits */
-  {/* skip squares whose whole column (from its lowest visible block to its top, plus room for trees) is off the screen */const tt=tile(i,j),vl=layersAt(i,j),lo=vl.length?vl[0]:tt.l-1,hi=UG!==null?Math.min(tt.l,UG):tt.l;if(Y+oy-hi*K-48>H||Y+oy-lo*K+16+K<0)continue}
+ /* one square of the world: its ground and what stands on it */
+ const pushSq=(i,j)=>{const X=(i-j)*16,Y=(i+j)*8,k=i+','+j;
   /* a ground square right by you that isn't higher than your feet can never be in front of you: draw it first, so it can't cover your feet for a moment as you walk */
   const nearLow=(i===ci&&j===cj&&tile(i,j).l<=pl.z+1.1)/* the square you're stepping onto, even while you're still rising onto it */||(Math.abs(i+.5-pl.x)<2.5&&Math.abs(j+.5-pl.y)<2.5&&tile(i,j).l<=pl.z+.05);
-  const lk=lowKey.get(i+','+j);let tk=nearLow?Math.min(i+j,pl.x+pl.y-1.6):i+j;if(lk!==undefined)tk=Math.min(tk,lk);
+  const lk=lowKey.size?lowKey.get(k):undefined;let tk=nearLow?Math.min(i+j,pl.x+pl.y-1.6):i+j;if(lk!==undefined)tk=Math.min(tk,lk);
   items.push([tk,0,i,j,X,Y]);const o=objAt(i,j);if(o)items.push([i+j+.999,1,i,j,X,Y,o]);
-  if(fires.has(i+','+j)){items.push([i+j+.998,5,i,j,X,Y]);if(fireLit(i,j))fireLights.push([X+ox,Y-fireLayer(i,j)*K+oy+4])}
-  if(chests.has(i+','+j))items.push([i+j+.997,8,i,j,X,Y]);
-  if(rails.size&&rails.has(i+','+j)){items.push([i+j+.02,12,i,j,X,Y]);items.push([i+j+1.01,13,i,j,X,Y])}/* the end of a rail reaches over the next square: drawn again after that square's ground */
-  if(drops.has(i+','+j))items.push([i+j+.5,9,i,j,X,Y]);
-  if(beds.has(i+','+j))items.push([i+j+.997,10,i,j,X,Y]);
-  if(furnaces.has(i+','+j)){items.push([i+j+.997,7,i,j,X,Y]);fireLights.push([X-8+ox,Y-furnLayer(i,j)*K+4+oy])}}
+  if(fires.size&&fires.has(k))items.push([i+j+.998,5,i,j,X,Y]);
+  if(chests.size&&chests.has(k))items.push([i+j+.997,8,i,j,X,Y]);
+  if(rails.size&&rails.has(k)){items.push([i+j+.02,12,i,j,X,Y]);items.push([i+j+1.01,13,i,j,X,Y])}/* the end of a rail reaches over the next square: drawn again after that square's ground */
+  if(drops.size&&drops.has(k))items.push([i+j+.5,9,i,j,X,Y]);
+  if(beds.size&&beds.has(k))items.push([i+j+.997,10,i,j,X,Y]);
+  if(furnaces.size&&furnaces.has(k))items.push([i+j+.997,7,i,j,X,Y])};
+ /* is any of this square's column (from its lowest visible block to its top, plus room for trees) on the screen? */
+ const onScr=(i,j)=>{const X=(i-j)*16,Y=(i+j)*8;if(X+ox<-24||X+ox>W+24||Y+oy<-(DIG_DEPTH+4)*K-20||Y+oy>H+(BUILD_TOP+2)*K+20)return false;
+  const tt=tile(i,j),vl=layersAt(i,j),lo=vl.length?vl[0]:tt.l-1,hi=UG!==null?Math.min(tt.l,UG):tt.l;return!(Y+oy-hi*K-48>H||Y+oy-lo*K+16+K<0)};
+ const sqOf=k=>{const c=k.indexOf(',');return[+k.slice(0,c),+k.slice(c+1)]};
+ /* the glow of the fires and furnaces on the screen */
+ for(const k of fires.keys()){const [i,j]=sqOf(k);if(Math.abs(i-ci)>R||Math.abs(j-cj)>R||!onScr(i,j))continue;if(fireLit(i,j))fireLights.push([(i-j)*16+ox,(i+j)*8-fireLayer(i,j)*K+oy+4])}
+ for(const k of furnaces.keys()){const [i,j]=sqOf(k);if(Math.abs(i-ci)>R||Math.abs(j-cj)>R||!onScr(i,j))continue;fireLights.push([(i-j)*16-8+ox,(i+j)*8-furnLayer(i,j)*K+4+oy])}
+ {const hb=UG!==null&&ptr.on&&!menuOpen?floorPick(ptr.x-ox,ptr.y-oy,hov):hov;curBT=hb?buildTarget(hb):null}if(curBT&&carts.size&&(cartAt(curBT.i,curBT.j)||(ptr.on&&cartAtPt(ptr.x-ox,ptr.y-oy))))curBT=null;/* pointing at a cart: no block outline behind it */
+ /* speed: with the saved picture of the still world, only the patches around things that move are drawn again, so only the squares
+    in those patches are looked at. Everything else on the screen (and everything you can't see) isn't even gone through */
+ const sb=[-ox,-oy,-ox+W,-oy+H],fitR=rs=>{rs=rs.filter(b=>b&&bxHit(b,sb)).map(b=>[Math.floor(Math.max(b[0],sb[0]-2)),Math.floor(Math.max(b[1],sb[1]-2)),Math.ceil(Math.min(b[2],sb[2]+2)),Math.ceil(Math.min(b[3],sb[3]+2))]);
+  for(let ch=true;ch;){ch=false;for(let a=0;a<rs.length&&!ch;a++)for(let b=a+1;b<rs.length;b++)if(bxHit(rs[a],rs[b])){rs[a]=bxJoin(rs[a],rs[b]);rs.splice(b,1);ch=true;break}}/* overlapping patches become one */
+  return rs};
+ let regs=null;
+ if(wcReady(ox,oy)){regs=[];const add=b=>{if(b)regs.push(b)};
+  {const b=itemBox([0,2]);b[3]=Math.max(b[3],P.y-pz+22);add(b)}/* you, and the area round you that can hide you (see findCover) */
+  add(itemBox([0,3]));for(const p of pens)add(itemBox([0,4,p]));for(const o of others.values())add(itemBox([0,6,o]));
+  const mapB=(m,ty)=>{if(m.size)for(const k of m.keys()){const [i,j]=sqOf(k);if(Math.abs(i-ci)>R||Math.abs(j-cj)>R)continue;add(itemBox([0,ty,i,j,(i-j)*16,(i+j)*8]))}};
+  mapB(fires,5);mapB(furnaces,7);mapB(drops,9);mapB(wheels,15);
+  if(carts.size){const tmp=[];cartItems(tmp,ci,cj,R);for(const it of tmp)if(it[1]===14)add(itemBox(it))}
+  const h=hov;if(h&&!h.tree)add(itemBox([0,0,h.i,h.j,(h.i-h.j)*16,(h.i+h.j)*8]));
+  if(curBT)add(itemBox([0,0,curBT.i,curBT.j,(curBT.i-curBT.j)*16,(curBT.i+curBT.j)*8]));
+  if(mine&&mine.h&&!mine.h.tree)add(itemBox([0,0,mine.h.i,mine.h.j,(mine.h.i-mine.h.j)*16,(mine.h.i+mine.h.j)*8]));
+  regs=fitR(regs);let area=0;for(const b of regs)area+=(b[2]-b[0])*(b[3]-b[1]);if(area>W*H*.6)regs=null}/* most of the screen moving: just draw it all */
+ const seen=new Set();
+ /* the squares whose column (or what stands on it) can reach into a patch: only between the tallest and deepest columns around */
+ const scanR=B=>{const u0=Math.floor((B[0]-44)/16),u1=Math.ceil((B[2]+44)/16),v0=Math.floor((B[1]-30+WC.lo*K)/8)-1,v1=Math.ceil((B[3]+WC.hi*K+60)/8)+1;
+  for(let v=v0;v<=v1;v++)for(let u=u0;u<=u1;u++){if((u+v)&1)continue;const i=(u+v)/2,j=(v-u)/2;if(Math.abs(i-ci)>R||Math.abs(j-cj)>R)continue;const k=i+','+j;if(seen.has(k))continue;
+   const b=colBox(i,j);b[0]-=26;b[2]+=26;b[1]-=48;b[3]+=30;if(bxHit(b,B)){seen.add(k);pushSq(i,j)}}};
+ if(regs){for(const B of regs)scanR(B);
+  for(const h of [hov&&!hov.tree?hov:null,curBT,mine&&mine.h&&!mine.h.tree?mine.h:null])if(h){const k=h.i+','+h.j;if(!seen.has(k)){seen.add(k);pushSq(h.i,h.j)}}}
+ else for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++)if(onScr(i,j))pushSq(i,j);
  if(carts.size||wheels.size)cartItems(items,ci,cj,R);
  items.push([pl.x+pl.y-.501,3],[pl.x+pl.y-.5,2]);/* -.5: blocks right next to you in front (like tunnel walls) count as in front */
  for(const p of pens)items.push([p.x+p.y-.5,4,p]);
  for(const o of others.values())items.push([o.x+o.y-.5,6,o]);
  items.sort((a,b)=>a[0]-b[0]);TC_FRAME++;
- {const hb=UG!==null&&ptr.on&&!menuOpen?floorPick(ptr.x-ox,ptr.y-oy,hov):hov;curBT=hb?buildTarget(hb):null}if(curBT&&carts.size&&(cartAt(curBT.i,curBT.j)||(ptr.on&&cartAtPt(ptr.x-ox,ptr.y-oy))))curBT=null;/* pointing at a cart: no block outline behind it */
  const pIdx=items.findIndex(it=>it[1]===2),fadeSet0=pIdx>=0&&UG===null&&!menuOpen?findCover(items,pIdx,P,pz+pl.h):new Set();coverT=fadeSet0.size?coverT+1/60:0;const fadeSet=coverT>=.15?fadeSet0:new Set();fadeCount=fadeSet.size;
  fadeKeys=new Set();for(const it of fadeSet)if(it[1]===0||it[1]===1)fadeKeys.add(it[2]+','+it[3]);
+ if(regs&&fadeSet.size){/* things faded see-through get their whole patch drawn fresh */const n0=items.length;for(const it of fadeSet)regs.push(it.b=itemBox(it));regs=fitR(regs);
+  for(const B of regs)scanR(B);let area=0;for(const b of regs)area+=(b[2]-b[0])*(b[3]-b[1]);
+  if(area>W*H*.6){regs=null;/* too much: draw it all, so every square on the screen is needed after all */for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++)if(!seen.has(i+','+j)&&onScr(i,j))pushSq(i,j)}
+  if(items.length>n0)items.sort((a,b)=>a[0]-b[0])}
  const drawIt=it=>{
   ctx.globalAlpha=fadeSet.has(it)?.35:1;
   if(it[1]===0){fadeBelow=fadeSet.has(it)?Math.round(pl.z):null;drawTileC(it[2],it[3],it[4],it[5]);fadeBelow=null}
@@ -1583,14 +1619,6 @@ function draw(){
    const bob=pl.moving?-Math.abs(Math.sin(pl.anim*Math.PI/2))*1.2:0,img=sprite(pl.dir==='left'?'right':pl.dir,pl.moving?CYCLE[Math.floor(pl.anim)%4]:0);
    ctx.save();ctx.translate(Math.round(P.x),Math.round(py+bob));if(pl.dir==='left')ctx.scale(-1,1);ctx.drawImage(img,-5,-14);drawTool();ctx.restore()}};
  /* the saved picture of the still world, then only the patches around moving things drawn again */
- let regs=null;if(wcReady(ox,oy)){regs=[];const add=b=>{if(b)regs.push(b)};
-  for(const it of items){if(!wcStatic(it[1])||fadeSet.has(it))add(it.b=itemBox(it))}
-  const h=hov;if(h&&!h.tree)add(itemBox([0,0,h.i,h.j,(h.i-h.j)*16,(h.i+h.j)*8]));
-  if(curBT)add(itemBox([0,0,curBT.i,curBT.j,(curBT.i-curBT.j)*16,(curBT.i+curBT.j)*8]));
-  if(mine&&mine.h&&!mine.h.tree)add(itemBox([0,0,mine.h.i,mine.h.j,(mine.h.i-mine.h.j)*16,(mine.h.i+mine.h.j)*8]));
-  const sb=[-ox,-oy,-ox+W,-oy+H];regs=regs.filter(b=>bxHit(b,sb)).map(b=>[Math.floor(Math.max(b[0],sb[0]-2)),Math.floor(Math.max(b[1],sb[1]-2)),Math.ceil(Math.min(b[2],sb[2]+2)),Math.ceil(Math.min(b[3],sb[3]+2))]);
-  for(let ch=true;ch;){ch=false;for(let a=0;a<regs.length&&!ch;a++)for(let b=a+1;b<regs.length;b++)if(bxHit(regs[a],regs[b])){regs[a]=bxJoin(regs[a],regs[b]);regs.splice(b,1);ch=true;break}}/* overlapping patches become one */
-  let area=0;for(const b of regs)area+=(b[2]-b[0])*(b[3]-b[1]);if(area>W*H*.6)regs=null}/* most of the screen moving: just draw it all */
  if(regs){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='copy';ctx.drawImage(WC.c,(WC.x0+ox)*RS,(WC.y0+oy)*RS);ctx.restore();/* (copy: it covers the whole screen, nothing to blend) */
   const bg=UG!==null?'#0d1218':'#99d9ea';
   const hookT=it=>it[1]===0&&((hov&&!hov.tree&&hov.i===it[2]&&hov.j===it[3])||(curBT&&curBT.i===it[2]&&curBT.j===it[3])||(mine&&mine.h&&!mine.h.tree&&mine.h.i===it[2]&&mine.h.j===it[3]));
