@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.25)</title>
+<title>Frostbound (Version 1.00.26)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -264,7 +264,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.25</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.26</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -516,13 +516,13 @@ addEventListener('error',e=>{const b=document.getElementById('errbox');if(b){b.s
 {
 const cv=document.getElementById('c');let ctx=cv.getContext('2d',{alpha:false});/* (opaque: the browser doesn't have to blend it with the page behind) *//* (let: the ground is pre-drawn into small pictures with the same code) */ctx.imageSmoothingEnabled=false;
 let W,H;
-let RS=2,GFX=(()=>{try{return localStorage.getItem('frostbound:gfx')||'auto'}catch(e){return 'auto'}})(),rsAuto=2;/* Graphics option: auto (sharp, drops to fast by itself if the game is slow), sharp, or fast *//* canvas pixels per game pixel: the game is drawn at full screen sharpness so block edges are smooth; pixel art is still drawn crisp */
+let RS=2,GFX=(()=>{try{return localStorage.getItem('frostbound:gfx')||'auto'}catch(e){return 'auto'}})(),rsAuto=2,LITE=false,WC_OFF=false;/* LITE: simple lighting (no extra see-through layers over the game). WC_OFF: no saved world picture *//* Graphics option: auto (sharp, drops to fast by itself if the game is slow), sharp, or fast *//* canvas pixels per game pixel: the game is drawn at full screen sharpness so block edges are smooth; pixel art is still drawn crisp */
 /* zoom: 0 = the normal view (the farthest out); each step brings the camera closer, up to twice as close. Whole steps keep the pixel art sharp */
 let ZOOM=0;try{ZOOM=Math.max(0,parseInt(localStorage.getItem('fb_zoom')||'0')||0)}catch(e){}
 const zoomBase=()=>Math.max(2,Math.round(Math.min(innerWidth,innerHeight)/240)),zoomMax=()=>zoomBase();
 function setZoom(z,say){const m=zoomMax();ZOOM=Math.max(0,Math.min(m,z));try{localStorage.setItem('fb_zoom',String(ZOOM))}catch(e){}fit();
  const pct=Math.round((zoomBase()+ZOOM)/zoomBase()*100),el=document.getElementById('zoomVal');if(el)el.textContent='Zoom: '+pct+'%';if(say&&typeof toast==='function')toast('Zoom: '+pct+'%'+(ZOOM===0?' (farthest out)':ZOOM===m?' (closest)':''))}
-function fit(){const sc=zoomBase()+Math.min(ZOOM,zoomMax());W=Math.ceil(innerWidth/sc);H=Math.ceil(innerHeight/sc);RS=GFX==='sharp'?2:GFX==='fast'?1:rsAuto;/* Graphics option. Sharp: draw at twice the game's pixel size (smooth block edges, no seams) and let the screen scale it up: far less to draw than full screen size, so much faster */cv.width=Math.round(W*RS);cv.height=Math.round(H*RS);ctx.imageSmoothingEnabled=false}
+function fit(){const sc=zoomBase()+Math.min(ZOOM,zoomMax());W=Math.ceil(innerWidth/sc);H=Math.ceil(innerHeight/sc);RS=GFX==='sharp'?2:rsAuto;/* Graphics option. Sharp: draw at twice the game's pixel size (smooth block edges, no seams) and let the screen scale it up: far less to draw than full screen size, so much faster */cv.width=Math.round(W*RS);cv.height=Math.round(H*RS);ctx.imageSmoothingEnabled=false}
 fit();addEventListener('resize',fit);
 const mini=document.getElementById('mini'),mctx=mini.getContext('2d');const mImg=mctx.createImageData(64,64);
 
@@ -1474,7 +1474,7 @@ let coverT=0;/* how long you've been hidden: the fade waits a moment so it doesn
    than the screen, and each frame that picture is copied in one go. Only the small patches around things that move (you, animals,
    fires, furnaces, carts, the block you point at) are drawn again, with everything there in the right order, so they still go behind and
    in front of things exactly as before. When you walk near the edge of the saved picture a new one is drawn a little each frame ---------- */
-const WC_M=192;let WC=null,WB=null,WC_OLD=null,WC_ALL=false,WC_RE=false;/* WC_RE: drawing a still thing again on top of itself: its see-through shadow is already there */const WC_DIRTY=[];
+const WC_M=160;let WC=null,WB=null,WC_OLD=null,WC_ALL=false,WC_RE=false;/* WC_RE: drawing a still thing again on top of itself: its see-through shadow is already there */const WC_DIRTY=[];
 const wcStatic=t=>t===0||t===1||t===8||t===10||t===12||t===13;
 function wcArt(){return tcArtReady()&&!!TEX.tree&&BEDIMG.complete&&BEDIMGF.complete&&CHESTIMG.complete&&RAILIMG.complete&&RAILIMG1.complete&&RAILN0.complete&&RAILN1.complete}
 const wcKey=()=>UG+'|'+RS+'|'+W+'|'+H+'|'+(cur?cur.id:'');
@@ -1512,8 +1512,9 @@ function wcItems(B){let hi=0,lo=0;const out=[],u0=Math.floor((B[0]-18)/16),u1=Ma
 function wcDrawStatic(it){const ty=it[1],i=it[2],j=it[3],X=it[4],Y=it[5];ctx.globalAlpha=1;
  if(ty===0)drawTile(i,j,X,Y);else if(ty===1)drawObj(it[6],i,j,X,Y-tile(i,j).l*K);else if(ty===8)drawChest(i,j,X,Y);else if(ty===10)drawBed(i,j,X,Y);else if(ty===12)drawRail(i,j,X,Y);else if(ty===13)drawRail(i,j,X,Y,true)}
 function wcPaint(C,list,a,b){const s=ctx;ctx=C.g;TC_ON=true;fadeBelow=null;try{for(let n=a;n<b;n++)wcDrawStatic(list[n])}finally{ctx=s;TC_ON=false;C.g.globalAlpha=1}}
-function wcNew(ox,oy){const x0=-ox-WC_M,y0=-oy-WC_M,w=W+WC_M*2,h=H+WC_M*2,c=document.createElement('canvas');c.width=w*RS;c.height=h*RS;
- const g=c.getContext('2d',{alpha:false});g.fillStyle=UG!==null?'#0d1218':'#99d9ea';g.fillRect(0,0,c.width,c.height);g.setTransform(RS,0,0,RS,-x0*RS,-y0*RS);g.imageSmoothingEnabled=false;const list=wcItems([x0,y0,x0+w,y0+h]);return{c,g,x0,y0,w,h,key:wcKey(),list,n:0,hi:list.hi,lo:list.lo}}
+let WC_SPARE=null;/* the last picture that's no longer needed: its memory is reused for the next one */
+function wcNew(ox,oy){const x0=-ox-WC_M,y0=-oy-WC_M,w=W+WC_M*2,h=H+WC_M*2,c=WC_SPARE&&WC_SPARE.width===w*RS&&WC_SPARE.height===h*RS?WC_SPARE:document.createElement('canvas');WC_SPARE=null;if(c.width!==w*RS)c.width=w*RS;if(c.height!==h*RS)c.height=h*RS;
+ const g=c.getContext('2d',{alpha:false});g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle=UG!==null?'#0d1218':'#99d9ea';g.fillRect(0,0,c.width,c.height);g.setTransform(RS,0,0,RS,-x0*RS,-y0*RS);g.imageSmoothingEnabled=false;const list=wcItems([x0,y0,x0+w,y0+h]);return{c,g,x0,y0,w,h,key:wcKey(),list,n:0,hi:list.hi,lo:list.lo}}
 function wcStep(C,ms){const t0=performance.now();while(C.n<C.list.length){const e=Math.min(C.list.length,C.n+40);wcPaint(C,C.list,C.n,e);C.n=e;if(performance.now()-t0>ms)break}return C.n>=C.list.length}
 const wcHas=(C,ox,oy,m)=>C&&-ox>=C.x0+m&&-oy>=C.y0+m&&-ox+W<=C.x0+C.w-m&&-oy+H<=C.y0+C.h-m;
 /* a square was dug or built on: just that patch of the saved picture is drawn again */
@@ -1521,14 +1522,14 @@ function wcEditBox(i,j){if(!WC&&!WB)return null;let b=null;for(let a=-1;a<=1;a++
 function wcDirty(b0,i,j){if(!WC&&!WB)return;const b1=wcEditBox(i,j);const b=b0?bxJoin(b0,b1):b1;if(b)WC_DIRTY.push(b)}
 function wcFix(C,B){const g=C.g;g.save();g.beginPath();g.rect(B[0],B[1],B[2]-B[0],B[3]-B[1]);g.clip();g.fillStyle=UG!==null?'#0d1218':'#99d9ea';g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);const L=wcItems(B);wcPaint(C,L,0,L.length);g.restore();C.hi=Math.max(C.hi,L.hi);C.lo=Math.min(C.lo,L.lo)}
 /* get the saved picture ready for this frame; false: draw the world the old way this frame */
-function wcReady(ox,oy){if(!wcArt()){WC=WB=null;return false}
+function wcReady(ox,oy){if(WC_OFF||!wcArt()){WC=WB=WC_OLD=null;return false}
  const key=wcKey();if(WC_ALL){WC=WB=WC_OLD=null;WC_ALL=false}
  if(WC&&WC.key!==key){/* going into or out of a tunnel: keep the other picture, to swap straight back */const o=WC;WC=WC_OLD&&WC_OLD.key===key?WC_OLD:null;WC_OLD=o;WB=null}if(WB&&WB.key!==key)WB=null;
  if(WC_DIRTY.length){for(const C of [WC,WC_OLD])if(C)for(const b of WC_DIRTY)if(bxHit(b,[C.x0,C.y0,C.x0+C.w,C.y0+C.h])){if(C===WC)wcFix(C,b);else{const k0=UG;UG=C.key.split('|')[0]==='null'?null:+C.key.split('|')[0];try{wcFix(C,b)}finally{UG=k0}}}if(WB){WB=null}WC_DIRTY.length=0}
  if(!wcHas(WC,ox,oy,0)){/* off the edge of the saved picture: use the one being drawn if it covers the screen, else draw one now */
-  if(WB&&wcHas(WB,ox,oy,0)){wcStep(WB,1e9);WC=WB;WB=null}else{WC=wcNew(ox,oy);wcStep(WC,1e9);WB=null}}
+  if(WB&&wcHas(WB,ox,oy,0)){wcStep(WB,1e9);if(WC)WC_SPARE=WC.c;WC=WB;WB=null}else{if(WC)WC_SPARE=WC.c;WC=wcNew(ox,oy);wcStep(WC,1e9);WB=null}}
  else if(!WB&&!wcHas(WC,ox,oy,WC_M/3))WB=wcNew(ox,oy);
- if(WB&&wcStep(WB,4)){if(wcHas(WB,ox,oy,0))WC=WB;WB=null}
+ if(WB&&wcStep(WB,4)){if(wcHas(WB,ox,oy,0)){if(WC)WC_SPARE=WC.c;WC=WB}WB=null}
  return true}
 function draw(){
  ctx.setTransform(RS,0,0,RS,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#99d9ea';ctx.fillRect(0,0,W,H);
@@ -2741,7 +2742,7 @@ let aurA=0;
    smoothly stretched) that fade out on the way down, so they never cover what you're doing */
 const AUR=document.getElementById('aur'),ax=AUR.getContext('2d');let aurImg=null;
 let aurF=0;
-function drawAurora(a){if(a<=0){if(AUR.style.display!=='none')AUR.style.display='none';return}
+function drawAurora(a){if(a<=0||LITE){if(AUR.style.display!=='none')AUR.style.display='none';return}
  const S=4,w=Math.ceil(W/S),h=Math.ceil(H*.42/S),fresh=AUR.width!==w||AUR.height!==h;if(fresh){AUR.width=w;AUR.height=h;aurImg=ax.createImageData(w,h)}
  if(fresh||++aurF%3===0){/* it drifts slowly: working it out every third frame is plenty */
  const d=aurImg.data;d.fill(0);const t=time;
@@ -2768,6 +2769,13 @@ const COZY={day:[255,244,228],dusk:[255,200,172],night:[104,88,148],fire:[235,12
    1/16 of the work. The vignette is made once per screen size and reused */
 const LQ=4,VIG=document.createElement('canvas'),vx=VIG.getContext('2d');
 function cozyLight(night,dusk,aur=0){
+ if(LITE){/* simple lighting: one tint over the picture and the glow at each fire, nothing stacked on top of the game */
+  if(LC.style.display!=='none')LC.style.display='none';
+  const mix=(a,b,t)=>a.map((v,k)=>Math.round(v+(b[k]-v)*t)),amb=mix(mix(COZY.day,COZY.night,night),COZY.dusk,dusk*(1-night)),dark=Math.max(night,dusk*.35);
+  ctx.save();if(night>.03||dusk>.03){ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgb(${amb})`;ctx.fillRect(0,0,W,H)}
+  ctx.globalCompositeOperation='lighter';for(const [fx,fy] of fireLights){const r=44;if(fx+r<0||fy+r<0||fx-r>W||fy-r>H)continue;const g=ctx.createRadialGradient(fx,fy,0,fx,fy,r);g.addColorStop(0,`rgba(255,140,40,${(.07+dark*.2).toFixed(3)})`);g.addColorStop(1,'rgba(255,140,40,0)');ctx.fillStyle=g;ctx.fillRect(fx-r,fy-r,r*2,r*2)}
+  ctx.restore();return}
+ if(LC.style.display)LC.style.display='';
  const w=Math.ceil(W/LQ),h=Math.ceil(H/LQ),cx=w/2,cy=h/2,q=1/LQ;if(LC.width!==w||LC.height!==h){LC.width=w;LC.height=h}
  if(VIG.width!==w||VIG.height!==h){VIG.width=w;VIG.height=h;const R=Math.hypot(w,h)/2,v=vx.createRadialGradient(cx,cy,R*.5,cx,cy,R);v.addColorStop(0,'rgb(255,255,255)');v.addColorStop(1,`rgb(${COZY.edge})`);vx.fillStyle=v;vx.fillRect(0,0,w,h)}
  const mix=(a,b,t)=>a.map((v,k)=>Math.round(v+(b[k]-v)*t));
@@ -3703,11 +3711,28 @@ let infoOn=store.get('frostbound:info')==='on',infoBasic=store.get('frostbound:i
 function fpsUI(){document.getElementById('fpsOpt').textContent='FPS counter: '+(fpsOn?'On':'Off');document.getElementById('fpsC').hidden=!fpsOn||!cur||menuOpen}
 document.getElementById('fpsOpt').addEventListener('click',()=>{fpsOn=!fpsOn;store.set('frostbound:fps',fpsOn?'on':'off');fpsUI()});
 /* Graphics: Auto (sharp, but switches itself to Fast if the game runs slowly), Sharp (block edges drawn at twice the detail), Fast (a quarter of the pixels to draw: the most frames per second) */
-const GFX_NAME={auto:'Auto',sharp:'Sharp',fast:'Fast'};let gfxLowT=0;
-function gfxUI(){document.getElementById('gfxOpt').textContent='Graphics: '+GFX_NAME[GFX]+(GFX==='auto'?(rsAuto===1?' (fast now)':' (sharp now)'):'')}
-document.getElementById('gfxOpt').addEventListener('click',()=>{GFX=GFX==='auto'?'fast':GFX==='fast'?'sharp':'auto';rsAuto=2;gfxLowT=0;store.set('frostbound:gfx',GFX);fit();gfxUI()});
-function gfxWatch(fps){if(GFX!=='auto'||rsAuto===1||!cur||menuOpen||invOpen||document.hidden){gfxLowT=0;return}
- gfxLowT=fps<50?gfxLowT+.5:0;if(gfxLowT>=3){rsAuto=1;fit();gfxUI();toast('Graphics switched to Fast for more FPS (change it in Options)')}}
+/* Graphics. Sharp: everything at its best. Fast: half the pixels and simple lighting. Auto: starts sharp and, if the game runs under 60 FPS,
+   tries the different ways of drawing on THIS computer for a couple of seconds each and keeps whichever runs fastest
+   (computers differ a lot: what's fast on one can be slow on another). Its choice is remembered */
+const GFX_NAME={auto:'Auto',sharp:'Sharp',fast:'Fast'};let gfxLowT=0,gfxTry=null;
+const TUNES=[{},{rs:1},{rs:1,lite:1},{rs:1,lite:1,off:1},{rs:1,off:1},{lite:1}];
+let tuneI=(()=>{try{const v=+localStorage.getItem('frostbound:tune');return v>0&&v<TUNES.length?v:0}catch(e){return 0}})();
+function gfxApply(){const t=GFX==='auto'?TUNES[gfxTry?gfxTry.order[gfxTry.k]:tuneI]:GFX==='fast'?{rs:1,lite:1}:{};
+ rsAuto=t.rs||2;LITE=!!t.lite;WC_OFF=!!t.off;if(LITE&&AUR.style.display!=='none')AUR.style.display='none';fit()}
+function gfxUI(){document.getElementById('gfxOpt').textContent='Graphics: '+GFX_NAME[GFX]+(GFX==='auto'?(gfxTry?' (testing...)':tuneI?' (fast now)':' (sharp now)'):'')}
+document.getElementById('gfxOpt').addEventListener('click',()=>{GFX=GFX==='auto'?'fast':GFX==='fast'?'sharp':'auto';gfxLowT=0;gfxTry=null;tuneI=0;store.set('frostbound:tune','0');store.set('frostbound:gfx',GFX);gfxApply();gfxUI()});
+function gfxWatch(fps){if(GFX!=='auto'||!cur||menuOpen||invOpen||document.hidden||mapOpen){gfxLowT=0;if(gfxTry){gfxTry.n=0;gfxTry.sum=0}return}
+ if(gfxTry){const T=gfxTry;T.skip>0?T.skip--:(T.sum+=fps,T.n++);if(T.n<4)return;/* half a second to settle, then 2 seconds measured */
+  const avg=T.sum/T.n;T.res.push([T.order[T.k],avg]);
+  if(avg<57&&T.k+1<T.order.length){T.k++;T.n=0;T.sum=0;T.skip=1;gfxApply();return}
+  /* done: the first one that runs smoothly, or else the fastest */
+  const ok=T.res.find(r=>r[1]>=57),best=ok||T.res.reduce((a,b)=>b[1]>a[1]+2?b:a);gfxTry=null;tuneI=best[0];store.set('frostbound:tune',String(tuneI));gfxApply();gfxUI();
+  toast('Graphics set for this computer: about '+Math.round(best[1])+' FPS (change it in Options)');return}
+ gfxLowT=fps<55?gfxLowT+.5:0;
+ if(gfxLowT>=3&&!gfxDone){gfxDone=true;gfxLowT=0;/* try the others, starting from the one in use */const order=[tuneI,...TUNES.map((_,k)=>k).filter(k=>k!==tuneI)];
+  gfxTry={order,k:0,n:0,sum:0,skip:0,res:[]};gfxUI();toast('Finding the fastest graphics for this computer...')}}
+let gfxDone=false;/* (tested once each time the game is opened) */
+gfxApply();
 gfxUI();
 function infoUI(){document.getElementById('infoOpt').textContent='Info screen (F3): '+(infoOn?'On':'Off');document.getElementById('infoMode').textContent='Info shows: '+(infoBasic?'Basics':'Everything')}
 function setInfo(on){infoOn=on;store.set('frostbound:info',on?'on':'off');document.getElementById('info').hidden=!on;infoUI();if(on)updInfo()}
