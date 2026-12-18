@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.29)</title>
+<title>Frostbound (Version 1.00.30)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -53,6 +53,7 @@ canvas#c{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;u
 .hud{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .chip{display:inline-block;color:#fff;white-space:nowrap;padding:0 6px;border:6px solid transparent;border-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGCAYAAADgzO9IAAAAMUlEQVR4nGNkYGBgYBOQ+s+ABH59eMbIyCYg9Z+Vje0NssTvX79EmBhwANIlGHFZDgBq8w05VQtE3wAAAABJRU5ErkJggg==) 2 fill/6px stretch;image-rendering:pixelated}
 .chip#who{max-width:60vw;overflow:hidden;text-overflow:ellipsis}
+#speedRes{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(460px,92vw);background:rgba(7,13,20,.97);border:3px solid #070d14;box-shadow:0 0 0 3px #132b42;padding:14px;color:#f2f7fa;font-family:Silkscreen,monospace;font-size:13px;line-height:19px}#speedRes[hidden]{display:none}#speedRes b{color:#a8dcee;font-weight:normal}#speedRes button{font:inherit;margin-top:10px;width:100%;padding:6px;background:#a8dcee;color:#070d14;border:3px solid #070d14;cursor:pointer}
 #toast{position:fixed;left:50%;bottom:calc(var(--hotH,110px) + 18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);opacity:0;transition:opacity .4s;pointer-events:none}
 #toast.show{opacity:1}
 #joinscr{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b1726;color:#f2f7fa;font-family:Silkscreen,monospace;text-align:center;padding:16px}
@@ -264,7 +265,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.29</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.30</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -355,6 +356,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
   <button type="button" class="mbtn" id="infoOpt">Info screen (F3): Off</button>
   <button type="button" class="mbtn" id="fpsOpt">FPS counter: On</button>
   <button type="button" class="mbtn" id="gfxOpt">Graphics: Auto</button>
+  <button type="button" class="mbtn" id="speedOpt">Speed test</button>
   <button type="button" class="mbtn" id="chatOpt">Chat: On</button>
   <button type="button" class="mbtn" id="infoMode">Info shows: Everything</button>
   <button type="button" class="mbtn" id="logout">Log Out</button>
@@ -498,7 +500,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
 <div id="chatlog" aria-live="polite"></div>
 <form id="chatform" hidden><input id="chatin" maxlength="120" autocomplete="off" enterkeyhint="send" spellcheck="false" placeholder="Say something (Enter sends, Esc closes)" aria-label="Chat message"></form>
 <div id="info" hidden><table id="infoT"></table></div>
-<div id="fpsC" hidden></div>
+<div id="fpsC" hidden></div><div id="speedRes" hidden><div id="speedTxt"></div><button type="button" id="speedOk">OK</button></div>
 <div id="achPop"><canvas width="16" height="16"></canvas><div><b>Achievement get!</b><span id="achName"></span></div></div>
 <div id="invwrap" role="dialog" aria-label="Inventory"><canvas id="store" width="200" height="40" hidden aria-label="Chest and furnace"></canvas><canvas id="inv" width="200" height="190"></canvas>
  <div id="craft" hidden><div class="cbtns"><button type="button" id="craftMove" class="alt">Pick up wood</button><button type="button" id="craftX" class="alt">Close</button></div>
@@ -1655,7 +1657,7 @@ function draw(){
  drawRadial();
  drawAim();
 
- if(hurtFlash>0){hurtFlash=Math.max(0,hurtFlash-1/60);ctx.fillStyle='rgba(200,0,0,'+(hurtFlash*.6).toFixed(3)+')';ctx.fillRect(0,0,W,H)}
+ if(hurtFlash>0){hurtFlash=Math.max(0,hurtFlash-1/60);ctx.fillStyle='rgba(200,0,0,'+(hurtFlash*.6).toFixed(3)+')';ctx.fillRect(-ox,-oy,W,H)}/* (the whole screen: the world is shifted here) */
  /* outline the block face (or tree) under the pointer */
  if(hovCart){const [c,q]=hovCart,[a,b]=cellAB(c,q),[oi,oj]=cartOff(c),fi=c.i+a+oi,fj=c.j+b+oj,X=(fi-fj)*16,Y=(fi+fj)*8,Yt=Y-cartTop(c,q)*K,Yb=Y-c.L*K+16;
   ctx.strokeStyle=cartNear(c,q)?'#1b3d8f':'#6f8fb8';ctx.lineWidth=1;ctx.beginPath();/* the outline of that square of the cart, from its top down to the rail */
@@ -3739,20 +3741,31 @@ document.getElementById('gfxOpt').addEventListener('click',()=>{GFX=GFX==='auto'
 function gfxWatch(fps){if(GFX!=='auto'||!cur||menuOpen||invOpen||document.hidden||mapOpen){gfxLowT=0;if(gfxTry){gfxTry.n=0;gfxTry.sum=0}return}
  if(gfxTry){const T=gfxTry;T.skip>0?T.skip--:(T.sum+=fps,T.n++);if(T.n<4)return;/* half a second to settle, then 2 seconds measured */
   const avg=T.sum/T.n;T.res.push([T.order[T.k],avg]);
-  if(avg<57&&T.k+1<T.order.length){T.k++;T.n=0;T.sum=0;T.skip=1;gfxApply();return}
+  if((avg<57||T.report)&&T.k+1<T.order.length){T.k++;T.n=0;T.sum=0;T.skip=1;gfxApply();return}
   /* done: the first one that runs smoothly, or else the fastest */
   const ok=T.res.find(r=>r[1]>=57),best=ok||T.res.reduce((a,b)=>b[1]>a[1]+2?b:a);gfxTry=null;tuneI=best[0];store.set('frostbound:tune',String(tuneI));gfxApply();gfxUI();
-  toast('Graphics set for this computer: about '+Math.round(best[1])+' FPS (change it in Options)');return}
+  const NM=['Normal','Half pixels','Half pixels, no chunks','No chunks'];
+  if(T.report||best[1]<45)speedShow('<b>Speed test</b><br>'+T.res.map(r=>NM[r[0]]+': '+Math.round(r[1])+' FPS').join('<br>')+'<br>Using: <b>'+NM[best[0]]+'</b><br><br>'+
+   (gpuSoft()?'<b>Your browser is not using your graphics card</b>, so everything is drawn by the processor'+(best[1]<45?'. That is why it is slow':'')+'. To fix it in Chrome: Settings, System, turn on <b>Use graphics acceleration when available</b>, then Relaunch.':
+    best[1]<45?'Graphics card: '+gpuName()+'. Things that help: plug in your laptop, close other tabs, turn off battery saver or energy saver, and make the window smaller.':'Graphics card: '+gpuName()));
+  else toast('Graphics set for this computer: about '+Math.round(best[1])+' FPS (change it in Options)');return}
  gfxLowT=fps<55?gfxLowT+.5:0;
  if(gfxLowT>=3&&!gfxDone){gfxDone=true;gfxLowT=0;/* try the others, starting from the one in use */const order=[tuneI,...TUNES.map((_,k)=>k).filter(k=>k!==tuneI)];
   gfxTry={order,k:0,n:0,sum:0,skip:0,res:[]};gfxUI();toast('Finding the fastest graphics for this computer...')}}
 let gfxDone=false;/* (tested once each time the game is opened) */
+function speedShow(h){document.getElementById('speedTxt').innerHTML=h;document.getElementById('speedRes').hidden=false}
+document.getElementById('speedOk').addEventListener('click',()=>{document.getElementById('speedRes').hidden=true});
+/* Speed test (Options): tries every way of drawing now and shows how fast each one is on this computer */
+document.getElementById('speedOpt').addEventListener('click',()=>{if(!cur){toast('Open a world first');return}GFX='auto';store.set('frostbound:gfx','auto');gfxDone=true;gfxLowT=0;
+ gfxTry={order:TUNES.map((_,k)=>k),k:0,n:0,sum:0,skip:1,res:[],report:true};gfxApply();gfxUI();closeMenu&&closeMenu();toast('Speed test: keep playing for about 10 seconds...')});
 gfxApply();
 gfxUI();
 function infoUI(){document.getElementById('infoOpt').textContent='Info screen (F3): '+(infoOn?'On':'Off');document.getElementById('infoMode').textContent='Info shows: '+(infoBasic?'Basics':'Everything')}
 function setInfo(on){infoOn=on;store.set('frostbound:info',on?'on':'off');document.getElementById('info').hidden=!on;infoUI();if(on)updInfo()}
 document.getElementById('infoOpt').addEventListener('click',()=>setInfo(!infoOn));
 document.getElementById('infoMode').addEventListener('click',()=>{infoBasic=!infoBasic;store.set('frostbound:infomode',infoBasic?'basic':'all');infoUI();updInfo()});
+/* is the browser drawing with the graphics card, or with the processor alone (very slow: hardware acceleration is off)? */
+const gpuSoft=()=>{const n=gpuName();return /no WebGL|swiftshader|llvmpipe|software|basic render/i.test(n)};
 let gpuN=null;function gpuName(){if(gpuN!==null)return gpuN;gpuN='unknown';try{const c=document.createElement('canvas'),g=c.getContext('webgl');if(!g)return gpuN='none (no WebGL: everything is drawn by the processor)';const x=g.getExtension('WEBGL_debug_renderer_info');gpuN=x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)).slice(0,60):'yes';const l=g.getExtension('WEBGL_lose_context');l&&l.loseContext()}catch(e){}return gpuN}
 function updInfo(){if(!infoOn)return;document.getElementById('info').style.visibility=menuOpen?'hidden':'';const el=document.getElementById('infoT');
  if(!cur){el.innerHTML='<tr><td>Info</td><td>Open a world to see it</td></tr>';return}
