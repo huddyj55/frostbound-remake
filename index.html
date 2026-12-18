@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.26)</title>
+<title>Frostbound (Version 1.00.27)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -264,7 +264,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.26</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.27</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -1532,12 +1532,11 @@ function wcReady(ox,oy){if(WC_OFF||!wcArt()){WC=WB=WC_OLD=null;return false}
  if(WB&&wcStep(WB,4)){if(wcHas(WB,ox,oy,0)){if(WC)WC_SPARE=WC.c;WC=WB}WB=null}
  return true}
 function draw(){
- ctx.setTransform(RS,0,0,RS,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#99d9ea';ctx.fillRect(0,0,W,H);
+ ctx.setTransform(RS,0,0,RS,0,0);ctx.imageSmoothingEnabled=false;/* (the background is filled later, only when the saved world picture isn't used) */
  const P=scr(pl.x,pl.y),pz=pl.z*K;let ox=Math.round(W/2-P.x),oy=Math.round(H/2+10-(P.y-pz));
  if(menuOpen){const d=performance.now()/1000;ox+=Math.round(Math.sin(d*.07)*140);oy+=Math.round(Math.cos(d*.05)*60)}/* the world slowly drifts behind the title screen */
  lastOX=ox;lastOY=oy;
  UG=undergroundCut();/* underground: everything above your head goes see-through */
- if(UG!==null){ctx.fillStyle='#0d1218';ctx.fillRect(0,0,W,H)}/* underground: the dark where you can't see */
  hov=ptr.on&&!menuOpen?pickAtM(ptr.x-ox,ptr.y-oy):null;hovCart=ptr.on&&!menuOpen&&carts.size?cartAtPt(ptr.x-ox,ptr.y-oy):null;if(hovCart)hov=null;/* pointing at a cart: it's what you're looking at, not the ground behind it */
  ctx.translate(ox,oy);
  const ci=Math.floor(pl.x),cj=Math.floor(pl.y),R=30,items=[];fireLights=[];
@@ -1632,7 +1631,7 @@ function draw(){
    if(full){ctx.fillStyle=bg;ctx.fillRect(R[0],R[1],R[2]-R[0],R[3]-R[1]);for(const it of inR)drawIt(it)}
    else for(const it of inR)if(it[0]>=kmin){if(wcStatic(it[1])&&!hookT(it)){WC_RE=true;drawIt(it);WC_RE=false}else drawIt(it)}
    ctx.restore()}}
- else for(const it of items)drawIt(it);
+ else{ctx.fillStyle=UG!==null?'#0d1218':'#99d9ea';ctx.fillRect(-ox,-oy,W,H);/* sky, or underground the dark where you can't see */for(const it of items)drawIt(it)}
  ctx.globalAlpha=1;
  if(UG!==null){const sy=P.y-pz,py=sy-pl.h,bob=pl.moving?-Math.abs(Math.sin(pl.anim*Math.PI/2))*1.2:0,img=sprite(pl.dir==='left'?'right':pl.dir,pl.moving?CYCLE[Math.floor(pl.anim)%4]:0);
   ctx.globalAlpha=.5;ctx.save();ctx.translate(Math.round(P.x),Math.round(py+bob));if(pl.dir==='left')ctx.scale(-1,1);ctx.drawImage(img,-5,-14);drawTool();ctx.restore();ctx.globalAlpha=1}/* underground: you show through the wall in front */
@@ -3706,7 +3705,7 @@ function biomeAt(i,j){if(TESTW)return 'Test world';const t=tile(i,j);
 const fmtTime=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return(h?h+'h ':'')+(h||m?m+'m ':'')+x+'s'};
 const MAT_NAME={icestone:'Ice stone',planks:'Planks',brick:'Brick',clay:'Clay',snow:'Snow',stone:'Stone',ice:'Ice',wood:'Wood',mvraw:'Mervanum ore',mv:'Mervanum block',coalore:'Coal ore',ironore:'Iron ore',iron:'Iron block'};
 /* Options: the info screen can stay on (remembered), and can show everything or just the basics */
-let infoOn=store.get('frostbound:info')==='on',infoBasic=store.get('frostbound:infomode')==='basic',fpsN=0,fpsT=0,fps=0,infoT=0,fpsOn=store.get('frostbound:fps')!=='off',workMs=0,workN=0,fpsMax=0,fpsShown='';
+let lastWork=0,infoOn=store.get('frostbound:info')==='on',infoBasic=store.get('frostbound:infomode')==='basic',fpsN=0,fpsT=0,fps=0,infoT=0,fpsOn=store.get('frostbound:fps')!=='off',workMs=0,workN=0,fpsMax=0,fpsShown='';
 /* the screen only shows as many frames as it refreshes (often 60), so "max" is how many frames a second the game could make: 1 second / the time one frame takes to work out */
 function fpsUI(){document.getElementById('fpsOpt').textContent='FPS counter: '+(fpsOn?'On':'Off');document.getElementById('fpsC').hidden=!fpsOn||!cur||menuOpen}
 document.getElementById('fpsOpt').addEventListener('click',()=>{fpsOn=!fpsOn;store.set('frostbound:fps',fpsOn?'on':'off');fpsUI()});
@@ -3716,6 +3715,7 @@ document.getElementById('fpsOpt').addEventListener('click',()=>{fpsOn=!fpsOn;sto
    (computers differ a lot: what's fast on one can be slow on another). Its choice is remembered */
 const GFX_NAME={auto:'Auto',sharp:'Sharp',fast:'Fast'};let gfxLowT=0,gfxTry=null;
 const TUNES=[{},{rs:1},{rs:1,lite:1},{rs:1,lite:1,off:1},{rs:1,off:1},{lite:1}];
+try{if(localStorage.getItem('frostbound:gfxv')!=='26'){localStorage.setItem('frostbound:gfxv','26');localStorage.setItem('frostbound:gfx','auto');localStorage.setItem('frostbound:tune','0');GFX='auto'}}catch(e){}/* (once, after the graphics changes: back to Auto so it finds the best for this computer) */
 let tuneI=(()=>{try{const v=+localStorage.getItem('frostbound:tune');return v>0&&v<TUNES.length?v:0}catch(e){return 0}})();
 function gfxApply(){const t=GFX==='auto'?TUNES[gfxTry?gfxTry.order[gfxTry.k]:tuneI]:GFX==='fast'?{rs:1,lite:1}:{};
  rsAuto=t.rs||2;LITE=!!t.lite;WC_OFF=!!t.off;if(LITE&&AUR.style.display!=='none')AUR.style.display='none';fit()}
@@ -3738,6 +3738,7 @@ function infoUI(){document.getElementById('infoOpt').textContent='Info screen (F
 function setInfo(on){infoOn=on;store.set('frostbound:info',on?'on':'off');document.getElementById('info').hidden=!on;infoUI();if(on)updInfo()}
 document.getElementById('infoOpt').addEventListener('click',()=>setInfo(!infoOn));
 document.getElementById('infoMode').addEventListener('click',()=>{infoBasic=!infoBasic;store.set('frostbound:infomode',infoBasic?'basic':'all');infoUI();updInfo()});
+let gpuN=null;function gpuName(){if(gpuN!==null)return gpuN;gpuN='unknown';try{const c=document.createElement('canvas'),g=c.getContext('webgl');if(!g)return gpuN='none (no WebGL: everything is drawn by the processor)';const x=g.getExtension('WEBGL_debug_renderer_info');gpuN=x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)).slice(0,60):'yes';const l=g.getExtension('WEBGL_lose_context');l&&l.loseContext()}catch(e){}return gpuN}
 function updInfo(){if(!infoOn)return;document.getElementById('info').style.visibility=menuOpen?'hidden':'';const el=document.getElementById('infoT');
  if(!cur){el.innerHTML='<tr><td>Info</td><td>Open a world to see it</td></tr>';return}
  const i=Math.floor(pl.x),j=Math.floor(pl.y),z=Math.round(pl.z),t=tile(i,j);
@@ -3746,18 +3747,18 @@ function updInfo(){if(!infoOn)return;document.getElementById('info').style.visib
  const look=hov?(hov.tree?'Tree':(MAT_NAME[matOf(hov.i,hov.j,hov.L)]||'Snow')+' at '+hov.i+', '+hov.j+', height '+hov.L):'Nothing';
  const nearPens=pens.filter(p=>Math.hypot(p.x-pl.x,p.y-pl.y)<12).length;
  const mode=share?(share.role==='host'?'Hosting (code '+share.code+')':'Joined a friend'):cur.srv?'Server':CREATIVE?'Creative':'Singleplayer';
- const rows=[['Position','X '+pl.x.toFixed(1)+'  Y '+pl.y.toFixed(1)+(EARTH?(()=>{const [a,o]=earthLL(pl.x,pl.y);return '  ('+Math.abs(a).toFixed(1)+(a>=0?'N':'S')+' '+Math.abs(o).toFixed(1)+(o>=0?'E':'W')+')'})():'')],['Height',String(z)+(z<t.base?' ('+(t.base-z)+' below the surface)':'')],['Facing',{up:'North',down:'South',left:'West',right:'East'}[pl.dir]||'South'],
+ const rows=[['Speed',fps+' FPS, game work '+(lastWork?lastWork.toFixed(1):'?')+' ms a frame'],['Drawing',(RS===2?'sharp':'half pixels')+(LITE?', simple light':', cozy light')+(WC_OFF?', no saved picture':WC?', saved picture':'')+', '+cv.width+'x'+cv.height+(gfxTry?' (testing)':'')],['Graphics card',gpuName()],['Position','X '+pl.x.toFixed(1)+'  Y '+pl.y.toFixed(1)+(EARTH?(()=>{const [a,o]=earthLL(pl.x,pl.y);return '  ('+Math.abs(a).toFixed(1)+(a>=0?'N':'S')+' '+Math.abs(o).toFixed(1)+(o>=0?'E':'W')+')'})():'')],['Height',String(z)+(z<t.base?' ('+(t.base-z)+' below the surface)':'')],['Facing',{up:'North',down:'South',left:'West',right:'East'}[pl.dir]||'South'],
   ['Biome',biomeAt(i,j)],['Standing on',um],['Looking at',look],
   ['Time',String(hr).padStart(2,'0')+':'+String(mn).padStart(2,'0')+' ('+part+')'],['Day',String(cur.days||1)],['Played',fmtTime(cur.playT||0)],
   ['Weather',WX_NAME[wx]||'Clear'],['Health',(Math.round(hp*10)/10)+' / 10'],['Heat',(Math.round(th*10)/10)+' / 10'],
   ['Underground',UG!==null?'Yes':'No'],['Build height',String(buildOff)],['Penguins near',String(nearPens)],
-  ['World',cur.name],['Seed',String(cur.seed)],['Mode',mode],['FPS',String(fps)]];
+  ['World',cur.name],['Seed',String(cur.seed)],['Mode',mode]];
  const BASIC=['FPS','Position','Height','Facing','Biome','Time','Day','Played'];
  el.innerHTML=(infoBasic?rows.filter(r=>BASIC.includes(r[0])):rows).map(([a,b])=>'<tr><td>'+a+'</td><td>'+String(b).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')+'</td></tr>').join('')}
 addEventListener('keydown',e=>{if(e.key==='F3'||(keyAct(e.key.toLowerCase())==='info'&&!e.repeat&&!(e.target&&e.target.tagName==='INPUT')&&!menuOpen)){e.preventDefault();if(!e.repeat)setInfo(!infoOn)}});
 document.getElementById('infobtn').addEventListener('click',()=>{setInfo(!infoOn);cv.focus()});
 document.getElementById('info').hidden=!infoOn;infoUI();fpsUI();
-function infoTick(dt){achPopTick(dt);fpsN++;fpsT+=dt;if(fpsT>=.5){fps=Math.round(fpsN/fpsT);fpsN=0;fpsT=0;gfxWatch(fps);if(workN){fpsMax=Math.round(1000/Math.max(.25,workMs/workN));workMs=0;workN=0}
+function infoTick(dt){achPopTick(dt);fpsN++;fpsT+=dt;if(fpsT>=.5){fps=Math.round(fpsN/fpsT);fpsN=0;fpsT=0;gfxWatch(fps);if(workN){lastWork=workMs/workN;fpsMax=Math.round(1000/Math.max(.25,workMs/workN));workMs=0;workN=0}
   const c=document.getElementById('fpsC'),h=!fpsOn||!cur||menuOpen;if(c.hidden!==h)c.hidden=h;const txt=fps+' FPS';/* just the speed the game is running at right now */if(!h&&txt!==fpsShown){fpsShown=txt;c.innerHTML=txt}}infoT-=dt;if(infoT<=0){infoT=.25;updInfo()}}
 let heldShown=null;
 function heldTick(){if(!cur||menuOpen)return;const s=inv[HOT0+sel],id=ok(s)?s.id:'';const k=sel+':'+id;if(heldShown===null){heldShown=k;return}
