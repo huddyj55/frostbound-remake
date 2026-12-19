@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.31)</title>
+<title>Frostbound (Version 1.00.32)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -265,7 +265,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.31</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.32</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -2406,7 +2406,9 @@ function placeRail(h){if(TEST()){toast('You can\'t build in the test world');ret
  const lineX=nX.some(([a,b])=>railAx(rl(a,b),0)),lineY=nY.some(([a,b])=>railAx(rl(a,b),1));/* lines of track already reaching this square from both ways: lay a crossing */
  /* going up a hill: a track one level higher right next to this square (on the block in front), running this way: this rail goes up to it */
  const up=(a,b,ax)=>{const r=rails.get(a+','+b);return!!r&&r.d===ax&&!r.s&&r.L===L+1},upX=[-1,1].filter(q=>up(h.i+q,h.j,0)),upY=[-1,1].filter(q=>up(h.i,h.j+q,1));
- const d=lineX&&lineY?2:canX.length>canY.length?0:canY.length>canX.length?1:!canX.length&&(upX.length||upY.length)?(upX.length>=upY.length?0:1):Math.abs(h.i+.5-pl.x)>=Math.abs(h.j+.5-pl.y)?0:1;
+ const dn=(a,b,ax)=>{const r=rails.get(a+','+b);return!!r&&r.d!==2&&!r.s&&r.L===L-1&&(r.d===ax||![[a-1,b],[a+1,b],[a,b-1],[a,b+1]].some(([x,y])=>{const n=rails.get(x+','+y);return n&&n.L===r.L}))};
+ const hX=upX.length+[-1,1].filter(q=>dn(h.i+q,h.j,0)).length,hY=upY.length+[-1,1].filter(q=>dn(h.i,h.j+q,1)).length;/* tracks one level up or down next to it */
+ const d=lineX&&lineY?2:canX.length>canY.length?0:canY.length>canX.length?1:!canX.length&&(hX||hY)?(hX>=hY?0:1):Math.abs(h.i+.5-pl.x)>=Math.abs(h.j+.5-pl.y)?0:1;
  const ups=d===0?upX:d===1?upY:[],sl=ups.length===1?ups[0]:0;
  {const s=inv[HOT0+sel];if(ok(s)&&s.id==='rail'){if(!CREATIVE&&--s.n<=0)inv[HOT0+sel]=null}else if(!take('rail'))return}
  doEdit(sl?{o:'R',i:h.i,j:h.j,L,d,s:sl}:{o:'R',i:h.i,j:h.j,L,d});
@@ -2471,7 +2473,12 @@ const cartTop=(c,q)=>c.L+1+c.cols[q].length+(cartCap(c,q)?2:0);
 /* really standing (or riding) on that cart square: at its top, not somewhere high above it (like on the ground over a tunnel it runs through) */
 const onCartTop=(m,z,lo=.4)=>z>=cartTop(m[0],m[1])-lo&&z<=cartTop(m[0],m[1])+.6;/* the wheels take one layer (a block can go in it, between the wheels), then the blocks built on that square, then a furnace if there is one */
 function cartSolid(i,j,L){const m=cartAt(i,j);return!!m&&L>=m[0].L&&L<cartTop(m[0],m[1])}
-const cartDZ=c=>c&&c.mv&&c.mv.dl?-c.mv.dl*(1-Math.min(1,c.mv.t/(c.mv.T||CART_T))):0;/* going up or down a hill: how far (in levels) it's drawn from its new level, sliding there */
+/* how high the track is under a point of a cart (in levels): on a hill rail it rises evenly from one end of the square to the other */
+function trackH(c,fi,fj){const ax=c.ax,ce=(ax===0?fi:fj)+.5,sq=Math.floor(ce+1e-6),t=Math.min(1,Math.max(0,ce-sq)),i=ax===0?sq:Math.round(fi),j=ax===0?Math.round(fj):sq,r=rails.get(i+','+j);
+ if(!r||!railAx(r,ax))return c.L;const h=r.s&&r.d===ax?r.L+(r.s>0?t:1-t):r.L;return Math.abs(h-c.L)<=1.01?h:c.L}
+/* going up or down a hill: the whole cart is drawn at the height of the highest bit of track under it (so it never sinks into the hill),
+   which changes smoothly as it rolls, instead of jumping a level at once. How far (in levels) that is from its level */
+const cartDZ=c=>{if(!c||!c.cols)return 0;const [oi,oj]=cartOff(c);let h=-1e9;for(let q=0;q<4;q++){const [a,b]=cellAB(c,q);h=Math.max(h,trackH(c,c.i+a+oi,c.j+b+oj))}return h-c.L};
 const rideDZ=()=>rideRef?cartDZ(carts.get(rideRef.id)):0;
 const cartOff=c=>{if(!c.mv)return[0,0];const f=1-Math.min(1,c.mv.t/(c.mv.T||CART_T));return[-c.mv.di*f,-c.mv.dj*f]};
 function cartTick(dt){cartCD=Math.max(0,cartCD-dt);
