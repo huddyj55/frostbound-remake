@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.33)</title>
+<title>Frostbound (Version 1.00.34)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -265,7 +265,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.33</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.34</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -2518,9 +2518,10 @@ function cartTrain(c){const out=[c],seen=new Set([c.id]);const add=b=>{if(seen.h
 const COAST=[.24,.27,.3,.34,.38,.43,.49,.56,.64,.74];/* how long each square takes as a pushed cart rolls on and slows down */
 function cartPush(c,di,dj){if(cartCD>0||TEST())return;if(cartMove(c,di,dj,false))cartCoast.set(c.id,{di,dj,k:0})}
 /* roll a cart (and every cart joined to it) one square, if the track carries on and nothing's in the way */
+let cartWhy='';/* why the last cart move couldn't happen */
 function cartMove(c,di,dj,auto,dur){const T=cartTrain(c),ids=new Set(T.map(x=>x.id));
  for(const x of T)if(x.mv)return false;
- const stop=msg=>{if(!auto){cartCD=.6;if(msg)toast(msg)}return false};
+ const stop=msg=>{cartWhy=msg||'something is in the way';if(!auto){cartCD=.6;if(msg)toast(msg)}return false};
  /* the level each cart goes to: a rail up a hill takes the levels at both its ends. The squares at the front say where the cart goes;
     the track under it must join up (no jumping up a step without a hill rail), and no square can be more than a level off */
  const NL=new Map();
@@ -2532,7 +2533,7 @@ function cartMove(c,di,dj,auto,dur){const T=cartTrain(c),ids=new Set(T.map(x=>x.
   if(nl===undefined)return stop('The track ends here');NL.set(x.id,{nl,acc})}
  for(const x of T)for(let q=0;q<4;q++){const [a0,b0]=cellAB(x,q),a=x.i+a0+di,b=x.j+b0+dj,k=a+','+b,{nl,acc}=NL.get(x.id),A=acc[q][2];
   const m=cartAt(a,b);if(m&&!ids.has(m[0].id))return stop();
-  if(wheels.has(k))return stop('Something is in the way');for(let z=Math.max(nl,Math.min(...A));z<cartTop(x,q)+nl-x.L;z++)if(solid(a,b,z))return stop('Something is in the way');
+  if(wheels.has(k))return stop('Something is in the way');for(let z=Math.max(nl,Math.min(...A));z<cartTop(x,q)+nl-x.L;z++)if(solid(a,b,z))return stop(z>nl?'The tunnel is too low here: dig out the block at height '+z+' (X '+a+', Y '+b+')':'A block is in the way (X '+a+', Y '+b+')');
   if(!(m&&ids.has(m[0].id)))for(const o of [...pens,...others.values()])if(Math.floor(o.x)===a&&Math.floor(o.y)===b&&Math.abs((o.z||0)-x.L)<1.5)return stop('Something is in the way');/* (someone riding on the train isn't in its way: only the squares it's rolling onto that it isn't already on) */
   if(Math.floor(pl.x)===a&&Math.floor(pl.y)===b&&!cartAt(a,b)&&pl.z<x.L+1.5)return stop()}/* you're standing on the track in front */
  const v=Date.now(),hadR=riderMv,tr=T.length>1?T.map(x=>x.tr||x.id).sort()[0]:null;for(const x of T)doEdit({o:'Q',i:x.i+di,j:x.j+dj,c:{...cartOut(x),L:NL.get(x.id).nl,...(tr&&tr!==x.id?{tr}:{}),v}});
@@ -2562,7 +2563,7 @@ function cartEngines(dt){const done=new Set();
   const dur=Math.max(.07,ENG_STEP/pulling.length),di=c.ax===0?way:0,dj=c.ax===1?way:0;
   for(const f of pulling)if(f.F.burn<=1e-6){const b=f.F.s[f.fs];f.F.burn+=FUEL[b.id];if(--b.n<=0)f.F.s[f.fs]=null;const x=carts.get(f.id);if(x)doEdit({o:'K',i:x.i,j:x.j,cart:x.id+':'+f.q,f:f.F});if(invOpen&&storeF===f.fk)drawInv()}/* burn the next piece of fuel */
   if(cartMove(c,di,dj,true,dur)){for(const f of pulling)f.F.burn=Math.max(0,f.F.burn-dur);engWait.delete(c.id)}
-  else{if(!engWait.has(c.id)&&near)toast('The furnace cart stopped: the track ends or something is in the way');engWait.set(c.id,1)}}}
+  else{if(!engWait.has(c.id)&&near)toast('The furnace cart stopped. '+(cartWhy?cartWhy.charAt(0).toUpperCase()+cartWhy.slice(1):'The track ends or something is in the way'));engWait.set(c.id,1)}}}
 function cartSetOn(c,q,on){const x=carts.get(c.id)||c,engs=x.engs.slice();if(!engs[q])return;engs[q]={...engs[q],on};doEdit({o:'Q',i:x.i,j:x.j,c:{...cartOut(x),engs,v:Date.now()}})}
 function cartItems(items,ci,cj,R){
  for(const [k,w] of wheels){const [i,j]=k.split(',').map(Number);if(Math.abs(i-ci)>R||Math.abs(j-cj)>R)continue;items.push([i+j+.04,15,i,j,(i-j)*16,(i+j)*8])}
