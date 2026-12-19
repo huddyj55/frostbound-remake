@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.40)</title>
+<title>Frostbound (Version 1.00.41)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -266,7 +266,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.40</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.41</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -1795,15 +1795,13 @@ const count=id=>inv.reduce((a,s)=>a+(ok(s)&&s.id===id?s.n:0),0);
 function take(id){if(CREATIVE)return true;/* creative: nothing gets used up */for(let q=inv.length-1;q>=0;q--){const s=inv[q];if(ok(s)&&s.id===id){if(--s.n<=0)inv[q]=null;return true}}return false}
 /* placing or filling uses a snow block, or a stone one if you have no snow */
 const BLOCK_IDS=['snow','stone','ice','wood','mvraw','mv','clay','brick','planks','coalore','ironore','iron','icestone'];
-/* can you build right now? You need a block picked in your hotbar, or an empty hand and some snow or stone in your bag.
-   Holding anything else (a furnace, a pickaxe, food...) never puts down a snow block */
+/* can you build right now? Only with a block picked in your hotbar. An empty slot puts nothing down,
+   and holding anything else (a furnace, a pickaxe, food...) never puts down a snow block */
 function buildOK(){const s=inv[HOT0+sel];if(ok(s))return BLOCK_IDS.includes(s.id)||(toast(ITEMS[s.id]?'You can\'t build with '+ITEMS[s.id].toLowerCase()+'. Pick a block in your hotbar':'Pick a block in your hotbar'),false);
- if(count('snow')||count('stone'))return true;
- const q=[...Array(HOTN).keys()].find(k=>ok(inv[HOT0+k])&&(inv[HOT0+k].id==='furnace'||inv[HOT0+k].id==='fire'));
- toast(q!=null?'To put down your '+ITEMS[inv[HOT0+q].id].toLowerCase()+', pick it in your hotbar (press '+(q+1)+')':'You have no blocks. Dig some snow first');return false}
-function useBlock(){/* uses the block picked in your hotbar; with an empty hand, snow then stone from the bag */
+ toast('Your hand is empty. Pick a block in your hotbar');return false}
+function useBlock(){/* uses the block picked in your hotbar */
  const s=inv[HOT0+sel];if(ok(s)&&BLOCK_IDS.includes(s.id)){const m=s.id;if(!CREATIVE&&--s.n<=0)inv[HOT0+sel]=null;if(invOpen)drawInv();return m}
- if(take('snow'))return 'snow';if(take('stone'))return 'stone';return null}
+ return null}
 /* block icons (snow, stone, ice): a little block built from the game's own top and side pictures, made once and shrunk to 16x16 */
 const BICON={};
 function blockIcon(id){if(BICON[id])return BICON[id];if(!SPR)return null;
