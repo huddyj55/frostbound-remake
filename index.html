@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.38)</title>
+<title>Frostbound (Version 1.00.39)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -202,6 +202,7 @@ body.inmenu #chatlog,body.inmenu #chatform{visibility:hidden}
 .sktabs .mbtn.on{background:var(--frost);color:var(--ink)}
 .skpick{display:flex;align-items:center;gap:8px;flex:1}.skpick input{width:44px;height:32px;padding:0;border:3px solid var(--ink);background:none}
 .scr[data-scr=controls] .listbox{max-height:min(74vh,760px);padding:18px 20px}
+.scr[data-scr=servers]{max-height:none}.scr[data-scr=servers] .listbox{max-height:none;overflow:visible}/* the server list is one long list: the whole screen scrolls, not a little box */
 .listbox{width:100%;max-height:min(56vh,480px);overflow:auto;background:rgba(7,13,20,.95);border:3px solid var(--ink);box-shadow:inset 0 0 0 3px var(--deep);padding:10px}
 .form{width:100%;background:rgba(7,13,20,.95);border:3px solid var(--ink);box-shadow:inset 0 0 0 3px var(--deep);padding:12px;display:flex;flex-direction:column;gap:4px}
 .form .row{margin-top:2px;margin-bottom:8px}
@@ -265,7 +266,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.38</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.39</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -1717,7 +1718,6 @@ function wmTick(dt){if(!mapOpen)return;const s=WM_S[WM.z],k=WM.keys,sp=160*s*dt;
  /* not worked out yet: shown dark */
  if(WM.row<WMH){wmx.fillStyle='#0b1016';wmx.fillRect(0,WM.row,WMW,WMH-WM.row)}
  const at=(x,y)=>[(x-x0)/s,(y-y0)/s];
- for(const o of others.values()){const [px,py]=at(o.x,o.y);wmx.fillStyle='#0b1016';wmx.fillRect(Math.round(px)-2,Math.round(py)-2,5,5);wmx.fillStyle='#ffffff';wmx.fillRect(Math.round(px)-1,Math.round(py)-1,3,3)}
  {const [px,py]=at(pl.x,pl.y),X=Math.round(Math.max(3,Math.min(WMW-4,px))),Y=Math.round(Math.max(3,Math.min(WMH-4,py)));wmx.fillStyle='#0b1016';wmx.fillRect(X-3,Y-3,7,7);wmx.fillStyle='#ff3b3b';wmx.fillRect(X-2,Y-2,5,5)}/* you (on the edge if you're off the map) */
  let txt='World map · '+(s<1?Math.round(1/s)+' dots = 1 square':s===1?'1 dot = 1 square':'1 dot = '+s+' squares');
  if(EARTH){const [a,o]=earthLL(WM.cx,WM.cy);txt+=' · '+Math.abs(a).toFixed(0)+(a>=0?'N':'S')+' '+Math.abs(o).toFixed(0)+(o>=0?'E':'W')}else txt+=' · X '+Math.round(WM.cx)+' Y '+Math.round(WM.cy);
