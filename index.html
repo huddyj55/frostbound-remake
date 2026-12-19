@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.37)</title>
+<title>Frostbound (Version 1.00.38)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -265,7 +265,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.37</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.38</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -3554,7 +3554,7 @@ function audioStart(){if(AC){if(AC.state==='suspended')AC.resume().catch(()=>{})
  const rg=AC.createGain();rg.gain.value=.6;rv.connect(rg);rg.connect(AM);
  musBus=AC.createGain();musBus.gain.value=musicOn?.26:0;musBus.connect(AM);musBus.connect(rv);
  /* a soft echo on the music (a dotted eighth note at the music's speed), fading out after a few repeats */
- {const dl=AC.createDelay(1.5),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=.75;fb.gain.value=.25;wet.gain.value=.14;
+ {const dl=AC.createDelay(1.5),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=.75;musDl=dl;fb.gain.value=.25;wet.gain.value=.14;
   const dlp=AC.createBiquadFilter();dlp.type='lowpass';dlp.frequency.value=2400;musBus.connect(dl);dl.connect(dlp);dlp.connect(fb);fb.connect(dl);dlp.connect(wet);wet.connect(AM);wet.connect(rv)}
  sfxBus=AC.createGain();sfxBus.gain.value=sfxOn?.55:0;sfxBus.connect(AM);const sv=AC.createGain();sv.gain.value=.25;sfxBus.connect(sv);sv.connect(rv);
  NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);{const d=NOISE.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1}
@@ -3568,42 +3568,72 @@ function voice(f,t,att,hold,rel,type,vol,bus,detune){const o=AC.createOscillator
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.setValueAtTime(vol,t+att+hold);g.gain.exponentialRampToValueAtTime(.0001,t+att+hold+rel);
  o.connect(g);g.connect(bus);o.start(t);o.stop(t+att+hold+rel+.1)}
 /* music: made live by the game, so it takes no files and almost no memory.
-   Slow and calm: 60 beats a minute, each chord lasts 2 bars (8 s) and melts into the next.
-   Soft piano chords, warm pads, a low bass and now and then a gentle piano tune with long rests.
-   Every 4 chords the arrangement changes, and sometimes the music stops for a chord to let the world breathe.
-   Day plays warm D major chords, night calmer B minor ones. Blizzards make it quieter and darker */
-const BEAT=1;
-const PROG_DAY=[[38,57,61,64,66],[43,59,62,66,69],[35,57,62,66,69],[33,57,59,64,66],[43,59,62,66,69],[42,57,61,64,69],[40,54,59,62,66],[33,57,61,64,66]];
-const PROG_NIGHT=[[35,57,61,62,66],[43,59,62,66,69],[38,57,61,64,66],[33,57,59,64,66],[40,54,59,62,66],[43,59,62,66,69],[42,57,61,64,69],[35,57,62,66,69]];
-const PENT=[66,69,71,74,76,78,81,83,86];/* D major pentatonic: every note sounds calm over every chord */
-const ARRS=[['pad','keys'],['pad','keys','mel'],['keys'],['keys','mel'],['pad'],['pad','keys','bells'],['pad','mel'],['pad','keys','mel']];
-const KEYPAT=[[[0,0],[1,1],[2,2],[3,3],[4,1],[5,2],[6,3]],[[0,0],[1.5,2],[3,3],[4,1],[6,2]],[[0,0],[2,1],[2,3],[4,2],[6,1]],[[0,0],[1,2],[2,3],[3,1],[5,2],[6,3],[7,1]],[[0,0],[0,2],[4,1],[4,3]]];
-const MELRH=[[[0,3],[3,1],[4,4]],[[0,2],[2,2],[5,3]],[[1,1],[2,1],[3,4]],[[0,4],[6,2]],[[0,1.5],[1.5,.5],[2,4]],[[2,2],[4,4]]];
-let musArr=ARRS[0],musMel=4,musRest=false;
+   Three slow, calm songs take turns. Each plays 16 chords (2 to 2.5 minutes), then a short quiet gap, then the next song.
+   Every chord lasts 2 bars and melts into the next; every 4 chords the instruments change, so a song never repeats exactly.
+   1 Snowfall: D major, 60 beats a minute, soft felt piano and warm pads.
+   2 Northern Lights: F major, 52 beats a minute, dreamy pads, a music box and a slow flute.
+   3 Campfire: A minor, 68 beats a minute, a picked guitar and a flute, like a song by the fire.
+   Night makes the sound softer and darker, and blizzards quieter */
+const SONGS=[
+ {name:'Snowfall',bpm:60,keys:'epiano',mel:'epiano',
+  prog:[[38,57,61,64,66],[43,59,62,66,69],[35,57,62,66,69],[33,57,59,64,66],[43,59,62,66,69],[42,57,61,64,69],[40,54,59,62,66],[33,57,61,64,66]],
+  scale:[66,69,71,74,76,78,81,83,86],
+  arrs:[['pad','keys'],['pad','keys','mel'],['keys'],['keys','mel'],['pad'],['pad','keys','bells'],['pad','mel'],['pad','keys','mel']],
+  kp:[[[0,0],[1,1],[2,2],[3,3],[4,1],[5,2],[6,3]],[[0,0],[1.5,2],[3,3],[4,1],[6,2]],[[0,0],[2,1],[2,3],[4,2],[6,1]],[[0,0],[1,2],[2,3],[3,1],[5,2],[6,3],[7,1]],[[0,0],[0,2],[4,1],[4,3]]],
+  mr:[[[0,3],[3,1],[4,4]],[[0,2],[2,2],[5,3]],[[1,1],[2,1],[3,4]],[[0,4],[6,2]],[[0,1.5],[1.5,.5],[2,4]],[[2,2],[4,4]]]},
+ {name:'Northern Lights',bpm:52,keys:'box',mel:'flute',
+  prog:[[41,57,60,64,67],[40,55,60,62,67],[38,57,60,64,65],[34,57,62,64,65],[41,57,60,64,67],[45,55,60,64,67],[38,57,60,62,65],[43,55,60,62,65]],
+  scale:[65,67,69,72,74,77,79,81,84],
+  arrs:[['pad'],['pad','keys'],['pad','keys','mel'],['pad','mel'],['pad','bells'],['pad','keys','mel'],['keys','mel']],
+  kp:[[[0,1],[1,2],[2,3],[3,4],[4,3],[5,2],[6,1],[7,2]],[[0,1],[1,3],[2,2],[3,4],[5,3],[6,2]],[[0,2],[1.5,3],[3,4],[4,1],[5.5,3],[7,4]],[[0,4],[2,3],[4,2],[6,1]]],
+  mr:[[[0,4],[4,4]],[[0,3],[3,1],[4,4]],[[2,2],[4,4]],[[0,6]],[[0,2],[2,2],[4,4]]]},
+ {name:'Campfire',bpm:68,keys:'guitar',mel:'flute',
+  prog:[[33,55,60,64,71],[41,57,60,64,67],[36,55,59,64,67],[43,55,59,62,64],[33,55,60,64,67],[40,55,59,62,67],[41,57,60,64,69],[43,55,59,62,67]],
+  scale:[64,67,69,72,74,76,79,81,84],
+  arrs:[['keys'],['pad','keys'],['keys','mel'],['pad','keys','mel'],['keys','mel'],['pad','keys']],
+  kp:[[[0,0],[1,2],[2,3],[2.5,4],[3,3],[4,0],[5,2],[6,3],[6.5,4],[7,3]],[[0,0],[1,1],[1.5,2],[2,3],[4,0],[5,1],[5.5,2],[6,4]],[[0,0],[1,3],[2,2],[3,4],[4,0],[5,3],[6,2],[7,1]]],
+  mr:[[[0,2],[2,1],[3,1],[4,4]],[[0,3],[3,1],[4,2],[6,2]],[[1,1],[2,2],[4,4]],[[0,4],[4,2],[6,2]],[[2,2],[4,1],[5,3]]]}];
+let musSong=0,musArr=SONGS[0].arrs[0],musMel=4,musRest=false,musDl=null;
 /* a soft electric piano: a sine with two quiet overtones that fade fast, so it rings like a felt piano */
 function epiano(f,t,vol,bus){const g=AC.createGain(),end=t+4.2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(vol*.4,t+.5);g.gain.exponentialRampToValueAtTime(.0001,end);g.connect(bus);
  [[1,1,0],[2,.2,.6],[3,.05,.3]].forEach(([h,a,d])=>{const o=AC.createOscillator(),og=AC.createGain();o.type='sine';o.frequency.value=f*h;og.gain.setValueAtTime(a,t);if(d)og.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(og);og.connect(g);o.start(t);o.stop(end+.05)})}
+/* a music box: a pure high tone with a bright tick at the start */
+function musicBox(f,t,vol,bus){voice(f,t,.004,.02,2.6,'sine',vol,bus);voice(f*4,t,.002,.005,.25,'sine',vol*.12,bus)}
+/* a soft nylon guitar: a triangle wave whose brightness fades as the string rings */
+function guitar(f,t,vol,bus){const o=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type='triangle';o.frequency.value=f;
+ lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(4000,f*6),t);lp.frequency.exponentialRampToValueAtTime(Math.max(200,f*1.5),t+1.2);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+2.2);o.connect(lp);lp.connect(g);g.connect(bus);o.start(t);o.stop(t+2.3)}
+/* a soft flute: a sine with a slow breathy vibrato and a quiet octave below */
+function flute(f,t,dur,vol,bus){const o=AC.createOscillator(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();o.type='sine';o.frequency.value=f;
+ lfo.frequency.value=4.5;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.005,t+.6);lfo.connect(lg);lg.connect(o.frequency);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.25);g.gain.setValueAtTime(vol*.85,t+Math.max(.3,dur-.2));g.gain.exponentialRampToValueAtTime(.0001,t+dur+.9);
+ o.connect(g);g.connect(bus);o.start(t);lfo.start(t);o.stop(t+dur+1);lfo.stop(t+dur+1);voice(f/2,t,.3,Math.max(.05,dur-.3),.8,'triangle',vol*.15,bus)}
 const hum=()=>(Math.random()-.5)*.03;/* tiny timing wobble, like a person playing */
 function musicTick(){if(!AC||AC.state!=='running'||!musicOn)return;
- while(musNext<AC.currentTime+2){const t=musNext,nightNow=Math.max(0,-Math.cos(dayT*Math.PI*2))>.5,P=nightNow?PROG_NIGHT:PROG_DAY,ch=P[musChord%P.length],len=BEAT*8;
-  if(musChord%4===0){musArr=ARRS[Math.floor(Math.random()*ARRS.length)];musRest=musChord>0&&Math.random()<.2}
-  musChord++;
+ while(musNext<AC.currentTime+2){const S=SONGS[musSong],BT=60/S.bpm,t=musNext,len=BT*8,nightNow=Math.max(0,-Math.cos(dayT*Math.PI*2))>.5;
+  if(musChord>=16){/* the song is over: a quiet gap, then the next song */
+   musChord=0;musSong=(musSong+1)%SONGS.length;musNext+=6;continue}
+  if(musChord===0){musArr=S.arrs[0];musMel=4;if(musDl)musDl.delayTime.setValueAtTime(BT*.75,t)}
+  else if(musChord%4===0){musArr=S.arrs[Math.floor(Math.random()*S.arrs.length)];musRest=musChord===8&&Math.random()<.3}
+  const ch=S.prog[musChord%S.prog.length];musChord++;
   if(musRest){musRest=false;musNext+=len;continue}/* a quiet chord: just the wind */
   const dark=typeof bliz==='number'?bliz:0,lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=(nightNow?900:1200)-dark*500;lp.Q.value=.3;lp.connect(musBus);
   const vol=(1-dark*.5)*1.25,tones=ch.slice(1);
   if(musArr.includes('pad'))/* pads: each chord note twice, a touch out of tune, swelling in slowly and fading out slowly */
    tones.forEach((m,k)=>{voice(mtof(m),t+.15*k,3.2,len-3.4,4,'triangle',.026*vol,lp,-6);voice(mtof(m),t+.15*k,3.2,len-3.4,4,'sine',.04*vol,lp,6)});
   voice(mtof(ch[0]),t,1.2,len-2.2,3,'sine',.13*vol,musBus);/* bass: the chord's root, low and soft */
-  if(musArr.includes('keys')){/* soft broken chords on the piano */
-   const pat=KEYPAT[Math.floor(Math.random()*KEYPAT.length)];
-   for(const [b,k] of pat){const m=k===0?ch[0]+24:tones[k-1];epiano(mtof(m),t+b*BEAT+hum(),(b===0?.07:.045+Math.random()*.015)*vol,lp)}}
-  if(musArr.includes('mel')&&Math.random()<.8){/* a gentle tune: small steps on the pentatonic, starting on a chord note, with rests */
-   const rh=MELRH[Math.floor(Math.random()*MELRH.length)],ct=PENT.map((x,k)=>k).filter(k=>tones.some(c=>(PENT[k]-c)%12===0));
-   rh.forEach(([off],n)=>{if(n===0)musMel=ct.reduce((a,k)=>Math.abs(k-musMel)<Math.abs(a-musMel)?k:a,ct[0]??musMel);
-    else{let s=Math.random()<.75?(Math.random()<.5?-1:1):(Math.random()<.5?-2:2);if(musMel>6)s=-Math.abs(s);if(musMel<2)s=Math.abs(s);musMel=Math.max(0,Math.min(PENT.length-1,musMel+s))}
-    epiano(mtof(PENT[musMel]),t+off*BEAT+hum(),.075*vol,musBus)})}
+  if(musArr.includes('keys')){const pat=S.kp[Math.floor(Math.random()*S.kp.length)];
+   for(const [b,k] of pat){const m=k===0?ch[0]+24:tones[k-1],at=t+b*BT+hum();
+    if(S.keys==='epiano')epiano(mtof(m),at,(b===0?.07:.045+Math.random()*.015)*vol,lp);
+    else if(S.keys==='box')musicBox(mtof(m+12),at,(.035+Math.random()*.01)*vol,musBus);
+    else guitar(mtof(k===0?ch[0]+12:m),at,(k===0?.09:.06+Math.random()*.02)*vol,lp)}}
+  if(musArr.includes('mel')&&Math.random()<.8){/* a gentle tune: small steps on the song's 5-note scale, starting on a chord note, with rests */
+   const SC=S.scale,rh=S.mr[Math.floor(Math.random()*S.mr.length)],ct=SC.map((x,k)=>k).filter(k=>tones.some(c=>(SC[k]-c)%12===0));
+   rh.forEach(([off,dur],n)=>{if(n===0)musMel=ct.reduce((a,k)=>Math.abs(k-musMel)<Math.abs(a-musMel)?k:a,ct[0]??musMel);
+    else{let s=Math.random()<.75?(Math.random()<.5?-1:1):(Math.random()<.5?-2:2);if(musMel>6)s=-Math.abs(s);if(musMel<2)s=Math.abs(s);musMel=Math.max(0,Math.min(SC.length-1,musMel+s))}
+    const f=mtof(SC[musMel]),at=t+off*BT+hum();if(S.mel==='flute')flute(f,at,dur*BT*.95,.05*vol,musBus);else epiano(f,at,.075*vol,musBus)})}
   if(musArr.includes('bells')){/* a few far-away high bells on chord notes */
-   const n=2+Math.floor(Math.random()*3);for(let q=0;q<n;q++){const bt=t+Math.floor(Math.random()*8)*BEAT,m=tones[Math.floor(Math.random()*tones.length)]+24;
+   const n=2+Math.floor(Math.random()*3);for(let q=0;q<n;q++){const bt=t+Math.floor(Math.random()*8)*BT,m=tones[Math.floor(Math.random()*tones.length)]+24;
     voice(mtof(m),bt,.01,.05,3,'sine',.035*vol,musBus);voice(mtof(m)*2,bt,.01,.02,1.2,'sine',.008*vol,musBus)}}
   musNext+=len}}
 /* sound effects */
