@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.34)</title>
+<title>Frostbound (Version 1.00.35)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -265,7 +265,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.34</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.35</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -2456,7 +2456,7 @@ const cartOut=c=>{const o={id:c.id,w:c.w,h:c.h,L:c.L,ax:c.ax,v:c.v};if(c.tr&&c.t
  if(c.engs.some(x=>x))o.engs=c.engs.map(e=>e&&{d:e.d,on:e.on,by:e.by});
  if(c.chs&&c.chs.some(x=>x))o.chs=c.chs.map(x=>{if(!x)return null;const it=x.items.slice();while(it.length&&!it[it.length-1])it.pop();return{items:it}});return o};
 const cartCh=(c,q)=>!!(c.chs&&c.chs[q]);/* is there a chest on square q */
-const cartCap=(c,q)=>!!(c.engs[q]||cartCh(c,q));/* a furnace or chest sits on top: nothing more can be built there */
+const cartCap=(c,q)=>!!(c.engs[q]||cartCh(c,q));/* a furnace or chest sits on top: nothing more can be built there. (For fitting through tunnels it only counts as one block tall, so a cart with a furnace goes through a tunnel two blocks high) */
 const fkey=(c,q)=>'cart:'+c.id+':'+q;/* the contents of the furnace on square q of a cart */
 const cartsOut=()=>[...carts.values()].map(c=>({...cartOut(c),i:c.i,j:c.j}));
 const cellAB=(c,q)=>[q%c.w,(q/c.w)|0];
@@ -2533,7 +2533,7 @@ function cartMove(c,di,dj,auto,dur){const T=cartTrain(c),ids=new Set(T.map(x=>x.
   if(nl===undefined)return stop('The track ends here');NL.set(x.id,{nl,acc})}
  for(const x of T)for(let q=0;q<4;q++){const [a0,b0]=cellAB(x,q),a=x.i+a0+di,b=x.j+b0+dj,k=a+','+b,{nl,acc}=NL.get(x.id),A=acc[q][2];
   const m=cartAt(a,b);if(m&&!ids.has(m[0].id))return stop();
-  if(wheels.has(k))return stop('Something is in the way');for(let z=Math.max(nl,Math.min(...A));z<cartTop(x,q)+nl-x.L;z++)if(solid(a,b,z))return stop(z>nl?'The tunnel is too low here: dig out the block at height '+z+' (X '+a+', Y '+b+')':'A block is in the way (X '+a+', Y '+b+')');
+  if(wheels.has(k))return stop('Something is in the way');for(let z=Math.max(nl,Math.min(...A));z<cartTop(x,q)-(cartCap(x,q)?1:0)+nl-x.L;z++)if(solid(a,b,z))return stop(z>nl?'The tunnel is too low here: dig out the block at height '+z+' (X '+a+', Y '+b+')':'A block is in the way (X '+a+', Y '+b+')');
   if(!(m&&ids.has(m[0].id)))for(const o of [...pens,...others.values()])if(Math.floor(o.x)===a&&Math.floor(o.y)===b&&Math.abs((o.z||0)-x.L)<1.5)return stop('Something is in the way');/* (someone riding on the train isn't in its way: only the squares it's rolling onto that it isn't already on) */
   if(Math.floor(pl.x)===a&&Math.floor(pl.y)===b&&!cartAt(a,b)&&pl.z<x.L+1.5)return stop()}/* you're standing on the track in front */
  const v=Date.now(),hadR=riderMv,tr=T.length>1?T.map(x=>x.tr||x.id).sort()[0]:null;for(const x of T)doEdit({o:'Q',i:x.i+di,j:x.j+dj,c:{...cartOut(x),L:NL.get(x.id).nl,...(tr&&tr!==x.id?{tr}:{}),v}});
