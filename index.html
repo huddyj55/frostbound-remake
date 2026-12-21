@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.45)</title>
+<title>Frostbound (Version 1.00.46)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -266,7 +266,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.45</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.46</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -357,6 +357,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
   <button type="button" class="mbtn" id="infoOpt">Info screen (F3): Off</button>
   <button type="button" class="mbtn" id="fpsOpt">FPS counter: On</button>
   <button type="button" class="mbtn" id="gfxOpt">Graphics: Auto</button>
+  <button type="button" class="mbtn" id="ugOpt">Underground: see 2 layers</button>
   <button type="button" class="mbtn" id="speedOpt">Speed test</button>
   <button type="button" class="mbtn" id="chatOpt">Chat: On</button>
   <button type="button" class="mbtn" id="infoMode">Info shows: Everything</button>
@@ -464,7 +465,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Pickaxes</b><span>Hold one in your hotbar to break blocks faster. Wooden: 5 wood (1.6x faster). Stone: click stone, 3 stone + 2 wood (2.2x). Mervanum: click ingots, 3 ingots + 2 wood (3.2x). You need a pickaxe to mine mervanum ore and mervanum blocks.</span>
    <b>Furnace</b><span>In your bag, click your bricks: 8 bricks make a furnace. Pick it in your hotbar and right click the ground. Stand next to it and click raw mervanum in your bag to melt it into an ingot (a campfire isn't hot enough). Left click it to pick it back up.</span>
    <b>Cooking</b><span>Open your bag next to a furnace. Under the furnace is the cooking menu: click raw meat or a fish to put it in, and add fuel (coal, wood or planks). You can also cook on a campfire: hold raw meat or a fish and right click the campfire, or stand next to it and click the food in your bag. Cooked meat and cooked fish fill you up more than raw food. Don't eat rotten fish!</span>
-   <b>Ice fishing</b><span>Make a fishing rod: in your bag, click your wood (2 wood). Break a hole in frozen water, pick the rod in your hotbar and right click the hole. When it says a bite, right click fast. You can catch green, blue, orange and (rarely) yellow fish, and sometimes a rotten one.</span>
+   <b>Ice fishing</b><span>Make a fishing rod: in your bag, click your wood (2 wood). Break a hole in frozen water, pick the rod in your hotbar and click (left or right) to cast into the nearest hole. When the bobber bobs and it says a bite, click fast to reel in. You can catch green, blue, orange and (rarely) yellow fish, and sometimes a rotten one.</span>
    <b>Ice</b><span>You slide on ice. Break it to get ice blocks.</span>
    <b>Esc</b><span>This menu. On a controller, press Start.</span>
    <b>PS4 / PS5 controller</b><span>Works the same as an Xbox controller: Cross = A (jump), Circle = B (run), Square = X (eat), Triangle = Y (bag), L1 / R1 = LB / RB, L2 / R2 = LT / RT, Create or Share = View (info), Options = Start (menu). Change Keys shows the PlayStation button names when one is plugged in.</span>
@@ -950,10 +951,13 @@ function toolOverlay(base,id,f,hand){let m=toolCache.get(base);if(!m){m={};toolC
  if(f>0&&hand){/* move the hand to the front of the body, in your skin's colours */const bd=base.getContext('2d').getImageData(0,0,10,14).data,px=(X,Y)=>{const q=(Y*10+X)*4;return 'rgb('+bd[q]+','+bd[q+1]+','+bd[q+2]+')'};
   const hd=TOOLHAND[id.startsWith('sword')?'sword':'pick'][f]||[7,9];x.fillStyle=px(4,9);x.fillRect(5,9,1,1);x.fillStyle=px(5,9);x.fillRect(hd[0],hd[1],1,1)}
  for(const [X,Y,col] of TOOLF[id][f]){x.fillStyle=col;x.fillRect(X,Y,1,1)}return m[key]=c}
-function drawTool(){const s=inv[HOT0+sel];if(!ok(s)||!TOOLF[s.id])return;
+function drawTool(){const s=inv[HOT0+sel];if(ok(s)&&s.id==='rod'){drawRod();return}if(!ok(s)||!TOOLF[s.id])return;
  /* holding it: raised. Swinging: back, raised, forward */
  const f=swingP>=0?Math.min(2,Math.floor(swingP*3)):1;
  const side=pl.dir==='right'||pl.dir==='left',base=sprite(side?'right':pl.dir,0);ctx.drawImage(toolOverlay(base,s.id,f,side),-5,-14)}/* facing you or away: the pickaxe is held at your side */
+/* the fishing rod in your hand (in the brown of your tool handles), from your hand out to its tip */
+function drawRod(){const [x1,y1]=rodTip(),x0=3,y0=-6,n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));
+ for(let k=0;k<=n;k++){const x=Math.round(x0+(x1-x0)*k/n),y=Math.round(y0+(y1-y0)*k/n);ctx.fillStyle='#9e693e';ctx.fillRect(x,y,1,1)}}
 const MINE_T={planks:.7,brick:.9,clay:.5,snow:.4,ice:.6,wood:.8,stone:.85,tree:1,mvraw:1.1,mv:1.3,coalore:.95,ironore:1.1,iron:1.3,icestone:.9};/* seconds to break each kind */
 const mineKey=h=>h.tree?'t'+h.i+','+h.j:h.i+','+h.j+','+h.L;
 const mineMat=h=>h.tree?'tree':matOf(h.i,h.j,h.L);
@@ -1065,6 +1069,7 @@ cv.addEventListener('pointerdown',e=>{if(menuOpen||invOpen||(e.button!==0&&e.but
 /* a click (or tap, or controller trigger) on the world at screen point p. button 0 = break/hit, 2 = place/use */
 function worldPress(p,button){pickFloorMode=button===2;try{return worldPress0(p,button)}finally{pickFloorMode=false}}
 function worldPress0(p,button){const e={button};
+ {const s=inv[HOT0+sel];if(ok(s)&&s.id==='rod'){rodUse(p);return}}/* fishing rod in your hand: left or right click casts, and reels in */
  /* right click with raw meat picked in the hotbar: eat it */
  /* right click a chest: open it */
  if(e.button===2){const ch=chestAtPt(p.x-lastOX,p.y-lastOY);if(ch){openChest(ch);return}}
@@ -1086,9 +1091,6 @@ function worldPress0(p,button){const e={button};
   if(ok(s)&&FOOD[s.id]!=null){eat();return}
   if(ok(s)&&s.id==='fire'){buildFire(thingPick(pickAt(p.x-lastOX,p.y-lastOY)));return}
   if(ok(s)&&s.id==='furnace'){placeFurnace(thingPick(pickAt(p.x-lastOX,p.y-lastOY)));return}}/* campfire picked in the hotbar: right click the ground to set it down */
- /* ice fishing: reel in if your line is out; with an empty hand, right click a hole in the ice to cast */
- if(e.button===2&&fishing){reel();return}
- if(e.button===2&&ok(inv[HOT0+sel])&&inv[HOT0+sel].id==='rod'){const hf=pickAt(p.x-lastOX,p.y-lastOY);if(hf&&!hf.tree&&fishHole(hf.i,hf.j)){if(!inReach(hf)){toast('Too far away');return}cast(hf.i,hf.j);return}toast('Right click a hole in the ice to fish');return}/* fishing needs a fishing rod (2 wood) */
  /* left click a campfire: put it out (you get 2 wood back) */
  if(e.button===0){const fu=furnaceAtPt(p.x-lastOX,p.y-lastOY);if(fu){objStart('furnace',fu);return}}
  if(e.button===0){const f=fireAtPt(p.x-lastOX,p.y-lastOY);if(f){objStart('fire',f);return}}
@@ -1311,8 +1313,11 @@ let TC_ON=false,TC_ART=false,TC_FRAME=0;const TCACHE=new Map();
 function tcArtReady(){if(TC_ART)return true;if(!SPR||!woodSprites())return false;for(const m in BLOCKART_SRC)if(!BLOCKART[m])return false;for(const n in MVSRC)if(!MV[n])return false;return TC_ART=true}
 /* the ground cache is off: on real graphics cards hundreds of small saved pictures drew slower than drawing the ground straight */
 const TC_USE=false;
+let FCUT=null;/* the level things in front of you are cut down to this frame (your feet), or null */
+const fcutNear=(i,j)=>FCUT!==null&&Math.abs(i+.5-pl.x)<6&&Math.abs(j+.5-pl.y)<6;
+const cutGone=(i,j,L)=>L>=FCUT&&fadeKeys.has(i+','+j);/* a block cut away in front of you: the faces next to it show */
 function drawTileC(i,j,X,Y){
- if(!TC_USE||UG!==null||!tcArtReady()||(hov&&(hov.radial||(!hov.tree&&hov.i===i&&hov.j===j)))||(mine&&mine.h&&mine.h.i===i&&mine.h.j===j)||(curBT&&curBT.i===i&&curBT.j===j))return drawTile(i,j,X,Y);
+ if(!TC_USE||UG!==null||fadeBelow!==null||fcutNear(i,j)||!tcArtReady()||(hov&&(hov.radial||(!hov.tree&&hov.i===i&&hov.j===j)))||(mine&&mine.h&&mine.h.i===i&&mine.h.j===j)||(curBT&&curBT.i===i&&curBT.j===j))return drawTile(i,j,X,Y);
  const t=tile(i,j),k=i+','+j;let e=TCACHE.get(k);
  if(!e||e.t!==t||e.v!==editVer||e.rs!==RS){
   const vl=layersAt(i,j),lo=vl.length?vl[0]:t.l-1,top=Math.floor(Y-t.l*K-2),bot=Math.ceil(Y-lo*K+16+K+2),w=36,h=Math.max(1,bot-top);
@@ -1328,12 +1333,14 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
   if(SPR)ctx.drawImage(SPR[water?'ice':'snow'][dk],X-16,Yt);
   else poly(ctx,[X,Yt,X+16,Yt+8,X,Yt+16,X-16,Yt+8],water?'#99d9ea':'#ffffff');
   ctx.beginPath();topEdges(i,j,t.l-1,X,Yt);ctx.stroke();return}
- const vl=layersAt(i,j),lo=vl.length?vl[0]:t.l-1;
+ let vl=layersAt(i,j);const lo=vl.length?vl[0]:t.l-1;
+ const nearCut=fcutNear(i,j);
+ if(nearCut){const add=[];for(let L=FCUT-1;L<t.l;L++)if(!vl.includes(L)&&solid(i,j,L))add.push(L);if(add.length)vl=[...vl,...add].sort((a,b)=>a-b)}/* by the cut-away part in front of you: the blocks it used to hide are drawn too, so the cut looks like solid ground (not a hole to the sky) */
  const a0=ctx.globalAlpha;
  for(const L of vl){if(cutAt(i,j,L)||(t.flat&&L<0))continue;/* test world: the floor is invisible */
-  const gh=ghost(L);if(gh)continue;if(!TC_ON){const sy=Y-(L+1)*K+lastOY;if(sy>H||sy+16+K<0)continue}/* off the screen *//* underground: nothing above the cut is drawn (no faint ceiling or surface showing through) */ctx.globalAlpha=fadeBelow!==null&&L<fadeBelow?1:a0;
-  const cut0=cutTop(i,j,L)&&solid(i,j,L+1),Yv=Y-(L+1)*K,m=matOf(i,j,L),st=m==='stone',wd=m==='wood'&&woodSprites(),top=!solid(i,j,L+1)||cut0,r=!solid(i+1,j,L),d=!solid(i,j+1,L),under=!solid(i,j,L-1);
-  if(!gh&&UG!==null&&sealed(i,j,L)){/* underground (in a cave or hole), blocks that don't touch air are just black */
+  const gh=ghost(L);if(gh)continue;if(fadeBelow!==null&&L>=fadeBelow)continue;/* in front of you: the part at and above your feet is cut away, so you're never hidden and never look like you're standing on it */if(!TC_ON){const sy=Y-(L+1)*K+lastOY;if(sy>H||sy+16+K<0)continue}/* off the screen *//* underground: nothing above the cut is drawn (no faint ceiling or surface showing through) */ctx.globalAlpha=fadeBelow!==null&&L<fadeBelow?1:a0;
+  const cut0=cutTop(i,j,L)&&solid(i,j,L+1),Yv=Y-(L+1)*K,m=matOf(i,j,L),st=m==='stone',wd=m==='wood'&&woodSprites(),cutF=fadeBelow!==null&&L===fadeBelow-1&&solid(i,j,L+1),top=!solid(i,j,L+1)||cut0||cutF,r=!solid(i+1,j,L)||(nearCut&&cutGone(i+1,j,L)),d=!solid(i,j+1,L)||(nearCut&&cutGone(i,j+1,L)),under=!solid(i,j,L-1);
+  if(!gh&&UG!==null&&!cutF&&sealed(i,j,L)){/* underground (in a cave or hole), blocks that don't touch air are just black */
    if(r)shape('#000',[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);if(d)shape('#000',[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);if(top)shape('#000',[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8]);continue}
   const C=blockCols(),cm=m==='clay'?CLAYC:C[wd?'wood':m==='ice'?'ice':st?'stone':'snow']||C.snow;
   const ba=BLOCKART[m];
@@ -1349,11 +1356,13 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
   if(r)shape(cm.R,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);
   if(d)shape(cm.L,[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);
   if(top){const tm=cut0?m:topMatOf(i,j,L),ct=tm==='clay'?CLAYC:C[tm==='wood'&&C.wood?'wood':tm==='stone'?'stone':tm==='ice'?'ice':'snow'];shape(ct.T,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8])}}
+  if(top&&!cut0&&L===t.l-1&&t.g<2&&t.l<t.base&&topMatOf(i,j,L)==='ice'){/* a hole dug in the ice: dark open water at the bottom */
+   poly(ctx,[X,Yv+2,X+12,Yv+8,X,Yv+14,X-12,Yv+8],'rgba(20,55,85,.62)');ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(X-4,Yv+6,5,1);ctx.fillRect(X+3,Yv+10,3,1)}
   /* the inside of a window or doorway sits in shadow, so the opening reads as a hole */
   ctx.fillStyle=UG!==null?'rgba(0,0,0,.3)':'rgba(0,0,0,.28)';/* underground the inside of tunnels is darker, so they stand out from the cut slice */
   if(r&&cutAt(i+1,j,L))poly(ctx,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K],ctx.fillStyle);
   if(d&&cutAt(i,j+1,L))poly(ctx,[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K],ctx.fillStyle);
-  if(top&&L+1<t.l&&!cut0&&UG===null)poly(ctx,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8],ctx.fillStyle);
+  if(top&&L+1<t.l&&!cut0&&!cutF&&UG===null)poly(ctx,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8],ctx.fillStyle);
   if(gh){selHook(i,j,L);continue}/* no outlines on the see-through blocks above you */
   /* a faint line where one block sits on another, so a tower shows each block */
   if((r&&solid(i,j,L+1)&&!solid(i+1,j,L+1))||(d&&solid(i,j,L+1)&&!solid(i,j+1,L+1))){ctx.strokeStyle='rgba(40,50,60,.22)';ctx.lineWidth=1;ctx.beginPath();
@@ -1368,7 +1377,7 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
 /* a full block (not a triangle): for deciding which faces of the blocks around it show */
 function shadow(X,Y,w){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(X,Y+8,w,w/2,0,0,7);ctx.fill()}
 /* UG = the first layer above your head when you're underground (in a cave or tunnel with ground over you), else null */
-let UG=null;
+let UG=null,UGV=2;/* UGV: how many layers of the walls around you show underground (Options) */
 /* a campfire's glow only shows when you could see it: one down in a cave or base doesn't light up the snow on the surface,
    and one up on the surface doesn't glow while you're underground */
 function fireLit(i,j){const L=fireLayer(i,j);if(ghost(L))return false;if(UG!==null)return true;
@@ -1380,7 +1389,7 @@ function undergroundCut(){const i=Math.floor(pl.x),j=Math.floor(pl.y),t=tile(i,j
     underground view. But once your feet are below the natural surface (a dug-out base), any roof counts, built or not: otherwise
     walking under the part you roofed over yourself flipped the view to the surface and back */
  const lim=z<t.base-1?t.l:Math.min(t.l,t.base);
- for(let L=z+2;L<lim;L++)if(solid(i,j,L))return z+2;return null}/* the cut is just above your head: you see 2 layers of the walls around you, and the floor stays lit */
+ for(let L=z+2;L<lim;L++)if(solid(i,j,L))return Math.min(z+UGV,L);return null}/* more layers (Options) never go past the ceiling over your head *//* the cut is just above your head: you see 2 layers of the walls around you, and the floor stays lit */
 const ghost=L=>UG!==null&&L>=UG;/* is this layer above your head while you're underground? */
 /* underground you can still dig the 2 layers just above your head when they're in reach, so you can dig your way up and out */
 /* underground, clicks only reach the layers around you: the floor under your feet, your feet, your head and one above (to dig up and out).
@@ -1468,7 +1477,7 @@ function findCover(items,pIdx,P,pz){
  /* only when a real part of your head is hidden (at least a third of it): a hill edge clipping a pixel or two of hair doesn't count */
  let cov=0;
  for(const q of body)if(front.some(it=>itemCovers(it,q[0],q[1])))cov++;
- if(cov<body.length/5)return new Set();/* a fifth of you hidden (more than just your feet) */
+ if(cov<body.length/12)return new Set();/* more than a sliver of you hidden (even just your feet: that made you look like you stood on the wall) */
  /* what fades: things covering your body, plus things clearly in front of you near you. Ground beside or behind you never fades */
  const pk=items[pIdx][0],touching=new Set();
  for(const it of front){if(body.some(q=>itemCovers(it,q[0],q[1]))){touching.add(it);continue}
@@ -1517,7 +1526,7 @@ function wcItems(B){let hi=0,lo=0;const out=[],u0=Math.floor((B[0]-18)/16),u1=Ma
  out.sort((a,b)=>a[0]-b[0]);out.hi=hi;out.lo=lo;return out}/* hi, lo: the tallest column and deepest visible layer there */
 function wcDrawStatic(it){const ty=it[1],i=it[2],j=it[3],X=it[4],Y=it[5];ctx.globalAlpha=1;
  if(ty===0)drawTile(i,j,X,Y);else if(ty===1)drawObj(it[6],i,j,X,Y-tile(i,j).l*K);else if(ty===8)drawChest(i,j,X,Y);else if(ty===10)drawBed(i,j,X,Y);else if(ty===12)drawRail(i,j,X,Y);else if(ty===13)drawRail(i,j,X,Y,true)}
-function wcPaint(C,list,a,b){const s=ctx;ctx=C.g;TC_ON=true;fadeBelow=null;try{for(let n=a;n<b;n++)wcDrawStatic(list[n])}finally{ctx=s;TC_ON=false;C.g.globalAlpha=1}}
+function wcPaint(C,list,a,b){const s=ctx,fc=FCUT;ctx=C.g;TC_ON=true;fadeBelow=null;FCUT=null;/* the saved picture is never cut */try{for(let n=a;n<b;n++)wcDrawStatic(list[n])}finally{ctx=s;TC_ON=false;FCUT=fc;C.g.globalAlpha=1}}
 /* ---------- chunks: the still world is saved in square pieces (chunks) 256 world pixels across. Only the chunks on the screen are
    copied each frame. The ring of chunks just off the screen is drawn a little at a time in the background, so walking never waits;
    chunks far away are thrown away (their memory is reused). Digging or building redraws just that spot of the chunks it touches ---------- */
@@ -1623,8 +1632,12 @@ function draw(){
  for(const p of pens)items.push([p.x+p.y-.5,4,p]);
  for(const o of others.values())items.push([o.x+o.y-.5,6,o]);
  items.sort((a,b)=>a[0]-b[0]);TC_FRAME++;
- const pIdx=items.findIndex(it=>it[1]===2),fadeSet0=pIdx>=0&&UG===null&&!menuOpen?findCover(items,pIdx,P,pz+pl.h):new Set();coverT=fadeSet0.size?coverT+1/60:0;const fadeSet=coverT>=.15?fadeSet0:new Set();fadeCount=fadeSet.size;
- fadeKeys=new Set();for(const it of fadeSet)if(it[1]===0||it[1]===1)fadeKeys.add(it[2]+','+it[3]);
+ const pIdx=items.findIndex(it=>it[1]===2),fadeSet0=pIdx>=0&&!menuOpen?findCover(items,pIdx,P,pz+pl.h):new Set();coverT=fadeSet0.size?coverT+1/60:0;const fadeSet=coverT>=.15?fadeSet0:new Set();fadeCount=fadeSet.size;
+ if(fadeSet.size){/* the blocks right by you that are drawn after you and reach up past your feet get cut too: once the part in front is gone their sides show, and they'd cover you */
+  const bb=[P.x-7,P.y-pz-18,P.x+7,P.y-pz+1],zf=Math.round(pl.z);
+  for(let k=pIdx+1;k<items.length;k++){const it=items[k];if(it[1]!==0||fadeSet.has(it)||Math.abs(it[2]+.5-pl.x)>2.5||Math.abs(it[3]+.5-pl.y)>2.5||tile(it[2],it[3]).l<=zf)continue;
+   const b=itemBox(it);if(b&&bxHit(b,bb))fadeSet.add(it)}}
+ fadeKeys=new Set();for(const it of fadeSet)if(it[1]===0||it[1]===1)fadeKeys.add(it[2]+','+it[3]);FCUT=fadeSet.size?Math.round(pl.z):null;
  if(regs&&fadeSet.size){/* things faded see-through get their whole patch drawn fresh */const n0=items.length;for(const it of fadeSet)regs.push(it.b=itemBox(it));regs=fitR(regs);
   for(const B of regs)scanR(B);let area=0;for(const b of regs)area+=(b[2]-b[0])*(b[3]-b[1]);
   if(area>W*H*.6){regs=null;/* too much: draw it all, so every square on the screen is needed after all */for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++)if(!seen.has(i+','+j)&&onScr(i,j))pushSq(i,j)}
@@ -2973,21 +2986,51 @@ function drawBlizzard(dt){const amt=Math.max(bliz,lsA*.3);if(amt<.02){flakes.len
 let fishing=null;
 /* a fishing hole: frozen water dug down at least one block, with ice at the bottom */
 function fishHole(i,j){const t=tile(i,j);return t.g<2&&t.l<t.base&&topMatOf(i,j,t.l-1)==='ice'}
-function cast(i,j){sfx('cast');fishing={i,j,wait:3+Math.random()*6,bite:0};toast('Line in the water... wait for a bite')}
-function reel(){const f=fishing;fishing=null;
+function cast(i,j){sfx('cast');fishing={i,j,wait:3+Math.random()*6,bite:0,fly:.45};reelFx=null}/* fly: the bobber is still in the air */
+let reelFx=null;/* the bobber (and what you caught) flying back to you */
+function rodUse(p){if(fishing){if(fishing.fly>0)return;reel();return}
+ const h=pickAt(p.x-lastOX,p.y-lastOY);let tg=h&&!h.tree&&fishHole(h.i,h.j)?h:null;
+ if(!tg){/* not on a hole: the nearest hole in reach */let bd=1e9;const ci=Math.floor(pl.x),cj=Math.floor(pl.y);
+  for(let i=ci-5;i<=ci+5;i++)for(let j=cj-5;j<=cj+5;j++){const d=Math.hypot(i+.5-pl.x,j+.5-pl.y);if(d<=REACH&&d<bd&&fishHole(i,j)){bd=d;tg={i,j}}}}
+ else if(Math.hypot(tg.i+.5-pl.x,tg.j+.5-pl.y)>REACH){toast('Too far away');return}
+ if(!tg){toast('Stand by a hole in the ice to fish');return}
+ const dx=tg.i-tg.j+.0-(pl.x-pl.y);if(Math.abs(dx)>.3)pl.dir=dx<0?'left':'right';/* turn to face the hole */
+ cast(tg.i,tg.j)}
+function rodTip(){const f=fishing;return f&&f.fly<=0?[12,-11]:[10,-17]}/* where the rod's tip is (from your feet): raised, or dipped toward the water while the line is in */
+function reel(){const f=fishing;fishing=null;reelFx={i:f.i,j:f.j,t:0,id:null};sfx('cast');
  if(f.bite>0){const r=Math.random(),id=r<.1?'rottenfish':r<.4?'fish':r<.68?'fish_g':r<.88?'fish_o':'fish_y';/* blue and green are common, orange less, yellow is rare, and now and then a rotten one */
-  give(id,1);toast(id==='rottenfish'?'Caught... a rotten fish':'Caught a '+ITEMS[id].toLowerCase()+'!');sfx('splash');const P=scr(f.i+.5,f.j+.5),y=P.y-tile(f.i,f.j).l*K+8;for(let n=0;n<10;n++)parts.push({x:P.x+(Math.random()-.5)*8,y,vx:(Math.random()-.5)*40,vy:-20-Math.random()*30,life:.5,c:'#ffffff'});saveProgress()}
+  reelFx.id=id;give(id,1);toast(id==='rottenfish'?'Caught... a rotten fish':'Caught a '+ITEMS[id].toLowerCase()+'!');sfx('splash');const P=scr(f.i+.5,f.j+.5),y=P.y-tile(f.i,f.j).l*K;for(let n=0;n<10;n++)parts.push({x:P.x+(Math.random()-.5)*8,y,vx:(Math.random()-.5)*40,vy:-20-Math.random()*30,life:.5,c:'#ffffff'});saveProgress()}
  else toast(f.wait>0?'Reeled in too early':'It got away')}
-function fishUpdate(dt){const f=fishing;if(!f)return;
+function fishUpdate(dt){if(reelFx){reelFx.t+=dt;if(reelFx.t>.5)reelFx=null}const f=fishing;if(!f)return;
+ {const s=inv[HOT0+sel];if(!ok(s)||s.id!=='rod'){fishing=null;toast('You put the rod away, so the line came in');return}}
+ if(f.fly>0){f.fly-=dt;if(f.fly<=0){sfx('splash');fishSplash(f.i,f.j,8);toast('Line in the water... wait for a bite')}return}
  if(Math.hypot(f.i+.5-pl.x,f.j+.5-pl.y)>REACH+.5||!fishHole(f.i,f.j)){fishing=null;toast('Your line came out');return}
- if(f.wait>0){f.wait-=dt;if(f.wait<=0){f.bite=1.4;sfx('bite');toast('A bite! Right click now!')}}
+ if(f.wait>0){f.wait-=dt;if(f.wait<=0){f.bite=1.4;sfx('bite');toast('A bite! Click now!')}}
  else if(f.bite>0){f.bite-=dt;if(f.bite<=0){f.bite=0;f.wait=3+Math.random()*6;toast('It got away... wait for another bite')}}}
-function drawFishing(P,pz){const f=fishing;if(!f)return;
- const H=scr(f.i+.5,f.j+.5),hy=H.y-tile(f.i,f.j).l*K+8,dip=f.bite>0?2+Math.round(Math.sin(time*30)):Math.round(Math.sin(time*3)*.6);
- /* the line, from your hand to the bobber (colours from your player and fire art) */
- const hx=P.x+(pl.dir==='left'?-5:5),hyy=P.y-pz-pl.h-7;
- ctx.strokeStyle='#1a1c2c';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(hx+.5,hyy+.5);ctx.quadraticCurveTo((hx+H.x)/2,Math.max(hyy,hy)+6,H.x+.5,hy+dip-1.5);ctx.stroke();
- ctx.fillStyle='#c93038';ctx.fillRect(Math.round(H.x)-1,hy+dip-2,3,2);ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(H.x)-1,hy+dip,3,1)}
+function fishSplash(i,j,n){const P=scr(i+.5,j+.5),y=P.y-tile(i,j).l*K;for(let k=0;k<n;k++)parts.push({x:P.x+(Math.random()-.5)*8,y,vx:(Math.random()-.5)*36,vy:-18-Math.random()*26,life:.45,c:'#ffffff'})}
+function drawFishing(P,pz){const f=fishing,R=reelFx;if(!f&&!R)return;
+ const tp=rodTip(),sg=pl.dir==='left'?-1:1,tx=P.x+sg*tp[0],ty=P.y-pz-pl.h+tp[1];/* the tip of your rod */
+ const at=(i,j)=>{const H=scr(i+.5,j+.5);return[H.x,H.y-tile(i,j).l*K]};
+ ctx.strokeStyle='#1a1c2c';ctx.lineWidth=1;
+ if(R){/* reeling in: the bobber, or the fish you caught, flies up out of the hole to you */
+  const [hx,hy]=at(R.i,R.j),k=Math.min(1,R.t/.5),x=hx+(tx-hx)*k,y=hy+(ty-hy)*k-Math.sin(k*Math.PI)*22;
+  ctx.beginPath();ctx.moveTo(tx+.5,ty+.5);ctx.lineTo(x+.5,y+.5);ctx.stroke();
+  const im=R.id&&FOODART[R.id];if(im&&im.complete)ctx.drawImage(im,Math.round(x)-4,Math.round(y));else{ctx.fillStyle='#c93038';ctx.fillRect(Math.round(x)-1,Math.round(y)-1,3,2);ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(x)-1,Math.round(y)+1,3,1)}
+  if(!f)return}
+ const [hx,hy]=at(f.i,f.j);
+ if(f.fly>0){/* casting: the bobber flies in an arc from your rod to the hole */
+  const k=1-f.fly/.45,x=tx+(hx-tx)*k,y=ty+(hy-ty)*k-Math.sin(k*Math.PI)*26;
+  ctx.beginPath();ctx.moveTo(tx+.5,ty+.5);ctx.quadraticCurveTo((tx+x)/2,Math.min(ty,y)-4,x+.5,y+.5);ctx.stroke();
+  ctx.fillStyle='#c93038';ctx.fillRect(Math.round(x)-1,Math.round(y)-1,3,2);ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(x)-1,Math.round(y)+1,3,1);return}
+ const dip=f.bite>0?1+Math.round(Math.abs(Math.sin(time*30))):0,bx=Math.round(hx),by=Math.round(hy+Math.sin(time*2.5)*.6);
+ /* rings spreading out on the water round the bobber (faster and more of them when a fish bites) */
+ ctx.save();ctx.beginPath();ctx.moveTo(hx,hy-6);ctx.lineTo(hx+12,hy);ctx.lineTo(hx,hy+6);ctx.lineTo(hx-12,hy);ctx.closePath();ctx.clip();/* (only on the water) */
+ const sp=f.bite>0?2.2:.7;for(let n=0;n<2;n++){const q=(time*sp+n/2)%1,r=2+q*9;ctx.globalAlpha=(1-q)*.7;ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.ellipse(bx+.5,by+.5,r,r/2,0,0,7);ctx.stroke()}
+ ctx.restore();ctx.globalAlpha=1;
+ /* the line comes down from your rod's tip into the water */
+ ctx.strokeStyle='#1a1c2c';ctx.beginPath();ctx.moveTo(tx+.5,ty+.5);ctx.quadraticCurveTo((tx+bx)/2,Math.max(ty,by-dip)-2,bx+.5,by-dip-1.5);ctx.stroke();
+ /* the bobber sits low in the water: only its red top shows, pulled under when a fish bites */
+ ctx.fillStyle='#c93038';ctx.fillRect(bx-1,by-dip-2,3,2);ctx.fillStyle='#ffffff';ctx.fillRect(bx-1,by-dip-3,3,1)}
 /* ---------- username, worlds and saving ---------- */
 const $=id=>document.getElementById(id);
 const menu=$('menu'),uname=$('uname'),wlist=$('wlist'),wnameI=$('wname'),wseedI=$('wseed'),who=$('who');
@@ -3548,6 +3591,9 @@ chatin.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==c
 chatbtn.addEventListener('click',()=>{chatform.hidden?chatOpen():chatClose()});
 function chatUI(){$('chatOpt').textContent='Chat: '+(chatOn?'On':'Off');const live=chatOn&&!!cur&&!!chatChan();chatbtn.style.display=live?'':'none';
  if(!live){if(chatlog.firstChild)chatlog.textContent='';chatClose()}}
+UGV=Math.min(6,Math.max(2,+store.get('frostbound:ugv')||2));
+function ugUI(){$('ugOpt').textContent='Underground: see '+UGV+' layers'}ugUI();
+$('ugOpt').addEventListener('click',()=>{UGV=UGV>=6?2:UGV+1;store.set('frostbound:ugv',String(UGV));ugUI()});/* 2 to 6 layers of the walls around you, then back to 2 */
 $('chatOpt').addEventListener('click',()=>{chatOn=!chatOn;store.set('frostbound:chat',chatOn?'on':'off');chatUI()});
 setInterval(chatUI,500);chatUI();
 loadData();updateWho();
