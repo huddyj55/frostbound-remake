@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.51)</title>
+<title>Frostbound (Version 1.00.52)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -266,7 +266,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.51</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.52</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -445,7 +445,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Blue bar</b><span>Heat. You get cold outside, faster at night and in blizzards. Warm up under a roof or by a campfire.</span>
    <b>Green bar</b><span>Health. You lose it when you are freezing. Eat food to get it back.</span>
    <b>Penguins</b><span>Click a penguin 3 times to get raw meat. Pick the meat in your hotbar and right click to eat it.</span>
-   <b>Knives</b><span>Make a knife from 1 stone and 1 wood (click your stone in the bag). A knife hits twice as hard as your hand (pickaxes hit a bit harder than your hand). Knives can't break blocks.</span>
+   <b>Knives</b><span>Make a knife from 1 stone and 1 wood (click your stone in the bag). A knife is your weapon: left click to swing it, and it hits the nearest animal in reach (or player, if friendly fire is on). It hits twice as hard as your hand. Knives can't break blocks. You also need a knife to clean shrimp and scrape the scales off fish.</span>
    <b>Frostbites</b><span>Little ice creatures that come out at night, in blizzards and in fog. They chase you and their bite makes you colder and hurts. Hitting one knocks it back, but it comes straight back for you. They're a bit slower than you, they're scared of campfires and furnaces, and 3 hits shatter one (you get ice). In the morning they fade away. Nights are long, so stay near a fire.</span>
    <b>Deer</b><span>Deer live in the snowy forests. They're shy and run if you get close. Click one 4 times for 2 or 3 raw meat.</span>
    <b>Planks</b><span>In your bag, click wood: 1 wood makes 4 planks, a building block.</span>
@@ -464,7 +464,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Clay and bricks</b><span>Clay (orange) runs in veins through the stone underground. Next to a campfire or furnace, click clay in your bag to bake it into a brick. Bricks are also a building block: pick them in your hotbar and right click to build.</span>
    <b>Pickaxes</b><span>Hold one in your hotbar to break blocks faster. Wooden: 5 wood (1.6x faster). Stone: click stone, 3 stone + 2 wood (2.2x). Mervanum: click ingots, 3 ingots + 2 wood (3.2x). You need a pickaxe to mine mervanum ore and mervanum blocks.</span>
    <b>Furnace</b><span>In your bag, click your bricks: 8 bricks make a furnace. Pick it in your hotbar and right click the ground. Stand next to it and click raw mervanum in your bag to melt it into an ingot (a campfire isn't hot enough). Left click it to pick it back up.</span>
-   <b>Cooking</b><span>On a campfire: hold raw meat, a fish or raw shrimp and right click the fire to put it on (up to 3 at once). A little bar shows how it's going; after 8 seconds it turns cooked and you're told it's ready. Right click the fire to take the cooked food off. Putting the fire out gives you back what's on it. In a furnace: open your bag next to it and use the cooking menu (it needs fuel: coal, wood or planks). Cooked food fills you up more than raw. Live shrimp (from fishing) must be cleaned with a knife first: click it in your bag. Don't eat rotten fish!</span>
+   <b>Cooking</b><span>On a campfire: hold raw meat, a fish or raw shrimp and right click the fire to put it on (up to 3 at once). A little bar shows how it's going; after 8 seconds it turns cooked and you're told it's ready. Right click the fire to take the cooked food off. Putting the fire out gives you back what's on it. In a furnace: open your bag next to it and use the cooking menu (it needs fuel: coal, wood or planks). Cooked food fills you up more than raw. Live shrimp (from fishing) must be cleaned with a knife first, and fish need their scales scraped off with a knife: click them in your bag. A fish cooked with its scales on goes rotten. Don't eat rotten fish!</span>
    <b>Ice fishing</b><span>Make a fishing rod: in your bag, click your wood (2 wood). Break a hole in frozen water, pick the rod in your hotbar and click (left or right) to cast into the nearest hole. When the bobber bobs and it says a bite, click fast to reel in. You can catch green, blue, orange and (rarely) yellow fish, and sometimes a rotten one.</span>
    <b>Ice</b><span>You slide on ice. Break it to get ice blocks.</span>
    <b>Esc</b><span>This menu. On a controller, press Start.</span>
@@ -1097,7 +1097,7 @@ function worldPress0(p,button){const e={button};
   if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='bed'){placeBed(bh);return}}}
  /* left click a chest: pick it up (with everything inside) */
  if(e.button===0){const ch=chestAtPt(p.x-lastOX,p.y-lastOY);if(ch){objStart('chest',ch);return}}
- if(e.button===2){const s=inv[HOT0+sel];{const cf=fireAtPt(p.x-lastOX,p.y-lastOY);if(cf){if(ok(s)&&SMELT[s.id]&&FOOD[SMELT[s.id]]){fireCookAdd(cf);return}if(fireCookTake(cf))return}}/* right click a campfire: raw food in your hand goes on it, or take off what's cooked */
+ if(e.button===2){const s=inv[HOT0+sel];{const cf=fireAtPt(p.x-lastOX,p.y-lastOY);if(cf){if(ok(s)&&SMELT[s.id]&&FOOD[SMELT[s.id]]&&s.id!=='rottenfish'){fireCookAdd(cf);return}if(fireCookTake(cf))return}}/* right click a campfire: raw food in your hand goes on it, or take off what's cooked */
   if(ok(s)&&FOOD[s.id]!=null){eat();return}
   if(ok(s)&&s.id==='fire'){buildFire(thingPick(pickAt(p.x-lastOX,p.y-lastOY)));return}
   if(ok(s)&&s.id==='furnace'){placeFurnace(thingPick(pickAt(p.x-lastOX,p.y-lastOY)));return}}/* campfire picked in the hotbar: right click the ground to set it down */
@@ -1108,6 +1108,7 @@ function worldPress0(p,button){const e={button};
  if(e.button===0&&net){const oa=otherAt(p.x-lastOX,p.y-lastOY);if(oa){hitOther(oa[0],oa[1]);return}}
  /* left click a penguin: hit it */
  if(e.button===0){const pg=penAt(p.x-lastOX,p.y-lastOY);if(pg){hitPen(pg);return}}
+ if(e.button===0&&holdingSword()){knifeSwing(p);return}/* knife: swing it, hitting what's nearest in front of you */
  ptr.on=true;ptr.x=p.x;ptr.y=p.y;/* phones: where you touch is where you point */
  const h=pickAt(p.x-lastOX,p.y-lastOY);
  /* jump, then right click on yourself (or the spot you're standing on): a block goes under your feet and you land on it */
@@ -1795,15 +1796,16 @@ const INVIMG=new Image();INVIMG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEU
 const SLOTS=[];for(let r=0;r<10;r++)for(let c=0;c<7;c++)SLOTS.push([6+c*18,6+r*18]);
 for(let r=0;r<10;r++)for(let c=0;c<3;c++)SLOTS.push([142+c*18,6+r*18]);
 const STACK=32;
-const ITEMS={icestone:'Ice stone',bed:'Bed',chest:'Chest',planks:'Planks',snow:'Snow block',stone:'Stone block',ice:'Ice block',wood:'Wood',mvraw:'Mervanum ore',rod:'Fishing rod',furnace:'Furnace',pick_stone:'Stone pickaxe',pick_mv:'Mervanum pickaxe',knife:'Knife',clay:'Clay',brick:'Brick',mvchunk:'Raw mervanum',ingot:'Mervanum ingot',mv:'Mervanum block',coalore:'Coal ore',coal:'Coal',ironore:'Iron ore',ironraw:'Raw iron',ironingot:'Iron ingot',rail:'Rail',wheel:'Wheel',iron:'Iron block',meat:'Raw meat',fish:'Blue fish',shrimp:'Live shrimp',rawshrimp:'Raw shrimp',cookedshrimp:'Cooked shrimp',fish_g:'Green fish',fish_y:'Yellow fish',fish_o:'Orange fish',rottenfish:'Rotten fish',cookedmeat:'Cooked meat',cookedfish:'Cooked fish',fire:'Campfire'};
+const ITEMS={icestone:'Ice stone',bed:'Bed',chest:'Chest',planks:'Planks',snow:'Snow block',stone:'Stone block',ice:'Ice block',wood:'Wood',mvraw:'Mervanum ore',rod:'Fishing rod',furnace:'Furnace',pick_stone:'Stone pickaxe',pick_mv:'Mervanum pickaxe',knife:'Knife',clay:'Clay',brick:'Brick',mvchunk:'Raw mervanum',ingot:'Mervanum ingot',mv:'Mervanum block',coalore:'Coal ore',coal:'Coal',ironore:'Iron ore',ironraw:'Raw iron',ironingot:'Iron ingot',rail:'Rail',wheel:'Wheel',iron:'Iron block',meat:'Raw meat',fish:'Blue fish',shrimp:'Live shrimp',rawshrimp:'Raw shrimp',cookedshrimp:'Cooked shrimp',fish_g:'Green fish',fish_y:'Yellow fish',fish_o:'Orange fish',fish_s:'Scaled blue fish',fish_g_s:'Scaled green fish',fish_y_s:'Scaled yellow fish',fish_o_s:'Scaled orange fish',rottenfish:'Rotten fish',cookedmeat:'Cooked meat',cookedfish:'Cooked fish',fire:'Campfire'};
 const LOG=new Image();LOG.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAGCAYAAADKfB7nAAAAXUlEQVR4XmNkgID/UJpUwMgI0hykKsSgKCZAUHPv0XsMT1dVMWzfcIjBM8COQTqsjYEFpuv+qw8EDYABkGaQISDARLQuHADuAmK8wHD7HdgYmBcYlh1hAIUBRYEIAL9sGED0b4XqAAAAAElFTkSuQmCC";/* Kenji's log art, cut to the log and shrunk to 16x6 */
 /* Kenji's raw meat art (6x6), drawn 2x in the slots */
 const MEAT=new Image();MEAT.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGCAYAAADgzO9IAAAAPklEQVR4XmNkYGBg6Aqw+w+iQaBswyFGEM0IErR/8AsmznBQgQ0syQQXQQMYEiDdIFOYQNpA2tEB2CJsDgAA07YWClJ03eAAAAAASUVORK5CYII=";
 /* Kenji's food art: cooked meat (6x6), 4 fish you catch by fishing, rotten fish and cooked fish (8x8 each) */
 const FOODART={};for(const [k,v] of Object.entries({"shrimp":"iVBORw0KGgoAAAANSUhEUgAAAAwAAAAPCAYAAADQ4S5JAAAAt0lEQVR42pWRsQ2DUAxEnyPa0EAVKQ0lE7ADHVMgxDgIMQUdOzABJRNAwwJOEf2vzweicJWLO/vuDF8oN3CLHPwpFn9QAO3Lc3bRWa4VbE0OQFgPmNlgmVaSdgQQce2cEQHiNOL5eiNFt8sgYT3YDHOVEafR79CGZLb5Fw+CpB0FYGty9S1d1Yr2pfrbl2m1Yjn7g+vf2DM5Za4yG9Q97VS5Wxz4NcZpRFgPB+IBc5Wpe+0KD27iA//SR5tR2kBqAAAAAElFTkSuQmCC","rawshrimp":"iVBORw0KGgoAAAANSUhEUgAAAAwAAAANCAYAAACdKY9CAAAAl0lEQVR42pWRvRGDMAyFP3EMQJned9CmzAjahXnYxStkBOeOPiUbKA3xGUUu8ioX71cWrjBiiH8YgK1rzN62yh2qdYcMUFSrqbR1vOi17wDMKdUk6W0oqpXYVht99PE+mG4TS85hzYtgyVkAnveHRZV+BGeKefev0I/unvc8K4BIUa1Do5HeePRnnFMKidHnWJvWw8Cf+ACa8zxX9hJtZwAAAABJRU5ErkJggg==","cookedshrimp":"iVBORw0KGgoAAAANSUhEUgAAAAwAAAANCAYAAACdKY9CAAAAo0lEQVR42pWQoRHEIBQFl5t0EBETQQcIyrg+6AJFF9cHZSDoABETkRo4BUOAiKximPfg7xfcycwR/SEDeCOn6e8v1WwtRKt54jivWhLtOH3pOC8A9m0FQLmAeHLwRtZgQbnA0l6UUBkh2nUYb+nkBCSi1RnSMNJQAIhWZ+UCrU8p3vbbOvTyyoWaF97IKjqT7B9e+jXu2zoNDngjc/vbEx9e8gfiqECtQOrUVwAAAABJRU5ErkJggg==","cookedmeat":"iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGCAYAAADgzO9IAAAATUlEQVR42mNkYGBgiGTl+s8ABct/f2NkYGBgYIlk5frvK6/IAAcP7/9f/vsbIxMDDsCCLuArr8jA8PD+f6blv78xbn54H0MHI4yB7gAA8IQXs0z2UbYAAAAASUVORK5CYII=","fish_g":"iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAaElEQVR42n2OoQ2AMBREX6tqugASVB3bMEwNtoMQwkSIBssCGNzH0AYo8NQld3k5OGm6SnhB/5UAKpXWGbZ5B2CZVpUHKYToZRzGYqSfSuvM7ZO6lskCZFNBiF7avhZAPs+H6CVELwAHPh4qj1I2ntsAAAAASUVORK5CYII=","fish":"iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAaUlEQVR42mNggAI1/7z/DFgAEz5JBgYGBkaYpLSyMsPTu3cZGBgYGG5tnMQIVwBjTLl05f/aBXsxFDGhGymtrIziJkZkSZgpDAwMcJNQTMjR02EMTnCGWcGAE0y5dOX/lEtX/jMwMDAAAKiMKT85K4WqAAAAAElFTkSuQmCC","fish_y":"iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAaElEQVR42mNggIId253/M2ABTPgkGRgYGBhhkirKAgx37n5gYGBgYPDw3MsIVwBj/PmZ8P/Bw88YipjQjVRRFkBxEyOyJMwUBgYGuEkoJrCwL2BUkOeFWcGAE/z5mfD/z8+E/wwMDAwAmDgrE5F1WkMAAAAASUVORK5CYII=","fish_o":"iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAaElEQVR42mNggILFhTr/GbAAJnySDAwMDIwwSQUJHoYHL74wMDAwMMT2X2GEK4Ax/q+1/n/kzl8MRUzoRipI8KC4iRFZEmYKAwMD3CQUExiDjzLaqDDDrGDACf6vtf7/f631fwYGBgYAeU8pUzTr/vYAAAAASUVORK5CYII=","rottenfish":"iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAUklEQVR42mNggIJIVq7/DFgAEz5JBgYGBkZskst/f2OEK0C2wldekYGBgYFh88P7cEVM2Iz1lVeEW8uILIFsCswkJnS7Nz+8z0AQRLJy/YdZAQCcAxwNaJN6owAAAABJRU5ErkJggg==","cookedfish":"iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAUElEQVR42oWNMQrAIBAE5w5sBNHv+cJ8TxHSpDBNlCMcybazzMCzGuLEmX5BAPHgcZ2yDzaRcgFg9LZP6mlTLjsrFljLMum7PXrjdzXEuRI3fPEcDc80S00AAAAASUVORK5CYII="})){const im=new Image();im.src='data:image/png;base64,'+v;FOODART[k]=im}
+for(const k of ['fish','fish_g','fish_y','fish_o'])FOODART[k+'_s']=FOODART[k];/* a scaled fish: the same fish (a little white mark in the bag shows it's been scraped) */
 const FISHES=['fish_g','fish','fish_y','fish_o'];/* green, blue, yellow, orange ('fish' is the blue one, so fish you already caught stay) */
 /* how much health each food gives back (rotten fish takes some away) */
-const FOOD={rawshrimp:1,cookedshrimp:4,meat:3,cookedmeat:6,fish:2,fish_g:2,fish_y:2,fish_o:2,cookedfish:5,rottenfish:-1};
+const FOOD={rawshrimp:1,cookedshrimp:4,meat:3,cookedmeat:6,fish:2,fish_g:2,fish_y:2,fish_o:2,fish_s:2,fish_g_s:2,fish_y_s:2,fish_o_s:2,cookedfish:5,rottenfish:-1};
 const HOT0=70,HOTN=9;/* the hotbar IS the top 3 rows of the right side of the bag (slots 70-78): whatever you put there shows up at the bottom */
 const newInv=()=>Array(SLOTS.length).fill(null);
 let sel=0;/* selected hotbar slot */
@@ -1896,7 +1898,7 @@ function icon(id,x,y,c=ictx){/* item pictures come from your own art, scaled dow
  else if((id==='stone'||id==='ice')&&blockIcon(id))c.drawImage(BICON[id],x,y,16,16);
  else if(id==='fire'&&FIRE2[0].complete){c.save();c.imageSmoothingEnabled=false;c.drawImage(FIRE2[0],0,0,19,26,x+3,y+2,10,13);c.restore()}/* your campfire, half size to fit a slot */
  else if(id==='meat'&&MEAT.complete)c.drawImage(MEAT,x+5,y+5)
- else if(FOODART[id]&&FOODART[id].complete){const im=FOODART[id];c.drawImage(im,x+Math.floor((16-im.width)/2),y+Math.floor((16-im.height)/2))}}
+ else if(FOODART[id]&&FOODART[id].complete){const im=FOODART[id];c.drawImage(im,x+Math.floor((16-im.width)/2),y+Math.floor((16-im.height)/2));if(/^fish.*_s$/.test(id)){c.fillStyle='#0b1016';c.fillRect(x,y,5,5);c.fillStyle='#ffffff';c.fillRect(x+1,y+2,1,1);c.fillRect(x+2,y+3,1,1);c.fillRect(x+3,y+1,1,2)}}}
 function num(n,x,y,c=ictx){if(n<2)return;c.font='8px Silkscreen';c.textAlign='right';c.textBaseline='alphabetic';const t=String(n);
  c.fillStyle='#000';c.fillText(t,x+17,y+17);c.fillStyle='#00b7ef';c.fillText(t,x+16,y+16)}/* same blue as the heat bar */
 function slotAt(x,y){for(let q=0;q<SLOTS.length;q++){const [sx,sy]=SLOTS[q];if(x>=sx&&x<sx+16&&y>=sy&&y<sy+16)return q}return -1}
@@ -1938,7 +1940,7 @@ icv.addEventListener('pointerdown',e=>{e.preventDefault();invMouse=invXY(e);cons
  if(q>=0&&e.button===0&&!held_&&ok(inv[q])&&recipesOf(inv[q].id).length){openCraft(q,e.clientX,e.clientY);return}
  closeCraft();if(q0>=0)slotClick(q0,e.button===2);drawInv()});
 /* what you can make: click the item in your bag */
-const RECIPE={shrimp:{out:'rawshrimp',n:1,what:'live shrimp',tool:'knife',msg:'Cleaned the shrimp'},planks:[{out:'chest',n:8,what:'planks',msg:'Made a chest'},{out:'bed',n:6,what:'planks',msg:'Made a bed'}],wood:[{out:'planks',n:1,make:4,what:'wood',msg:'Made 4 planks'},{out:'fire',n:3,what:'wood',msg:'Made a campfire'},{out:'rod',n:2,what:'wood',msg:'Made a fishing rod'}],
+const RECIPE={shrimp:{out:'rawshrimp',n:1,what:'live shrimp',tool:'knife',msg:'Cleaned the shrimp'},fish:{out:'fish_s',n:1,what:'blue fish',tool:'knife',msg:'Scraped the scales off'},fish_g:{out:'fish_g_s',n:1,what:'green fish',tool:'knife',msg:'Scraped the scales off'},fish_y:{out:'fish_y_s',n:1,what:'yellow fish',tool:'knife',msg:'Scraped the scales off'},fish_o:{out:'fish_o_s',n:1,what:'orange fish',tool:'knife',msg:'Scraped the scales off'},planks:[{out:'chest',n:8,what:'planks',msg:'Made a chest'},{out:'bed',n:6,what:'planks',msg:'Made a bed'}],wood:[{out:'planks',n:1,make:4,what:'wood',msg:'Made 4 planks'},{out:'fire',n:3,what:'wood',msg:'Made a campfire'},{out:'rod',n:2,what:'wood',msg:'Made a fishing rod'}],
  stone:[{out:'pick_stone',n:3,what:'stone',also:[{id:'wood',n:2}],msg:'Made a stone pickaxe'},{out:'knife',n:1,what:'stone',also:[{id:'wood',n:1}],msg:'Made a knife'},{out:'icestone',n:1,make:2,what:'stone',also:[{id:'ice',n:1}],msg:'Made 2 ice stone'}],ice:{out:'icestone',n:1,make:2,what:'ice block',also:[{id:'stone',n:1}],msg:'Made 2 ice stone'},clay:{out:'brick',n:1,what:'clay',msg:'Baked a brick',heat:true},brick:{out:'furnace',n:8,what:'bricks',msg:'Made a furnace'},mv:{out:'ingot',n:1,make:3,what:'mervanum block',msg:'Got 3 mervanum ingots back'},iron:{out:'ironingot',n:1,make:3,what:'iron block',msg:'Got 3 iron ingots back'},ironingot:[{out:'iron',n:3,what:'iron ingots',msg:'Made an iron block'},{out:'rail',n:1,make:4,what:'iron ingot',msg:'Made 4 rails'},{out:'wheel',n:1,make:2,what:'iron ingot',msg:'Made 2 wheels'}],coal:{out:'fire',n:1,what:'coal',also:[{id:'wood',n:1}],msg:'Made a campfire'},ingot:[{out:'mv',n:3,what:'mervanum ingots',msg:'Made a mervanum block'},{out:'pick_mv',n:3,what:'mervanum ingots',also:[{id:'wood',n:2}],msg:'Made a mervanum pickaxe'}]};
 let craftSlot=-1;
 const recipesOf=id=>RECIPE[id]?[].concat(RECIPE[id]):[];
@@ -2274,6 +2276,17 @@ function achRender(){const got=(cur&&cur.ach)||{},ul=document.getElementById('ac
  const n=ACH.filter(a=>got[a[0]]).length;document.getElementById('achCount').textContent=n+' / '+ACH.length+' unlocked'+(CREATIVE?' (achievements don\'t count in creative)':'');
  for(const a of ACH){const li=document.createElement('li');if(!got[a[0]])li.className='lock';const c=document.createElement('canvas');c.width=c.height=16;try{icon(a[3],0,0,c.getContext('2d'))}catch(e){}
   const d=document.createElement('div');d.textContent=a[1];const sp=document.createElement('span');sp.textContent=a[2];d.appendChild(sp);li.append(c,d);ul.appendChild(li)}}
+/* the knife is a weapon (like the old swords): every left click swings it. It hits the animal (or, with friendly fire on, the player) nearest to where you clicked, if it's in reach */
+let knifeT=0;
+function knifeSwing(p){if(performance.now()-knifeT<300)return;knifeT=performance.now();
+ const lx=p.x-lastOX,ly=p.y-lastOY;let best=null,bd=1e9;
+ const near=(x,y)=>{const d=Math.hypot(x-pl.x,y-pl.y);if(d>REACH)return 1e9;const P=scr(x,y);return d+Math.hypot(P.x-lx,P.y-ly)/48};
+ for(const q of pens){if(q.frozen||q.dead)continue;const d=near(q.x,q.y);if(d<bd){bd=d;best={q}}}
+ if(net&&net.ff)for(const [k,o] of others){const d=near(o.x,o.y);if(d<bd){bd=d;best={k,o}}}
+ const face=(x,y)=>{const dx=x-pl.x-(y-pl.y);if(Math.abs(dx)>.2)pl.dir=dx<0?'left':'right'};
+ if(best){if(best.q){face(best.q.x,best.q.y);hitPen(best.q)}else{face(best.o.x,best.o.y);hitOther(best.k,best.o)}return}
+ swingP=0;/* nothing there: a swing through the air */
+ const P=scr(pl.x,pl.y),dx=lx-P.x;if(Math.abs(dx)>4)pl.dir=dx<0?'left':'right'}
 function hitPen(p){if(p.frozen){toast('Frozen solid');return}if(Math.hypot(p.x-pl.x,p.y-pl.y)>REACH){toast('Too far away');return}
  sfx('hit');
  const deer=p.kind==='deer',fb=p.kind==='frost';swingP=0;p.hp=(p.hp==null?(deer?4:PEN_HITS):p.hp)-Math.floor(weaponDmg());p.hurt=.3;p.flee=deer?3:fb?.6:2.5;p.t=0;
@@ -2775,8 +2788,8 @@ function pickChest(f){if(TEST())return;if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>
    even when you walk away (raw mervanum -> mervanum ingot, iron ore -> iron ingot, clay -> brick).
    It cooks food the same way: raw meat -> cooked meat, any fish -> cooked fish (rotten fish can't be cooked).
    Fuel: coal lasts 40 s (8 things), wood 7.5 s, planks 5 s ---------- */
-const COOKS=['meat','fish_g','fish','fish_y','fish_o','rawshrimp'];/* the cooking menu in the furnace: click one to put it in to cook */
-const SMELT={mvchunk:'ingot',ironraw:'ironingot',ironore:'ironingot',clay:'brick',meat:'cookedmeat',rawshrimp:'cookedshrimp',fish:'cookedfish',fish_g:'cookedfish',fish_y:'cookedfish',fish_o:'cookedfish'},FUEL={coal:40,wood:7.5,planks:5},SMELT_T=5;
+const COOKS=['meat','fish_g_s','fish_s','fish_y_s','fish_o_s','rawshrimp'];/* (fish need their scales scraped off first: cooked with scales on, a fish goes rotten) *//* the cooking menu in the furnace: click one to put it in to cook */
+const SMELT={mvchunk:'ingot',ironraw:'ironingot',ironore:'ironingot',clay:'brick',meat:'cookedmeat',rawshrimp:'cookedshrimp',fish:'rottenfish',fish_g:'rottenfish',fish_y:'rottenfish',fish_o:'rottenfish',fish_s:'cookedfish',fish_g_s:'cookedfish',fish_y_s:'cookedfish',fish_o_s:'cookedfish'},FUEL={coal:40,wood:7.5,planks:5},SMELT_T=5;
 const okS=x=>x&&ITEMS[x.id]&&x.n>0?{id:x.id,n:Math.min(STACK,x.n|0)}:null;
 function furnClean(f){const s=Array.isArray(f.s)?f.s:[];return{s:[okS(s[0]),okS(s[1]),okS(s[2])],prog:+f.prog||0,burn:+f.burn||0,t0:+f.t0||Date.now()}}
 /* work out what happened since it was last looked at (the same on everyone's screen, since it only uses the clock) */
@@ -2962,7 +2975,7 @@ const cookDone=x=>Date.now()-x.t>=COOK_T*1000;
 function fireCookAdd(f){if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}
  const s=inv[HOT0+sel],k=f[0]+','+f[1],a=fireFood.get(k)||[];if(a.length>=FIRE_MAX){toast('The campfire is full (3 things): take the cooked food off first');return}
  a.push({id:s.id,t:Date.now()});fireFood.set(k,a);if(--s.n<=0)inv[HOT0+sel]=null;sfx('place');
- toast('Put the '+ITEMS[s.id].toLowerCase()+' on the fire. It will be ready in '+COOK_T+' seconds');if(invOpen)drawInv();saveProgress()}
+ toast(SMELT[s.id]==='rottenfish'?'The scales are still on! It will go rotten (scrape fish with a knife first)':'Put the '+ITEMS[s.id].toLowerCase()+' on the fire. It will be ready in '+COOK_T+' seconds');if(invOpen)drawInv();saveProgress()}
 function fireCookTake(f){if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return true}
  const k=f[0]+','+f[1],a=fireFood.get(k);if(!a||!a.length)return false;
  const done=a.filter(cookDone);if(!done.length){const left=Math.ceil(Math.min(...a.map(x=>COOK_T-(Date.now()-x.t)/1000)));toast('Still cooking: '+left+' more second'+(left===1?'':'s'));return true}
@@ -2971,7 +2984,7 @@ function fireCookTake(f){if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('
 function fireCookOff(k){const a=fireFood.get(k);if(!a)return;fireFood.delete(k);for(const x of a)give(cookDone(x)?SMELT[x.id]:x.id,1)}/* the fire went out: you get the food back (cooked if it was done) */
 let cookSeen=new Set();/* food you've been told is ready */
 function fireCookTick(){if(!fireFood.size)return;for(const [k,a] of fireFood){if(!fires.has(k)){fireFood.delete(k);continue}
- for(const x of a)if(cookDone(x)&&!cookSeen.has(x)){cookSeen.add(x);const [i,j]=k.split(',').map(Number);if(Math.hypot(i+.5-pl.x,j+.5-pl.y)<14){sfx('click');toast('The '+ITEMS[SMELT[x.id]].toLowerCase()+' is ready! Right click the campfire to take it')}}}}
+ for(const x of a)if(cookDone(x)&&!cookSeen.has(x)){cookSeen.add(x);const [i,j]=k.split(',').map(Number);if(Math.hypot(i+.5-pl.x,j+.5-pl.y)<14){sfx('click');toast(SMELT[x.id]==='rottenfish'?'The fish went rotten: its scales were still on':'The '+ITEMS[SMELT[x.id]].toLowerCase()+' is ready! Right click the campfire to take it')}}}}
 function drawFireFood(i,j,X,Yt){const a=fireFood.get(i+','+j);if(!a||!a.length)return;
  /* the newest thing on the fire sits on the stones (raw, then cooked when it's done); a number shows how many are on; one bar over the flames shows how the next one is going */
  const x=a[a.length-1],d=cookDone(x),im=foodImg(d?SMELT[x.id]:x.id);if(!im||!im.complete)return;const by=Yt+8;
@@ -3071,7 +3084,7 @@ function rodUse(p){if(fishing){if(fishing.fly>0)return;reel();return}
 function rodTip(){const f=fishing;return f&&f.fly<=0?[12,-11]:[10,-17]}/* where the rod's tip is (from your feet): raised, or dipped toward the water while the line is in */
 function reel(){const f=fishing;fishing=null;reelFx={i:f.i,j:f.j,t:0,id:null};sfx('cast');
  if(f.bite>0){const r=Math.random(),id=r<.1?'rottenfish':r<.33?'fish':r<.55?'fish_g':r<.7?'fish_o':r<.87?'shrimp':'fish_y';/* blue and green are common, orange less, yellow is rare, and now and then a rotten one */
-  reelFx.id=id;give(id,1);toast(id==='rottenfish'?'Caught... a rotten fish':id==='shrimp'?'Caught a shrimp! Clean it with a knife (click it in your bag)':'Caught a '+ITEMS[id].toLowerCase()+'!');sfx('splash');const P=scr(f.i+.5,f.j+.5),y=P.y-tile(f.i,f.j).l*K;for(let n=0;n<10;n++)parts.push({x:P.x+(Math.random()-.5)*8,y,vx:(Math.random()-.5)*40,vy:-20-Math.random()*30,life:.5,c:'#ffffff'});saveProgress()}
+  reelFx.id=id;give(id,1);toast(id==='rottenfish'?'Caught... a rotten fish':id==='shrimp'?'Caught a shrimp! Clean it with a knife (click it in your bag)':'Caught a '+ITEMS[id].toLowerCase()+'!'+(id!=='rottenfish'?' Scrape off the scales with a knife before you cook it (click it in your bag)':''));sfx('splash');const P=scr(f.i+.5,f.j+.5),y=P.y-tile(f.i,f.j).l*K;for(let n=0;n<10;n++)parts.push({x:P.x+(Math.random()-.5)*8,y,vx:(Math.random()-.5)*40,vy:-20-Math.random()*30,life:.5,c:'#ffffff'});saveProgress()}
  else toast(f.wait>0?'Reeled in too early':'It got away')}
 function fishUpdate(dt){if(reelFx){reelFx.t+=dt;if(reelFx.t>.5)reelFx=null}const f=fishing;if(!f)return;
  {const s=inv[HOT0+sel];if(!ok(s)||s.id!=='rod'){fishing=null;toast('You put the rod away, so the line came in');return}}
