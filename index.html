@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.50)</title>
+<title>Frostbound (Version 1.00.51)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -266,7 +266,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.50</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.51</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -3054,7 +3054,10 @@ function drawBlizzard(dt){const amt=Math.max(bliz,lsA*.3);if(amt<.02){flakes.len
    Wait for a bite, then right click again quickly to pull the fish out ---------- */
 let fishing=null;
 /* a fishing hole: frozen water dug down at least one block, with ice at the bottom */
-function fishHole(i,j){const t=tile(i,j);return t.g<2&&t.l<t.base&&topMatOf(i,j,t.l-1)==='ice'}
+/* the water level of a hole in the ice: the open spot at about your height, so a roof (or anything built) over the hole doesn't stop you fishing */
+function fishLevel(i,j){const t=tile(i,j);if(t.g>=2)return null;if(t.l<t.base&&topMatOf(i,j,t.l-1)==='ice')return t.l;
+ const z=Math.round(pl.z);for(let L=Math.min(t.base-1,z+2);L>=z-3;L--)if(!solid(i,j,L)&&!solid(i,j,L+1)&&solid(i,j,L-1)&&topMatOf(i,j,L-1)==='ice')return L;return null}
+function fishHole(i,j){return fishLevel(i,j)!==null}
 function cast(i,j){sfx('cast');fishing={i,j,wait:3+Math.random()*6,bite:0,fly:.45};reelFx=null}/* fly: the bobber is still in the air */
 let reelFx=null;/* the bobber (and what you caught) flying back to you */
 function rodUse(p){if(fishing){if(fishing.fly>0)return;reel();return}
@@ -3076,10 +3079,10 @@ function fishUpdate(dt){if(reelFx){reelFx.t+=dt;if(reelFx.t>.5)reelFx=null}const
  if(Math.hypot(f.i+.5-pl.x,f.j+.5-pl.y)>REACH+.5||!fishHole(f.i,f.j)){fishing=null;toast('Your line came out');return}
  if(f.wait>0){f.wait-=dt;if(f.wait<=0){f.bite=1.4;sfx('bite');toast('A bite! Click now!')}}
  else if(f.bite>0){f.bite-=dt;if(f.bite<=0){f.bite=0;f.wait=3+Math.random()*6;toast('It got away... wait for another bite')}}}
-function fishSplash(i,j,n){const P=scr(i+.5,j+.5),y=P.y-tile(i,j).l*K;for(let k=0;k<n;k++)parts.push({x:P.x+(Math.random()-.5)*8,y,vx:(Math.random()-.5)*36,vy:-18-Math.random()*26,life:.45,c:'#ffffff'})}
+function fishSplash(i,j,n){const P=scr(i+.5,j+.5),y=P.y-(fishLevel(i,j)??tile(i,j).l)*K;for(let k=0;k<n;k++)parts.push({x:P.x+(Math.random()-.5)*8,y,vx:(Math.random()-.5)*36,vy:-18-Math.random()*26,life:.45,c:'#ffffff'})}
 function drawFishing(P,pz){const f=fishing,R=reelFx;if(!f&&!R)return;
  const tp=rodTip(),sg=pl.dir==='left'?-1:1,tx=P.x+sg*tp[0],ty=P.y-pz-pl.h+tp[1];/* the tip of your rod */
- const at=(i,j)=>{const H=scr(i+.5,j+.5);return[H.x,H.y-tile(i,j).l*K]};
+ const at=(i,j)=>{const H=scr(i+.5,j+.5);return[H.x,H.y-(fishLevel(i,j)??tile(i,j).l)*K]};
  ctx.strokeStyle='#1a1c2c';ctx.lineWidth=1;
  if(R){/* reeling in: the bobber, or the fish you caught, flies up out of the hole to you */
   const [hx,hy]=at(R.i,R.j),k=Math.min(1,R.t/.5),x=hx+(tx-hx)*k,y=hy+(ty-hy)*k-Math.sin(k*Math.PI)*22;
