@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.47)</title>
+<title>Frostbound (Version 1.00.48)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -266,7 +266,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.47</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.48</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -1341,7 +1341,7 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
  if(nearCut){const add=[];for(let L=FCUT-1;L<t.l;L++)if(!vl.includes(L)&&solid(i,j,L))add.push(L);if(add.length)vl=[...vl,...add].sort((a,b)=>a-b)}/* by the cut-away part in front of you: the blocks it used to hide are drawn too, so the cut looks like solid ground (not a hole to the sky) */
  const a0=ctx.globalAlpha;
  for(const L of vl){if(cutAt(i,j,L)||(t.flat&&L<0))continue;/* test world: the floor is invisible */
-  const gh=ghost(L);if(gh)continue;if(fadeBelow!==null&&L>=fadeBelow)continue;/* in front of you: the part at and above your feet is cut away, so you're never hidden and never look like you're standing on it */if(!TC_ON){const sy=Y-(L+1)*K+lastOY;if(sy>H||sy+16+K<0)continue}/* off the screen *//* underground: nothing above the cut is drawn (no faint ceiling or surface showing through) */ctx.globalAlpha=fadeBelow!==null&&L<fadeBelow?1:a0;
+  const gh=ghost(L);if(gh)continue;/* in front of you: the part at and above your feet is see-through (the part below stays solid) */if(!TC_ON){const sy=Y-(L+1)*K+lastOY;if(sy>H||sy+16+K<0)continue}/* off the screen *//* underground: nothing above the cut is drawn (no faint ceiling or surface showing through) */ctx.globalAlpha=fadeBelow!==null&&L<fadeBelow?1:a0;
   const cut0=cutTop(i,j,L)&&solid(i,j,L+1),Yv=Y-(L+1)*K,m=matOf(i,j,L),st=m==='stone',wd=m==='wood'&&woodSprites(),cutF=fadeBelow!==null&&L===fadeBelow-1&&solid(i,j,L+1),top=!solid(i,j,L+1)||cut0||cutF,r=!solid(i+1,j,L)||(nearCut&&cutGone(i+1,j,L)),d=!solid(i,j+1,L)||(nearCut&&cutGone(i,j+1,L)),under=!solid(i,j,L-1);
   if(!gh&&UG!==null&&!cutF&&sealed(i,j,L)){/* underground (in a cave or hole), blocks that don't touch air are just black */
    if(r)shape('#000',[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);if(d)shape('#000',[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);if(top)shape('#000',[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8]);continue}
@@ -1484,8 +1484,7 @@ function findCover(items,pIdx,P,pz){
  /* what fades: things covering your body, plus things clearly in front of you near you. Ground beside or behind you never fades */
  const pk=items[pIdx][0],touching=new Set();
  for(const it of front){if(body.some(q=>itemCovers(it,q[0],q[1]))){touching.add(it);continue}
-  if(it[0]<pk+1)continue;
-  for(const q of area)if(itemCovers(it,q[0],q[1])){touching.add(it);break}}
+  }/* only what actually covers you goes see-through */
  return touching}
 let coverT=0;/* how long you've been hidden: the fade waits a moment so it doesn't flicker as you walk past edges */
 /* ---------- speed: the world that doesn't move (ground, trees, rails, chests, beds) is drawn once into a big saved picture a bit bigger
@@ -1646,7 +1645,7 @@ function draw(){
   if(area>W*H*.6){regs=null;/* too much: draw it all, so every square on the screen is needed after all */for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++)if(!seen.has(i+','+j)&&onScr(i,j))pushSq(i,j)}
   if(items.length>n0)items.sort((a,b)=>a[0]-b[0])}
  const drawIt=it=>{
-  ctx.globalAlpha=fadeSet.has(it)?.35:1;
+  ctx.globalAlpha=fadeSet.has(it)?.45:1;
   if(it[1]===0){fadeBelow=fadeSet.has(it)?Math.round(pl.z):null;drawTileC(it[2],it[3],it[4],it[5]);fadeBelow=null}
   else if(it[1]===1)drawObj(it[6],it[2],it[3],it[4],it[5]-tile(it[2],it[3]).l*K);
   else if(it[1]===4)drawPen(it[2]);
