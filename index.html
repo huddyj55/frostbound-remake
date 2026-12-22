@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.52)</title>
+<title>Frostbound (Version 1.00.53)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -266,7 +266,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.52</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.53</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -1367,8 +1367,8 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
   if(r)shape(cm.R,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);
   if(d)shape(cm.L,[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);
   if(top){const tm=cut0?m:topMatOf(i,j,L),ct=tm==='clay'?CLAYC:C[tm==='wood'&&C.wood?'wood':tm==='stone'?'stone':tm==='ice'?'ice':'snow'];shape(ct.T,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8])}}
-  if(top&&!cut0&&L===t.l-1&&t.g<2&&t.l<t.base&&topMatOf(i,j,L)==='ice'){/* a hole dug in the ice: dark open water at the bottom */
-   poly(ctx,[X,Yv+2,X+12,Yv+8,X,Yv+14,X-12,Yv+8],'rgba(20,55,85,.62)');ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(X-4,Yv+6,5,1);ctx.fillRect(X+3,Yv+10,3,1)}
+  if(top&&!cut0&&L===t.l-1&&t.g<2&&t.l<t.base&&topMatOf(i,j,L)==='ice'){/* a hole dug in the ice: see-through water (#7BB2FF) at the bottom */
+   poly(ctx,[X,Yv+2,X+12,Yv+8,X,Yv+14,X-12,Yv+8],'rgba(123,178,255,.55)')}
   /* the inside of a window or doorway sits in shadow, so the opening reads as a hole */
   ctx.fillStyle=UG!==null?'rgba(0,0,0,.3)':'rgba(0,0,0,.28)';/* underground the inside of tunnels is darker, so they stand out from the cut slice */
   if(r&&cutAt(i+1,j,L))poly(ctx,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K],ctx.fillStyle);
