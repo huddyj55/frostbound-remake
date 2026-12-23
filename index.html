@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.60)</title>
+<title>Frostbound (Version 1.00.61)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -273,7 +273,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.60</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.61</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -1228,6 +1228,7 @@ function snowRefresh(lift){tiles.clear();TN.clear();editVer++;WC_ALL=true;lastMi
  if(cur){fix(pl);for(const p of pens)fix(p)}}
 function setSnowUp(v){if(snowUp===v)return;snowUp=v;if(!v)snowGone.clear();if(cur){cur.snowUp=v;cur.snowGone=[];if(v)cur.snowDay=dayNum()}snowRefresh(v)}
 function snowTick(){if(!cur||TESTW)return;
+ if(cur.srv){if(snowUp)setSnowUp(false);return}/* servers: no fresh-snow layer. It was only on your own screen, so blocks from other players landed one too high until you rejoined */
  if(!snowUp&&blizOn&&bliz>.6){setSnowUp(true);toast('Fresh snow is piling up')}
  else if(snowUp&&!blizOn&&dayNum()>(cur.snowDay||0)&&nightAmt()===0){setSnowUp(false);toast('The fresh snow has melted')}}
 function unsnow(i,j){const k=i+','+j,t=tile(i,j);if(!t.sl)return false;snowGone.add(k);if(cur)cur.snowGone=[...snowGone];tiles.delete(k);TN.delete(i*131072+j);editVer++;lastMini='';wcDirty(null,i,j);return true}
