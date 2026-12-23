@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.59)</title>
+<title>Frostbound (Version 1.00.60)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -273,7 +273,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.59</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.60</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -1735,27 +1735,33 @@ function tileRGB(i,j,t){
   let c=(t.g<=1&&mm!=='snow'&&mm!=='stone'&&mm!=='wood')||mm==='ice'?[153,217,234]:(t.l<=t.stone&&mm!=='snow'?[120,124,130]:snowShade(t.l));if(t.g>1&&mats.get(i+','+j+','+(t.l-1))==='wood'&&WOOD)c=WOOD.rgb;if(mm==='mv'||mm==='mvraw')c=mm==='mv'?[0,105,137]:[90,120,135];if(mm==='icestone')c=[148,210,212];/* Kenji's ice stone colour */if(t.o&&!broken.has(i+','+j))c=[16,120,45];
  return c}
 /* ---------- the world map: click the minimap. North is up. Drag to look around, zoom in and out. The game waits while it's open (in servers the world keeps going) ---------- */
-let mapOpen=false;const WMW=300,WMH=200,WM_S=[.25,.5,1,2,4,8,16,32];
+let mapOpen=false;const WM_OFF=[11,16,22];/* off the edge of the one Earth */const WMW=300,WMH=200,WM_S=[.25,.5,1,2,4,8,16,32];
 const WM={cx:0,cy:0,z:2,row:0,key:'',keys:{},drag:null};
 const wmc=document.getElementById('wmapc'),wmx=wmc.getContext('2d');wmc.width=WMW;wmc.height=WMH;const wmImg=wmx.createImageData(WMW,WMH);
+/* the map's picture (without the markers), and the last one, shown stretched while a new zoom or spot is worked out (it used to flash black) */
+const wmBase=document.createElement('canvas'),wbx=wmBase.getContext('2d'),wmPrev=document.createElement('canvas'),wpx=wmPrev.getContext('2d');
+wmBase.width=wmPrev.width=WMW;wmBase.height=wmPrev.height=WMH;let wmP=null,wmCur=null;
 /* a square's colour without making the whole square (fast): what you've seen or changed comes from the real square, the rest from the world's shape */
 function wmRGB(i,j){if(EARTH)i=earthWrap(i);const t=tiles.get(i+','+j);if(t)return tileRGB(i,j,t);if(TESTW)return[255,255,255];
  const g2=GEN>=7?gen7(i,j):GEN>=2?gen2(i,j):null;if(!g2)return tileRGB(i,j,tile(i,j));
  if(g2[0]<2)return[153,217,234];return snowShade(g2[1])}
-function openMap(){if(!cur||dead||menuOpen)return;if(invOpen)closeInv();mapOpen=true;WM.cx=pl.x;WM.cy=pl.y;WM.z=EARTH?5:2;WM.key='';WM.keys={};document.getElementById('wmap').hidden=false;mineStop&&mineStop()}
+function openMap(){if(!cur||dead||menuOpen)return;if(invOpen)closeInv();mapOpen=true;WM.cx=pl.x;WM.cy=pl.y;WM.z=EARTH?5:2;WM.key='';WM.keys={};wmP=null;wmCur=null;wbx.fillStyle='#0b1016';wbx.fillRect(0,0,WMW,WMH);document.getElementById('wmap').hidden=false;mineStop&&mineStop()}
 function closeMap(){mapOpen=false;document.getElementById('wmap').hidden=true;WM.drag=null}
-function wmZoom(d){WM.z=Math.max(0,Math.min(WM_S.length-1,WM.z+d))}
+function wmZoom(d){WM.z=Math.max(0,Math.min(EARTH?WM_S.indexOf(8):WM_S.length-1,WM.z+d))}/* the Earth: zoomed out as far as the whole world, no further */
 function wmTick(dt){if(!mapOpen)return;const s=WM_S[WM.z],k=WM.keys,sp=160*s*dt;
  if(k.arrowleft||k.a)WM.cx-=sp;if(k.arrowright||k.d)WM.cx+=sp;if(k.arrowup||k.w)WM.cy-=sp;if(k.arrowdown||k.s)WM.cy+=sp;
- if(EARTH){/* east and west go round and round (like a globe); north and south stop at the poles */WM.cx=earthWrap(WM.cx);WM.cy=Math.max((46-95)*EARTH_S,Math.min((46+95)*EARTH_S,WM.cy))}
- const key=Math.round(WM.cx/s)+','+Math.round(WM.cy/s)+','+WM.z+','+editVer;if(key!==WM.key){WM.key=key;WM.row=0}
+ const oneWorld=EARTH&&WMW*s>=EARTH_C;/* zoomed out past the whole Earth: show it once, not repeating */
+ if(EARTH){/* east and west go round and round (like a globe); north and south stop at the poles */WM.cx=oneWorld?EARTH_E0+EARTH_C/2:earthWrap(WM.cx);WM.cy=Math.max((46-95)*EARTH_S,Math.min((46+95)*EARTH_S,WM.cy))}
+ const key=Math.round(WM.cx/s)+','+Math.round(WM.cy/s)+','+WM.z+','+editVer;if(key!==WM.key){WM.key=key;WM.row=0;if(wmCur){wpx.clearRect(0,0,WMW,WMH);wpx.drawImage(wmBase,0,0);wmP=wmCur}}
  /* draw a few rows each frame, so the game never freezes while a big area is worked out */
  const d=wmImg.data,t0=performance.now(),x0=WM.cx-WMW/2*s,y0=WM.cy-WMH/2*s;
  while(WM.row<WMH&&performance.now()-t0<7){const y=WM.row++,j=Math.floor(y0+(y+.5)*s);
-  for(let x=0;x<WMW;x++){const i=Math.floor(x0+(x+.5)*s),c=wmRGB(i,j),o=(y*WMW+x)*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}}
- wmx.putImageData(wmImg,0,0);
- /* not worked out yet: shown dark */
- if(WM.row<WMH){wmx.fillStyle='#0b1016';wmx.fillRect(0,WM.row,WMW,WMH-WM.row)}
+  for(let x=0;x<WMW;x++){const i=Math.floor(x0+(x+.5)*s),c=oneWorld&&(i<EARTH_E0||i>=EARTH_E1)?WM_OFF:wmRGB(i,j),o=(y*WMW+x)*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}}
+ wmCur={x0,y0,s};
+ /* not worked out yet: the last picture, stretched to where it belongs now, until the new rows are ready */
+ if(WM.row<WMH){wbx.fillStyle='#0b1016';wbx.fillRect(0,0,WMW,WMH);if(wmP){wbx.imageSmoothingEnabled=false;wbx.drawImage(wmPrev,(wmP.x0-x0)/s,(wmP.y0-y0)/s,WMW*wmP.s/s,WMH*wmP.s/s)}}
+ wbx.putImageData(wmImg,0,0,0,0,WMW,WM.row);
+ wmx.drawImage(wmBase,0,0);
  const at=(x,y)=>[(x-x0)/s,(y-y0)/s];
  {let ux=pl.x;if(EARTH){while(ux-WM.cx>EARTH_C/2)ux-=EARTH_C;while(WM.cx-ux>EARTH_C/2)ux+=EARTH_C}/* the nearer way round */const [px,py]=at(ux,pl.y),X=Math.round(Math.max(3,Math.min(WMW-4,px))),Y=Math.round(Math.max(3,Math.min(WMH-4,py)));wmx.fillStyle='#0b1016';wmx.fillRect(X-3,Y-3,7,7);wmx.fillStyle='#ff3b3b';wmx.fillRect(X-2,Y-2,5,5)}/* you (on the edge if you're off the map) */
  let txt='World map · '+(s<1?Math.round(1/s)+' dots = 1 square':s===1?'1 dot = 1 square':'1 dot = '+s+' squares');
