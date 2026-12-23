@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.61)</title>
+<title>Frostbound (Version 1.00.62)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -273,7 +273,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.61</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.62</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -1569,8 +1569,10 @@ function wcReady(ox,oy){if(WC_OFF||!wcArt()){CK=CK_OLD=WC=null;return false}
  if(CK&&CK.key!==key){/* going into or out of a tunnel: keep the other set of chunks, to swap straight back */const o=CK;CK=CK_OLD&&CK_OLD.key===key?CK_OLD:null;CK_OLD=o}
  if(!CK)CK={key,map:new Map()};
  if(WC_DIRTY.length){for(const S of [CK,CK_OLD])if(S){const ug=S.key.split('|')[0],k0=UG;UG=ug==='null'?null:+ug;
-   try{for(const C of S.map.values()){const r=[C.x0,C.y0,C.x0+CH,C.y0+CH];for(const b of WC_DIRTY){if(!bxHit(b,r))continue;
-    if(C.n<C.list.length)chReset(C);else wcFix(C,[Math.max(b[0],r[0]),Math.max(b[1],r[1]),Math.min(b[2],r[2]),Math.min(b[3],r[3])])}}}finally{UG=k0}}
+   try{for(const C of S.map.values()){const r=[C.x0,C.y0,C.x0+CH,C.y0+CH],hit=[];for(const b of WC_DIRTY)if(bxHit(b,r))hit.push(b);if(!hit.length)continue;
+    /* lots of changes in one chunk at once (joining a server by a city): draw the chunk again bit by bit, not once per change (that froze the game for seconds) */
+    if(C.n<C.list.length||hit.length>6){chReset(C);continue}
+    for(const b of hit)wcFix(C,[Math.max(b[0],r[0]),Math.max(b[1],r[1]),Math.min(b[2],r[2]),Math.min(b[3],r[3])])}}finally{UG=k0}}
   WC_DIRTY.length=0}
  const cx0=Math.floor(-ox/CH),cy0=Math.floor(-oy/CH),cx1=Math.floor((-ox+W-1)/CH),cy1=Math.floor((-oy+H-1)/CH),vis=[];let hi=0,lo=0,full=true;
  /* which way the view is moving, and how fast (game pixels a second): the chunks that way are drawn first */
