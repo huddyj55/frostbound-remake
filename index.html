@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.57)</title>
+<title>Frostbound (Version 1.00.59)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -273,7 +273,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.57</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.59</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -883,7 +883,7 @@ const pl={x:.5,y:.5,dir:'down',anim:0,moving:false,vx:0,vy:0,z:0,h:0,vz:0};
 const JUMP_V=104,GRAVITY=300;/* pixels per second: about an 18px hop (3 blocks' worth), 0.7s in the air: enough to get up 2 blocks */
 let jumpDown=false,iceT=0,stuckT=0;
 /* nights last 75% longer than days: 75 s of day, 131 s of night */
-const NIGHT_X=1.75,DAY_S=75,NIGHT_S=75*NIGHT_X,DAY_LEN=DAY_S+NIGHT_S;
+const NIGHT_X=1.75,DAY_S=225,NIGHT_S=DAY_S*NIGHT_X,/* (days were 75 s: now 3 times as long) */DAY_LEN=DAY_S+NIGHT_S;
 const isNightPhase=d=>d>=.25&&d<.75;
 /* servers: turn the clock (0..1 through a whole day) into the sun's position, with the night part stretched */
 function dayPhase(u){const f=DAY_S/DAY_LEN;return u<f?(.75+u/f*.5)%1:.25+(u-f)/(1-f)*.5}
@@ -894,7 +894,7 @@ const hit=(x,y)=>blocked(x-.22,y-.22)||blocked(x+.22,y-.22)||blocked(x-.22,y+.22
 
 function update(dt){
  time+=dt;{const wk=weatherKey();/* servers and friends' worlds: the time of day comes from the real clock + the shared key, so everyone has the same day and night */
-  const nd=wk?dayPhase(((Date.now()+(net&&cur&&cur.srv?net.timeOff||0:0))/(DAY_LEN*1000)+wHash(wk+':day'))%1):(dayT+dt/150*(isNightPhase(dayT)?1/NIGHT_X:1))%1;if(nd<dayT&&dayT-nd>.5&&cur)cur.days=(cur.days||1)+1;dayT=nd}if(cur)cur.playT=(cur.playT||0)+dt;/* a new day starts at midnight */
+  const nd=wk?dayPhase(((Date.now()+(net&&cur&&cur.srv?net.timeOff||0:0))/(DAY_LEN*1000)+wHash(wk+':day'))%1):(dayT+dt/(DAY_S*2)*(isNightPhase(dayT)?1/NIGHT_X:1))%1;if(nd<dayT&&dayT-nd>.5&&cur)cur.days=(cur.days||1)+1;dayT=nd}if(cur)cur.playT=(cur.playT||0)+dt;/* a new day starts at midnight */
  let ax=(held('r')?1:0)-(held('l')?1:0),ay=(held('d')?1:0)-(held('u')?1:0),run=!!held('act');
  const gp=getPad();
  if(gp){let gx=gp.axes[0]||0,gy=gp.axes[1]||0;const gm=Math.hypot(gx,gy);
@@ -1106,7 +1106,7 @@ function worldPress0(p,button){const e={button};
   if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='bed'){placeBed(bh);return}}}
  /* left click a chest: pick it up (with everything inside) */
  if(e.button===0){const ch=chestAtPt(p.x-lastOX,p.y-lastOY);if(ch){objStart('chest',ch);return}}
- if(e.button===2){const s=inv[HOT0+sel];{const cf=fireAtPt(p.x-lastOX,p.y-lastOY);if(cf){if(ok(s)&&SMELT[s.id]&&FOOD[SMELT[s.id]]&&s.id!=='rottenfish'){fireCookAdd(cf);return}if(fireCookTake(cf))return}}/* right click a campfire: raw food in your hand goes on it, or take off what's cooked */
+ if(e.button===2){const s=inv[HOT0+sel];{const cf=fireAtPt(p.x-lastOX,p.y-lastOY);if(cf){if(ok(s)&&SMELT[s.id]&&FOOD[SMELT[s.id]]){fireCookAdd(cf);return}if(fireCookTake(cf))return}}/* right click a campfire: raw food in your hand goes on it, or take off what's cooked */
   if(ok(s)&&FOOD[s.id]!=null){eat();return}
   if(ok(s)&&s.id==='fire'){buildFire(thingPick(pickAt(p.x-lastOX,p.y-lastOY)));return}
   if(ok(s)&&s.id==='furnace'){placeFurnace(thingPick(pickAt(p.x-lastOX,p.y-lastOY)));return}}/* campfire picked in the hotbar: right click the ground to set it down */
@@ -1502,6 +1502,7 @@ function findCover(items,pIdx,P,pz){
  const pk=items[pIdx][0],touching=new Set();
  for(const it of front){if(body.some(q=>itemCovers(it,q[0],q[1]))){touching.add(it);continue}
   if(it[0]<pk+1)continue;
+  if(it[1]===12||it[1]===13||it[1]===9)continue;/* rails and things lying on the floor never hide you: they stay solid */
   for(const q of area)if(itemCovers(it,q[0],q[1])){touching.add(it);break}}/* and what's in front of you near you, so you can see round you */
  return touching}
 let coverT=0;/* how long you've been hidden: the fade waits a moment so it doesn't flicker as you walk past edges */
@@ -1663,7 +1664,7 @@ function draw(){
   if(area>W*H*.6){regs=null;/* too much: draw it all, so every square on the screen is needed after all */for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++)if(!seen.has(i+','+j)&&onScr(i,j))pushSq(i,j)}
   if(items.length>n0)items.sort((a,b)=>a[0]-b[0])}
  const drawIt=it=>{
-  ctx.globalAlpha=fadeSet.has(it)?.25:1;
+  ctx.globalAlpha=fadeSet.has(it)?.14:1;
   if(it[1]===0){fadeBelow=fadeSet.has(it)?Math.round(pl.z):null;drawTileC(it[2],it[3],it[4],it[5]);fadeBelow=null}
   else if(it[1]===1)drawObj(it[6],it[2],it[3],it[4],it[5]-tile(it[2],it[3]).l*K);
   else if(it[1]===4)drawPen(it[2]);
@@ -1696,6 +1697,8 @@ function draw(){
    ctx.restore()}}
  else{ctx.fillStyle=UG!==null?'#0d1218':'#99d9ea';ctx.fillRect(-ox,-oy,W,H);/* sky, or underground the dark where you can't see */for(const it of items)drawIt(it)}
  ctx.globalAlpha=1;
+ /* in front of you under a see-through roof: rails, chests, furnaces, fires, beds and dropped things are drawn again on top, so the faded roof and walls don't hide them */
+ if(fadeKeys.size){const pk=pl.x+pl.y-.5;for(const it of items){const ty=it[1];if((ty===12||ty===13||ty===8||ty===7||ty===5||ty===9||ty===10||ty===15)&&it[0]>pk&&!fadeSet.has(it)&&fadeKeys.has(it[2]+','+it[3]))drawIt(it)}ctx.globalAlpha=1}
  if(UG!==null){const sy=P.y-pz,py=sy-pl.h,bob=pl.moving?-Math.abs(Math.sin(pl.anim*Math.PI/2))*1.2:0,img=sprite(pl.dir==='left'?'right':pl.dir,pl.moving?CYCLE[Math.floor(pl.anim)%4]:0);
   ctx.globalAlpha=.5;ctx.save();ctx.translate(Math.round(P.x),Math.round(py+bob));if(pl.dir==='left')ctx.scale(-1,1);ctx.drawImage(img,-5,-14);drawTool();ctx.restore();ctx.globalAlpha=1}/* underground: you show through the wall in front */
  drawFishing(P,pz);
@@ -1931,12 +1934,12 @@ function drawInv(){ictx.clearRect(0,0,200,190);ictx.imageSmoothingEnabled=false;
 const TOUCHUI=matchMedia('(pointer:coarse)').matches;
 /* the bag: on a computer as big as fits in whole steps; on a phone or tablet it fills the room above the hotbar */
 function fitInv(){const extra=(typeof SSLOTS!=='undefined'&&SSLOTS.length)?stc.height+4:0;
- if(TOUCHUI){const hr=document.getElementById('hot').getBoundingClientRect(),bot=hr.height?Math.max(0,innerHeight-hr.top+6):0;invwrap.style.paddingBottom=bot+'px';invwrap.style.boxSizing='border-box';
-  const s=Math.max(1,Math.min(innerWidth*.98/200,(innerHeight-bot)*.96/(190+extra)));icv.style.width=200*s+'px';icv.style.height=190*s+'px';if(extra){stc.style.width=200*s+'px';stc.style.height=stc.height*s+'px'}return}
+ if(TOUCHUI){const bot=0;/* phones: the bag uses the whole screen (its own hotbar row is inside it) */invwrap.style.paddingBottom=bot+'px';invwrap.style.boxSizing='border-box';
+  const s=Math.max(1,Math.min(innerWidth*.995/200,(innerHeight-bot)*.99/(190+extra)));icv.style.width=200*s+'px';icv.style.height=190*s+'px';if(extra){stc.style.width=200*s+'px';stc.style.height=stc.height*s+'px'}return}
  const s=Math.max(1,Math.floor(Math.min(innerWidth*.94/200,innerHeight*.9/(190+extra))));icv.style.width=200*s+'px';icv.style.height=190*s+'px';if(extra){stc.style.width=200*s+'px';stc.style.height=stc.height*s+'px'}}
 addEventListener('resize',fitInv);
-function openInv(){if(!cur||menuOpen)return;invOpen=true;for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;storePick();storeLayout();fitInv();invwrap.classList.add('open');drawInv()}
-function closeInv(){if(!invOpen)return;closeCraft();if(held_){give(held_.id,held_.n,true);held_=null}invOpen=false;invMouse=null;hotMouse=null;invwrap.classList.remove('open');invtip.style.display='none';storeC=storeF=null;storeMouse=null;stc.hidden=true;SSLOTS=[];SPANEL=[];saveProgress();cv.focus()}
+function openInv(){if(!cur||menuOpen)return;invOpen=true;for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;storePick();storeLayout();if(TOUCHUI)document.getElementById('hot').style.visibility='hidden';/* phones: the bag fills the screen (it has its own hotbar row) */fitInv();invwrap.classList.add('open');drawInv()}
+function closeInv(){if(!invOpen)return;closeCraft();if(held_){give(held_.id,held_.n,true);held_=null}invOpen=false;invMouse=null;hotMouse=null;invwrap.classList.remove('open');document.getElementById('hot').style.visibility='';invtip.style.display='none';storeC=storeF=storeFire=null;storeMouse=null;stc.hidden=true;SSLOTS=[];SPANEL=[];saveProgress();cv.focus()}
 INVIMG.onload=()=>{if(invOpen)drawInv()};
 function invXY(e){const r=icv.getBoundingClientRect();return{x:(e.clientX-r.left)*200/r.width,y:(e.clientY-r.top)*190/r.height,cx:e.clientX,cy:e.clientY}}
 icv.addEventListener('pointermove',e=>{invMouse=invXY(e);storeMouse=null;drawInv()});
@@ -2446,9 +2449,11 @@ function chestAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best
 
 /* ---------- rails: Kenji's thin rails, laid flat on top of a block. Right click the ground with rails picked to lay one
    (it runs away from you: along X or along Y). Left click it to pick it back up. They don't do anything yet ---------- */
-const buried=(i,j,L)=>{const t=tile(i,j);for(let z=L;z<t.l;z++)if(solid(i,j,z)&&!ghost(z))return true;return false};/* is layer L of this column covered by blocks you can see (a tunnel seen from above)? */
+/* a block over something that hides it: solid, not cut away underground, and not see-through right now (the part of a roof over you goes see-through) */
+const coverAt=(i,j,z)=>solid(i,j,z)&&!ghost(z)&&!(FCUT!==null&&z>=FCUT&&fadeKeys.has(i+','+j));
+const buried=(i,j,L)=>{const t=tile(i,j);for(let z=L;z<t.l;z++)if(coverAt(i,j,z))return true;return false};/* is layer L of this column covered by blocks you can see (a tunnel seen from above)? */
 /* something at layer L of a square that you can't see: above the underground cut, or under blocks you can see (in a tunnel or a dug-out base, seen from the surface) */
-const unseen=(i,j,L)=>{if(ghost(L))return true;const t=tile(i,j),top=Math.min(t.l,t.base);for(let z=L;z<top;z++)if(solid(i,j,z)&&!ghost(z))return true;return false};/* (only the ground counts, not a roof you built on the surface: inside your house its roof goes see-through and you still see your furnace) */
+const unseen=(i,j,L)=>{if(ghost(L))return true;const t=tile(i,j);for(let z=L;z<t.l;z++)if(coverAt(i,j,z))return true;return false};/* covered by the ground or by a roof: hidden (it was drawn on top of the roof). Inside your house the roof over you goes see-through, so you still see your chest, furnace and rails there */
 const railAx=(r,ax)=>!!r&&(r.d===ax||r.d===2);/* does this rail run along X (0) or Y (1)? a crossing runs both ways */
 function drawRail(i,j,X,Y,over){const r=rails.get(i+','+j);if(!r||ghost(r.L)||(r.L<tile(i,j).l&&buried(i,j,r.L)))return;
  if(r.d===2&&!over){/* a crossing: both rails as one flat junction, the tops meeting instead of one rail lying on the other */
@@ -2803,8 +2808,8 @@ function pickChest(f){if(TEST())return;if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>
    even when you walk away (raw mervanum -> mervanum ingot, iron ore -> iron ingot, clay -> brick).
    It cooks food the same way: raw meat -> cooked meat, any fish -> cooked fish (rotten fish can't be cooked).
    Fuel: coal lasts 40 s (8 things), wood 7.5 s, planks 5 s ---------- */
-const COOKS=['meat','fish_g_s','fish_s','fish_y_s','fish_o_s','rawshrimp'];/* (fish need their scales scraped off first: cooked with scales on, a fish goes rotten) *//* the cooking menu in the furnace: click one to put it in to cook */
-const SMELT={mvchunk:'ingot',ironraw:'ironingot',ironore:'ironingot',clay:'brick',meat:'cookedmeat',rawshrimp:'cookedshrimp',fish:'rottenfish',fish_g:'rottenfish',fish_y:'rottenfish',fish_o:'rottenfish',fish_s:'cookedfish',fish_g_s:'cookedfish',fish_y_s:'cookedfish',fish_o_s:'cookedfish'},FUEL={coal:40,wood:7.5,planks:5},SMELT_T=5;
+const COOKS=['meat','fish_g_s','fish_s','fish_y_s','fish_o_s','rawshrimp','rottenfish'];/* (fish need their scales scraped off first: cooked with scales on, a fish goes rotten) *//* the cooking menu in the furnace: click one to put it in to cook */
+const SMELT={mvchunk:'ingot',ironraw:'ironingot',ironore:'ironingot',clay:'brick',meat:'cookedmeat',rawshrimp:'cookedshrimp',rottenfish:'cookedfish',fish:'rottenfish',fish_g:'rottenfish',fish_y:'rottenfish',fish_o:'rottenfish',fish_s:'cookedfish',fish_g_s:'cookedfish',fish_y_s:'cookedfish',fish_o_s:'cookedfish'},FUEL={coal:40,wood:7.5,planks:5},SMELT_T=5;
 const okS=x=>x&&ITEMS[x.id]&&x.n>0?{id:x.id,n:Math.min(STACK,x.n|0)}:null;
 function furnClean(f){const s=Array.isArray(f.s)?f.s:[];return{s:[okS(s[0]),okS(s[1]),okS(s[2])],prog:+f.prog||0,burn:+f.burn||0,t0:+f.t0||Date.now()}}
 /* work out what happened since it was last looked at (the same on everyone's screen, since it only uses the clock) */
@@ -2818,11 +2823,11 @@ const furnGet=k=>{if(!furnInv.has(k))furnInv.set(k,{s:[null,null,null],prog:0,bu
 function furnAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=null;
  for(let j=cj-9;j<=cj+8;j++)for(let i=ci-9;i<=ci+8;i++){if(!furnaces.has(i+','+j)||ghost(furnLayer(i,j)))continue;const X=(i-j)*16,Yt=(i+j)*8-furnLayer(i,j)*K;
   if(lx>=X-16&&lx<=X+16&&ly>=Yt-14+Math.abs(lx-X)/2&&ly<=Yt+16-Math.abs(lx-X)/2&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best}
-let storeC=null,storeF=null,storeMouse=null;
+let storeC=null,storeF=null,storeMouse=null,storeFire=null;
 const chestGet=k=>{if(!k)return null;if(k.startsWith('cart:')){const [,id,qs]=k.split(':'),c=carts.get(id);return c&&c.chs?c.chs[+qs]||null:null}return chests.get(k)||null};
 const furnExists=k=>!!k&&(furnaces.has(k)||(k.startsWith('cart:')&&!!((carts.get(k.split(':')[1])||{}).engs||[])[+k.split(':')[2]]));/* a furnace on the ground, or one on a cart *//* the chest and furnace shown above the bag */
 const nearObj=(set,lay)=>{let b=null,bd=9;const ci=Math.floor(pl.x),cj=Math.floor(pl.y);for(let j=cj-4;j<=cj+3;j++)for(let i=ci-4;i<=ci+3;i++){const k=i+','+j;if(!set.has(k))continue;const d=Math.hypot(i+.5-pl.x,j+.5-pl.y);if(d<=REACH&&Math.abs(lay(i,j)-pl.z)<=2&&d<bd){bd=d;b=k}}return b};
-function storePick(){storeC=nearObj(chests,chestLayer);storeF=nearObj(furnaces,furnLayer)}
+function storePick(){storeC=nearObj(chests,chestLayer);storeF=nearObj(furnaces,furnLayer);storeFire=nearObj(fires,fireLayer)}
 function openStore(kind,f){const k=f[0]+','+f[1];if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}openInv();if(kind==='c')storeC=k;else storeF=k;storeLayout();fitInv();drawInv()}
 /* the panels are drawn from Kenji's bag art: its border and slots, cut and tiled to the size needed */
 let panelCache={};
@@ -2836,6 +2841,8 @@ function storeLayout(){SSLOTS=[];SPANEL=[];let y=0;
  if(chestGet(storeC)){SPANEL.push({cols:9,rows:2,x:15,y:y+9,label:'Chest'});for(let q=0;q<CHEST_N;q++)SSLOTS.push({k:'c',q,x:15+6+(q%9)*18,y:y+9+6+Math.floor(q/9)*18});y+=9+44+4}
  if(furnExists(storeF)){SPANEL.push({cols:5,rows:1,x:51,y:y+9,label:'Furnace',furn:true});[0,1,4].forEach((c,q)=>SSLOTS.push({k:'f',q,x:51+6+c*18,y:y+9+6}));y+=9+26+2;
   SPANEL.push({cols:COOKS.length,rows:1,x:Math.round(100-(COOKS.length*18+10)/2),y:y+9,label:'Cooking'});COOKS.forEach((id,q)=>SSLOTS.push({k:'r',q,id,x:Math.round(100-(COOKS.length*18+10)/2)+6+q*18,y:y+9+6}));y+=9+26+2}
+ else if(storeFire&&fires.has(storeFire)){/* next to a campfire: click food to put it on the fire (it cooks by itself; take it off by right clicking the fire) */
+  const x0=Math.round(100-(COOKS.length*18+10)/2);SPANEL.push({cols:COOKS.length,rows:1,x:x0,y:y+9,label:'Campfire'});COOKS.forEach((id,q)=>SSLOTS.push({k:'r',q,id,fire:true,x:x0+6+q*18,y:y+9+6}));y+=9+26+2}
  stc.hidden=!SSLOTS.length;if(!SSLOTS.length)return;stc.height=y}
 function storeArr(sl){if(sl.k==='r')return null;if(sl.k==='c'){const c=chestGet(storeC);return c&&c.items}const F=furnGet(storeF);return F.s}
 function drawStore(){if(stc.hidden)return;sctx.clearRect(0,0,stc.width,stc.height);sctx.imageSmoothingEnabled=false;
@@ -2860,7 +2867,7 @@ const storeFits=(sl,id)=>sl.k==='c'||(sl.q===0?!!SMELT[id]||(!!FUEL[id]&&!!store
 function storeSave(sl){if(sl.k==='c'){if(storeC.startsWith('cart:')){const [,id,qs]=storeC.split(':'),c=carts.get(id);if(c&&c.chs){doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),v:Date.now()}})}}else{const c=chests.get(storeC);const [i,j]=storeC.split(',').map(Number);doEdit({o:'C',i,j,items:c.items})}}
  else if(storeF.startsWith('cart:')){const [,id,qs]=storeF.split(':'),q=+qs,c=carts.get(id),F=furnGet(storeF);if(c){doEdit({o:'K',i:c.i,j:c.j,cart:id+':'+q,f:F});if(net&&c.engs[q]&&c.engs[q].by!==uid){const engs=c.engs.slice();engs[q]={...engs[q],by:uid};doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),engs,v:Date.now()}})}}}/* on a server, whoever fuels it drives it */
  else{const F=furnGet(storeF),[i,j]=storeF.split(',').map(Number);doEdit({o:'K',i,j,f:F})}saveProgress()}
-function storeClick(n,right,shift){const sl0=SSLOTS[n];if(sl0&&sl0.k==='r'){cookPick(sl0.id);return}const sl=sl0,arr=storeArr(sl);if(!arr)return;if(sl.k==='f')furnSettle(furnGet(storeF),Date.now());const q=sl.q,s=ok(arr[q])?arr[q]:null;
+function storeClick(n,right,shift){const sl0=SSLOTS[n];if(sl0&&sl0.k==='r'){if(sl0.fire){if(held_){toast('Put down what you\'re holding first');return}fireCookAdd(storeFire.split(',').map(Number),sl0.id);drawInv();return}cookPick(sl0.id);return}const sl=sl0,arr=storeArr(sl);if(!arr)return;if(sl.k==='f')furnSettle(furnGet(storeF),Date.now());const q=sl.q,s=ok(arr[q])?arr[q]:null;
  if(shift&&s&&!held_){const left=give(s.id,s.n,true);if(left>0)s.n=left;else arr[q]=null;storeSave(sl);return}/* straight into your bag */
  if(held_&&!storeFits(sl,held_.id)){toast(sl.k==='f'?(q===0?'That can\'t be smelted or cooked':q===1?'That isn\'t fuel':'Take things out of here, you can\'t put them in'):'');return}
  if(!held_){if(s){if(right&&s.n>1){const h=Math.ceil(s.n/2);held_={id:s.id,n:h};s.n-=h}else{held_=s;arr[q]=null}}}
@@ -2987,9 +2994,10 @@ function drawFire(i,j,X,Y){const Yt=Y-fireLayer(i,j)*K,f=((Math.floor(time*1000/
 let fireFood=new Map();const FIRE_MAX=3,COOK_T=8;/* key -> [{id,t}] (t: when it went on, in ms) */
 const foodImg=id=>id==='meat'?MEAT:FOODART[id];
 const cookDone=x=>Date.now()-x.t>=COOK_T*1000;
-function fireCookAdd(f){if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}
- const s=inv[HOT0+sel],k=f[0]+','+f[1],a=fireFood.get(k)||[];if(a.length>=FIRE_MAX){toast('The campfire is full (3 things): take the cooked food off first');return}
- a.push({id:s.id,t:Date.now()});fireFood.set(k,a);if(--s.n<=0)inv[HOT0+sel]=null;sfx('place');
+function fireCookAdd(f,id){if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}
+ const s=id?{id}:inv[HOT0+sel],k=f[0]+','+f[1],a=fireFood.get(k)||[];if(a.length>=FIRE_MAX){toast('The campfire is full (3 things): take the cooked food off first');return}
+ if(id){if(!count(id)){toast('You have no '+ITEMS[id].toLowerCase());return}take(id,1)}/* from the campfire menu in your bag */
+ a.push({id:s.id,t:Date.now()});fireFood.set(k,a);if(!id&&--s.n<=0)inv[HOT0+sel]=null;sfx('place');
  toast(SMELT[s.id]==='rottenfish'?'The scales are still on! It will go rotten (scrape fish with a knife first)':'Put the '+ITEMS[s.id].toLowerCase()+' on the fire. It will be ready in '+COOK_T+' seconds');if(invOpen)drawInv();saveProgress()}
 function fireCookTake(f){if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return true}
  const k=f[0]+','+f[1],a=fireFood.get(k);if(!a||!a.length)return false;
@@ -3443,14 +3451,14 @@ async function netJoin(w){
  try{await sbc();netChan(n);netInfo(n);
   /* only load what's around you (the screen plus a little extra); more loads as you walk */
   joinShow(.04,'Connecting...','Joining '+w.name);
-  {const {data:mx,error}=await sb.rpc('fb_edit_max',{p_id:n.id,p_pw_hash:n.pwh});if(error)throw error;if(net!==n){joinHide();return}n.pulled=+mx||0}
-  await netTime(n);joinShow(.12,'Loading terrain...');
+  {const [r]=await Promise.all([sb.rpc('fb_edit_max',{p_id:n.id,p_pw_hash:n.pwh}),netTime(n)]);/* (both at once) */const {data:mx,error}=r;if(error)throw error;if(net!==n){joinHide();return}n.pulled=+mx||0}
+  joinShow(.12,'Loading terrain...');
   await netLoadArea(n,f=>{if(net===n)joinShow(.12+.88*f,'Loading terrain...')});if(net!==n){joinHide();return}
   /* back where you logged off: stand on whatever is built there now, or step to the nearest open square if it got filled in */
   {const i0=Math.floor(pl.x),j0=Math.floor(pl.y);pl.z=groundAt(i0,j0,typeof w.z==='number'?w.z:pl.z);
    if(blocked(pl.x,pl.y)){let done=false;for(let r=1;r<=6&&!done;r++)for(let dj=-r;dj<=r&&!done;dj++)for(let di=-r;di<=r&&!done;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;
      const a=i0+di,c=j0+dj,g=groundAt(a,c,pl.z);if(g===null||g===undefined)continue;const z0=pl.z;pl.z=g;if(!blocked(a+.5,c+.5)){pl.x=a+.5;pl.y=c+.5;done=true}else pl.z=z0}}}n.ready=true;for(const q of n.queue)netApply(q.s,q.e);n.queue=[];
-  joinShow(1,'Done!');await new Promise(r=>setTimeout(r,250));joinHide();
+  joinShow(1,'Done!');joinHide();
   toast('Joined '+w.name)}
  catch(e){joinHide();toast('Server problem: '+(e.message||e))}}
 /* the live connection to the server; if it drops (bad wifi, phone asleep) it reconnects by itself and catches up on missed edits */
@@ -3512,7 +3520,7 @@ async function netLoadArea(n,onProg){if(n.areaBusy)return;
  const byRow=new Map();for(const m of miss){if(!byRow.has(m[1]))byRow.set(m[1],[]);byRow.get(m[1]).push(m)}
  const cb=Math.floor(cj/NET_CH),rowsList=[...byRow.keys()].sort((u,v)=>Math.abs(u-cb)-Math.abs(v-cb));
  n.areaBusy=true;for(const m of miss)n.loadingCh.add(m[2]);let done=0;
- try{for(const b of rowsList){const ms=byRow.get(b);let x0=1e9,x1=-1e9;for(const [a] of ms){x0=Math.min(x0,a);x1=Math.max(x1,a)}
+ try{const loadRow=async b=>{const ms=byRow.get(b);let x0=1e9,x1=-1e9;for(const [a] of ms){x0=Math.min(x0,a);x1=Math.max(x1,a)}
    const rows=[];let after=0;
    for(let k=0;k<500;k++){const {data,error}=await sb.rpc('fb_get_edits_area',{p_id:n.id,p_pw_hash:n.pwh,p_i0:x0*NET_CH,p_i1:x1*NET_CH+NET_CH-1,p_j0:b*NET_CH,p_j1:b*NET_CH+NET_CH-1,p_after:after});
     if(error)throw error;if(net!==n)return;if(!data||!data.length)break;for(const r of data){rows.push(r);if(r.seq>after)after=r.seq}}
@@ -3520,7 +3528,9 @@ async function netLoadArea(n,onProg){if(n.areaBusy)return;
    for(const r of rows)netApply(r.seq,r.edit);
    /* anything in this row that changed while it was loading */
    const keep=[],mine=[];for(const q of n.pend)(n.chunks.has(netChunkOf(q.e))?mine:keep).push(q);n.pend=keep;mine.sort((u,v)=>u.s-v.s);for(const q of mine)netApply(q.s,q.e);
-   done++;if(onProg)onProg(done/rowsList.length)}}
+   done++;if(onProg)onProg(done/rowsList.length)};
+  /* 4 rows at a time (nearest first), instead of one after another: joining a server is much quicker */
+  const q=[...rowsList];await Promise.all(Array.from({length:Math.min(4,q.length)},async()=>{while(q.length&&net===n)await loadRow(q.shift())}))}
  catch(err){for(const m of miss)n.loadingCh.delete(m[2]);throw err}
  finally{n.areaBusy=false}}
 function netApply(seq,e){if(!net||(seq!=null&&net.seen.has(seq)))return;
