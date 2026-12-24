@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.63)</title>
+<title>Frostbound (Version 1.00.64)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -273,7 +273,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.63</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.64</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -1383,7 +1383,7 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
   ctx.fillStyle=UG!==null?'rgba(0,0,0,.3)':'rgba(0,0,0,.28)';/* underground the inside of tunnels is darker, so they stand out from the cut slice */
   if(r&&cutAt(i+1,j,L))poly(ctx,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K],ctx.fillStyle);
   if(d&&cutAt(i,j+1,L))poly(ctx,[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K],ctx.fillStyle);
-  if(top&&L+1<t.l&&!cut0&&!cutF&&UG===null)poly(ctx,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8],ctx.fillStyle);
+  /* (the ground under a bridge or walkway isn't darkened any more: snow under it looked like a grey or dark square) */
   if(gh){selHook(i,j,L);continue}/* no outlines on the see-through blocks above you */
   /* a faint line where one block sits on another, so a tower shows each block */
   if((r&&solid(i,j,L+1)&&!solid(i+1,j,L+1))||(d&&solid(i,j,L+1)&&!solid(i,j+1,L+1))){ctx.strokeStyle='rgba(40,50,60,.22)';ctx.lineWidth=1;ctx.beginPath();
@@ -2146,6 +2146,7 @@ const DEERPAL={"a": "#ffae68", "b": "#000000", "c": "#b58057", "d": "#f7a48b", "
 const DEERART={"side0": ["...............a...", "..............a....", "..............aa...", "..............a....", ".............dccb..", "..............ccccd", "..............ccccc", ".............ccce..", "..f.cccccccccccce..", "..fcccccccccccce...", "...cccccccccccc....", "...cccggggggccc....", "...ccgggggggggc....", "..ccggg.....g.c....", "..cc.g......g.c....", "..c..g......g.c....", "..h...h.....h.h...."], "back0": ["..a.a..", ".a...a.", ".aa.aa.", ".a...a.", ".daiad.", "..iii..", "..iii..", "..iii..", ".iccci.", ".ccfcc.", ".ccfcc.", ".ccccc.", ".ccccc.", ".cc.cc.", ".c...c.", ".c...c.", ".h...h."], "front0": ["..a.a..", ".a...a.", ".aa.aa.", ".a...a.", ".daiad.", "..bib..", "..idi..", "..iii..", ".iccci.", ".ccccc.", ".ccccc.", ".ccccc.", ".ccccc.", ".cc.cc.", ".c...c.", ".c...c.", ".h...h."], "side1": ["...............a...", "..............a....", "..............aa...", "..............a....", ".............dccb..", "..............ccccd", "..............ccccc", ".............ccce..", "..f.cccccccccccce..", "..fcccccccccccce...", "...cccccccccccc....", "...cccccccccccc....", "...cccggggggccccc..", "...ccggggggggg..c..", "..ccggg......g..h..", ".cc..g.......g.....", ".h....h......h....."], "back1": ["..a.a..", ".a...a.", ".aa.aa.", ".a...a.", ".daiad.", "..iii..", "..iii..", "..iii..", ".iccci.", ".ccfcc.", ".ccfcc.", ".ccccc.", ".ccccc.", ".cc.cc.", ".c...c.", ".c...h.", ".h....."], "front1": ["..a.a..", ".a...a.", ".aa.aa.", ".a...a.", ".daiad.", "..bib..", "..idi..", "..iii..", ".iccci.", ".ccccc.", ".ccccc.", ".ccccc.", ".ccccc.", ".cc.cc.", ".c...c.", ".h...c.", ".....h."], "side2": ["...............a...", "..............a....", "..............aa...", "..............a....", ".............dccb..", "..............ccccd", "..............ccccc", ".............ccce..", "..f.cccccccccccce..", "..fcccccccccccce...", "...cccccccccccc....", "...cccccccccccc....", "...cccggggggccc....", "...ccggggggggc.....", "...cggg......c.....", "...cg........cg....", "...hh........hh...."], "back2": ["..a.a..", ".a...a.", ".aa.aa.", ".a...a.", ".daiad.", "..iii..", "..iii..", "..iii..", ".iccci.", ".ccfcc.", ".ccfcc.", ".ccccc.", ".ccccc.", ".cc.cc.", ".c...c.", ".c...c.", ".h...h."], "front2": ["..a.a..", ".a...a.", ".aa.aa.", ".a...a.", ".daiad.", "..bib..", "..idi..", "..iii..", ".iccci.", ".ccccc.", ".ccccc.", ".ccccc.", ".ccccc.", ".cc.cc.", ".c...c.", ".c...c.", ".h...h."], "side3": ["...............a...", "..............a....", "..............aa...", "..............a....", ".............dccb..", "..............ccccd", "..............ccccc", ".............ccce..", "..f.cccccccccccce..", "..fcccccccccccce...", "...cccccccccccc....", "...cccccccccccc....", "....cccgggggccc....", "....ccgggggggc.....", "....cgg.....gc.....", "....cg.....gc......", "...hh......hh......"], "back3": ["..a.a..", ".a...a.", ".aa.aa.", ".a...a.", ".daiad.", "..iii..", "..iii..", "..iii..", ".iccci.", ".ccfcc.", ".ccfcc.", ".ccccc.", ".ccccc.", ".cc.cc.", ".c...c.", ".h...c.", ".....h."], "front3": ["..a.a..", ".a...a.", ".aa.aa.", ".a...a.", ".daiad.", "..bib..", "..idi..", "..iii..", ".iccci.", ".ccccc.", ".ccccc.", ".ccccc.", ".ccccc.", ".cc.cc.", ".c...c.", ".c...h.", ".h....."]};
 const DEER={};for(const [n,rows] of Object.entries(DEERART)){const c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const x=c.getContext('2d');
  rows.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch!=='.'){x.fillStyle=DEERPAL[ch];x.fillRect(i,y,1,1)}}));DEER[n]=c}
+const built=(i,j)=>{const t=tile(i,j);return t.l>t.base};/* blocks someone put on top of the ground (walls, floors, walkways) */
 const penOk=(i,j)=>{const o=objAt(i,j);return o!==1&&o!==2&&o!==3&&!fires.has(i+','+j)};
 /* test world: frozen penguins standing still in a few spots */
 const TEST_PENS=[[9,-3,'front'],[2,3,'front'],[4,4,'side'],[-2,4,'back'],[6,5,'side'],[-4,6,'front']];
@@ -2154,11 +2155,11 @@ function penSpawn(){if(TESTW){for(const [i,j,f] of TEST_PENS){const k=i+','+j;if
 /* a few fixed spots per world (same seed, same spots), filled in when you come near */
  const ci=Math.floor(pl.x),cj=Math.floor(pl.y);
  for(let j=cj-18;j<=cj+18;j++)for(let i=ci-18;i<=ci+18;i++){if(pens.length>=14)return;const k=i+','+j;
-  if(penKeys.has(k)||hsh(i,j,SEED+777)<.992)continue;const t=tile(i,j);if(t.g>3||!penOk(i,j)||Math.hypot(i-ci,j-cj)<6)continue;
+  if(penKeys.has(k)||hsh(i,j,SEED+777)<.992)continue;const t=tile(i,j);if(t.g>3||!penOk(i,j)||built(i,j)||Math.hypot(i-ci,j-cj)<6)continue;
   penKeys.add(k);pens.push({k,x:i+.5,y:j+.5,z:groundAt(i,j,99),vx:0,vy:0,t:Math.random()*2,walk:false,anim:0,face:'front',flip:false})}
  /* deer: a few fixed spots in the snowy forests */
  for(let j=cj-18;j<=cj+18;j++)for(let i=ci-18;i<=ci+18;i++){if(pens.filter(p=>p.kind==='deer').length>=6)return;const k='d'+i+','+j;
-  if(penKeys.has(k)||hsh(i,j,SEED+991)<.995)continue;const t=tile(i,j);if(t.g!==3||!penOk(i,j)||t.l>6||Math.hypot(i-ci,j-cj)<7)continue;
+  if(penKeys.has(k)||hsh(i,j,SEED+991)<.995)continue;const t=tile(i,j);if(t.g!==3||!penOk(i,j)||built(i,j)||t.l>6||Math.hypot(i-ci,j-cj)<7)continue;
   penKeys.add(k);pens.push({k,kind:'deer',x:i+.5,y:j+.5,z:groundAt(i,j,99),vx:0,vy:0,t:Math.random()*2,walk:false,anim:0,face:'side',flip:false})}}
 /* keep a mob's feet on the ground. If its square has no floor it can reach (the ground got higher under it: fresh snow, a block
    you placed), or it ends up inside blocks, it's put back on top instead of walking around inside the snow */
@@ -2182,7 +2183,7 @@ function penUpdate(dt){
   if(fb&&!(p.kb>0)&&p.ph!=='dash'){const r=Math.min(1,dt*8);if(p.svx===undefined){p.svx=p.vx;p.svy=p.vy}p.svx+=(p.vx-p.svx)*r;p.svy+=(p.vy-p.svy)*r;if(!p.walk&&Math.hypot(p.svx,p.svy)<.08)p.svx=p.svy=0}else{p.svx=p.vx;p.svy=p.vy}
   const mvx=fb?p.svx:p.vx,mvy=fb?p.svy:p.vy,mv=fb?Math.hypot(mvx,mvy)>.08:p.walk;
   if(mv){const ci_=Math.floor(p.x),cj_=Math.floor(p.y),g0=groundAt(ci_,cj_,p.z);
-   const can=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);if(i===ci_&&j===cj_)return true;const g1=groundAt(i,j,p.z);return penOk(i,j)&&g1!==null&&g1!==undefined&&Math.abs(g1-g0)<=1&&!(Math.floor(pl.x)===i&&Math.floor(pl.y)===j)};
+   const can=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);if(i===ci_&&j===cj_)return true;const g1=groundAt(i,j,p.z);return penOk(i,j)&&g1!==null&&g1!==undefined&&Math.abs(g1-g0)<=1&&(g1<g0||!built(i,j)||g1<groundAt(i,j,99))&&!(Math.floor(pl.x)===i&&Math.floor(pl.y)===j)};/* animals don't climb onto things players built (they can still walk down off them, or under a walkway) */
    const nx=p.x+mvx*dt,ny=p.y+mvy*dt;
    if(can(nx,ny)){p.x=nx;p.y=ny}else if(fb&&can(nx,p.y)){p.x=nx}else if(fb&&can(p.x,ny)){p.y=ny}/* slide along walls */else if(!fb){p.t=0;p.walk=true}/* blocked: pick a new way */
    p.anim+=dt*(p.flee>0?12:fb?Math.min(7,3+Math.hypot(mvx,mvy)*1.6):6);
