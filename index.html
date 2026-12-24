@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.62)</title>
+<title>Frostbound (Version 1.00.63)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -273,7 +273,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.62</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.63</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -471,7 +471,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Clay and bricks</b><span>Clay (orange) runs in veins through the stone underground. Next to a campfire or furnace, click clay in your bag to bake it into a brick. Bricks are also a building block: pick them in your hotbar and right click to build.</span>
    <b>Pickaxes</b><span>Hold one in your hotbar to break blocks faster. Wooden: 5 wood (1.6x faster). Stone: click stone, 3 stone + 2 wood (2.2x). Mervanum: click ingots, 3 ingots + 2 wood (3.2x). You need a pickaxe to mine mervanum ore and mervanum blocks.</span>
    <b>Furnace</b><span>In your bag, click your bricks: 8 bricks make a furnace. Pick it in your hotbar and right click the ground. Stand next to it and click raw mervanum in your bag to melt it into an ingot (a campfire isn't hot enough). Left click it to pick it back up.</span>
-   <b>Cooking</b><span>On a campfire: hold raw meat, a fish or raw shrimp and right click the fire to put it on (up to 3 at once). A little bar shows how it's going; after 8 seconds it turns cooked and you're told it's ready. Right click the fire to take the cooked food off. Putting the fire out gives you back what's on it. In a furnace: open your bag next to it and use the cooking menu (it needs fuel: coal, wood or planks). Cooked food fills you up more than raw. Live shrimp (from fishing) must be cleaned with a knife first, and fish need their scales scraped off with a knife: click them in your bag. A fish cooked with its scales on goes rotten. Don't eat rotten fish!</span>
+   <b>Cooking</b><span>Campfire: right click it to open its cooking menu (like a chest), then put raw meat, fish or shrimp in its 3 slots. A bar under each one fills up; after 8 seconds it's cooked. Click it to take it out. Putting the fire out gives you back what's on it. Furnace: right click it and put the food in its top slot and fuel (coal, wood or planks) in the bottom one. Cooked food fills you up more than raw. Live shrimp (from fishing) must be cleaned with a knife first, and fish need their scales scraped off with a knife: click them in your bag. A fish cooked with its scales on goes rotten. Don't eat rotten fish!</span>
    <b>Sushi and stew</b><span>Fishing sometimes brings up seaweed. Sushi: click your seaweed in the bag with 1 raw shrimp and a knife. Stew: make a bucket from 1 iron ingot (click the ingot in your bag), then fill it at a hole in the ice (pick the bucket and click), or melt 2 ice in it next to a fire. Next to a campfire or furnace, click the water bucket to cook a seafood stew with 1 seaweed and 1 raw shrimp (or a scaled blue fish). You get the bucket back. Stew fills you up the most.</span>
    <b>Ice fishing</b><span>Make a fishing rod: in your bag, click your wood (2 wood). Break a hole in frozen water, pick the rod in your hotbar and click (left or right) to cast into the nearest hole. When the bobber bobs and it says a bite, click fast to reel in. You can catch green, blue, orange and (rarely) yellow fish, and sometimes a rotten one.</span>
    <b>Ice</b><span>You slide on ice. Break it to get ice blocks.</span>
@@ -1106,7 +1106,7 @@ function worldPress0(p,button){const e={button};
   if(e.button===2){const s=inv[HOT0+sel];if(ok(s)&&s.id==='bed'){placeBed(bh);return}}}
  /* left click a chest: pick it up (with everything inside) */
  if(e.button===0){const ch=chestAtPt(p.x-lastOX,p.y-lastOY);if(ch){objStart('chest',ch);return}}
- if(e.button===2){const s=inv[HOT0+sel];{const cf=fireAtPt(p.x-lastOX,p.y-lastOY);if(cf){if(ok(s)&&SMELT[s.id]&&FOOD[SMELT[s.id]]){fireCookAdd(cf);return}if(fireCookTake(cf))return}}/* right click a campfire: raw food in your hand goes on it, or take off what's cooked */
+ if(e.button===2){const s=inv[HOT0+sel];{const cf=fireAtPt(p.x-lastOX,p.y-lastOY);if(cf){openStore('h',cf);return}}/* right click a campfire: open its cooking menu (like a chest) */
   if(ok(s)&&FOOD[s.id]!=null){eat();return}
   if(ok(s)&&s.id==='fire'){buildFire(thingPick(pickAt(p.x-lastOX,p.y-lastOY)));return}
   if(ok(s)&&s.id==='furnace'){placeFurnace(thingPick(pickAt(p.x-lastOX,p.y-lastOY)));return}}/* campfire picked in the hotbar: right click the ground to set it down */
@@ -1359,7 +1359,7 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
  if(nearCut){const add=[];for(let L=FCUT-1;L<t.l;L++)if(!vl.includes(L)&&solid(i,j,L))add.push(L);if(add.length)vl=[...vl,...add].sort((a,b)=>a-b)}/* by the cut-away part in front of you: the blocks it used to hide are drawn too, so the cut looks like solid ground (not a hole to the sky) */
  const a0=ctx.globalAlpha;
  for(const L of vl){if(cutAt(i,j,L)||(t.flat&&L<0))continue;/* test world: the floor is invisible */
-  const gh=ghost(L);if(gh)continue;/* in front of you: the part at and above your feet is see-through (the part below stays solid) */if(!TC_ON){const sy=Y-(L+1)*K+lastOY;if(sy>H||sy+16+K<0)continue}/* off the screen *//* underground: nothing above the cut is drawn (no faint ceiling or surface showing through) */ctx.globalAlpha=fadeBelow!==null&&L<fadeBelow?1:a0;
+  const gh=ghost(L);if(gh)continue;if(FMODE&&(FMODE===1?L>=fadeBelow:L<fadeBelow))continue;/* see-through column: only the part under your feet (1) or only the part above (2) *//* in front of you: the part at and above your feet is see-through (the part below stays solid) */if(!TC_ON){const sy=Y-(L+1)*K+lastOY;if(sy>H||sy+16+K<0)continue}/* off the screen *//* underground: nothing above the cut is drawn (no faint ceiling or surface showing through) */ctx.globalAlpha=fadeBelow!==null&&L<fadeBelow?1:a0;
   const cut0=cutTop(i,j,L)&&solid(i,j,L+1),Yv=Y-(L+1)*K,m=matOf(i,j,L),st=m==='stone',wd=m==='wood'&&woodSprites(),cutF=fadeBelow!==null&&L===fadeBelow-1&&solid(i,j,L+1),top=!solid(i,j,L+1)||cut0||cutF,r=!solid(i+1,j,L)||(nearCut&&cutGone(i+1,j,L)),d=!solid(i,j+1,L)||(nearCut&&cutGone(i,j+1,L)),under=!solid(i,j,L-1);
   if(!gh&&UG!==null&&!cutF&&sealed(i,j,L)){/* underground (in a cave or hole), blocks that don't touch air are just black */
    if(r)shape('#000',[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);if(d)shape('#000',[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);if(top)shape('#000',[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8]);continue}
@@ -1506,7 +1506,12 @@ function findCover(items,pIdx,P,pz){
   if(it[1]===12||it[1]===13||it[1]===9)continue;/* rails and things lying on the floor never hide you: they stay solid */
   for(const q of area)if(itemCovers(it,q[0],q[1])){touching.add(it);break}}/* and what's in front of you near you, so you can see round you */
  return touching}
-let coverT=0;/* how long you've been hidden: the fade waits a moment so it doesn't flicker as you walk past edges */
+let coverT=0,coverHold=0,coverKeys=new Set(),colA=new Map(),colAT=0;
+/* see-through blocks are drawn solid onto this layer, then the whole layer is laid over the world see-through in one go:
+   one even see-through shape, not darker stripes where faded blocks overlap */
+const FLc=document.createElement('canvas'),FLg=FLc.getContext('2d');let FL_ON=false,FL_BOX=null,FMODE=0,FV_PATCH=false;const FADE_A=.24;
+/* the see-through area, saved: the still world in it (FVb) and its see-through layer (FVl). While nothing there changes, only moving things are drawn again each frame */
+const FVb=document.createElement('canvas'),FVbg=FVb.getContext('2d'),FVl=document.createElement('canvas'),FVlg=FVl.getContext('2d');const FV={key:'',ox:0,oy:0,box:null};/* how long you've been hidden: the fade waits a moment so it doesn't flicker as you walk past edges */
 /* ---------- speed: the world that doesn't move (ground, trees, rails, chests, beds) is drawn once into a big saved picture a bit bigger
    than the screen, and each frame that picture is copied in one go. Only the small patches around things that move (you, animals,
    fires, furnaces, carts, the block you point at) are drawn again, with everything there in the right order, so they still go behind and
@@ -1547,7 +1552,7 @@ function wcItems(B){let hi=0,lo=0;const out=[],u0=Math.floor((B[0]-18)/16),u1=Ma
   if(rails.size&&rails.has(k)){const t=[i+j+.02,12,i,j,X,Y];if(bxHit(itemBox(t),B)){out.push(t);out.push([i+j+1.01,13,i,j,X,Y])}}}
  out.sort((a,b)=>a[0]-b[0]);out.hi=hi;out.lo=lo;return out}/* hi, lo: the tallest column and deepest visible layer there */
 function wcDrawStatic(it){const ty=it[1],i=it[2],j=it[3],X=it[4],Y=it[5];ctx.globalAlpha=1;
- if(ty===0)drawTile(i,j,X,Y);else if(ty===1)drawObj(it[6],i,j,X,Y-tile(i,j).l*K);else if(ty===8)drawChest(i,j,X,Y);else if(ty===10)drawBed(i,j,X,Y);else if(ty===12)drawRail(i,j,X,Y);else if(ty===13)drawRail(i,j,X,Y,true)}
+ if(ty===0)drawTile(i,j,X,Y);else if(ty===1)drawObj(it[6],i,j,X,Y-tile(i,j).l*K);else if(ty===8)drawChest(i,j,X,Y);else if(ty===10)drawBed(i,j,X,Y);else if(ty===12)drawRail(i,j,X,Y);else if(ty===13)drawRail(i,j,X,Y,true);if(ty>=8)overDraw(ty,i,j,X,Y)}
 function wcPaint(C,list,a,b){const s=ctx,fc=FCUT;ctx=C.g;TC_ON=true;fadeBelow=null;FCUT=null;/* the saved picture is never cut */try{for(let n=a;n<b;n++)wcDrawStatic(list[n])}finally{ctx=s;TC_ON=false;FCUT=fc;C.g.globalAlpha=1}}
 /* ---------- chunks: the still world is saved in square pieces (chunks) 256 world pixels across. Only the chunks on the screen are
    copied each frame. The ring of chunks just off the screen is drawn a little at a time in the background, so walking never waits;
@@ -1656,18 +1661,55 @@ function draw(){
  for(const p of pens)items.push([p.x+p.y-.5,4,p]);
  for(const o of others.values())items.push([o.x+o.y-.5,6,o]);
  items.sort((a,b)=>a[0]-b[0]);TC_FRAME++;
- const pIdx=items.findIndex(it=>it[1]===2),fadeSet0=pIdx>=0&&!menuOpen?findCover(items,pIdx,P,pz+pl.h):new Set();coverT=fadeSet0.size?coverT+1/60:0;const fadeSet=coverT>=.15?fadeSet0:new Set();fadeCount=fadeSet.size;
+ const pIdx=items.findIndex(it=>it[1]===2),fadeSet0=pIdx>=0&&!menuOpen?findCover(items,pIdx,P,pz+pl.h):new Set();coverT=fadeSet0.size?coverT+1/60:0;const fadeSetN=coverT>=.12?fadeSet0:new Set();
+ /* no flashing: once blocks go see-through they stay that way a moment after you step out (walking past edges flipped them every few frames),
+    and each column fades in and out smoothly instead of popping */
+ {const now=performance.now(),dt=Math.min(.1,colAT?(now-colAT)/1000:0);colAT=now;
+  /* under a roof: the whole roof around you goes see-through (not just the part in front), so you can see the room you're in */
+  const rf=new Set();{const fz=Math.round(pl.z),pi=Math.floor(pl.x),pj=Math.floor(pl.y),over=(i,j)=>{const t=tile(i,j);for(let L=fz+1;L<Math.min(t.l,fz+6);L++)if(solid(i,j,L)&&!ghost(L))return true;return false};
+   if(UG===null&&!menuOpen&&over(pi,pj))for(let j=pj-5;j<=pj+5;j++)for(let i=pi-5;i<=pi+5;i++)if(Math.hypot(i+.5-pl.x,j+.5-pl.y)<=5.2&&over(i,j))rf.add(i+','+j)}
+  if(fadeSetN.size||rf.size){coverKeys=new Set(rf);for(const it of fadeSetN)if(it[1]===0||it[1]===1)coverKeys.add(it[2]+','+it[3]);coverHold=.5}
+  else if((coverHold-=dt)<=0)coverKeys=new Set();
+  for(const k of coverKeys)if(!colA.has(k))colA.set(k,1);
+  for(const [k,a] of colA){const tg=coverKeys.has(k)?FADE_A:1,v=a+(tg-a)*Math.min(1,dt*9);if(tg===1&&v>.97)colA.delete(k);else colA.set(k,Math.abs(v-tg)<.02?tg:v)}}
+ const fadeSet=new Set(fadeSetN);if(colA.size&&pIdx>=0)for(let k=0;k<items.length;k++){const it=items[k];if((it[1]===0||it[1]===1)&&colA.has(it[2]+','+it[3])&&(k>pIdx||tile(it[2],it[3]).l>Math.round(pl.z)+1))fadeSet.add(it)}
+ fadeCount=fadeSet.size;
  if(fadeSet.size){/* the blocks right by you that are drawn after you and reach up past your feet get cut too: once the part in front is gone their sides show, and they'd cover you */
   const bb=[P.x-7,P.y-pz-18,P.x+7,P.y-pz+1],zf=Math.round(pl.z);
   for(let k=pIdx+1;k<items.length;k++){const it=items[k];if(it[1]!==0||fadeSet.has(it)||Math.abs(it[2]+.5-pl.x)>2.5||Math.abs(it[3]+.5-pl.y)>2.5||tile(it[2],it[3]).l<=zf)continue;
    const b=itemBox(it);if(b&&bxHit(b,bb))fadeSet.add(it)}}
  fadeKeys=new Set();for(const it of fadeSet)if(it[1]===0||it[1]===1)fadeKeys.add(it[2]+','+it[3]);FCUT=fadeSet.size?Math.round(pl.z):null;
- if(regs&&fadeSet.size){/* things faded see-through get their whole patch drawn fresh */const n0=items.length;for(const it of fadeSet)regs.push(it.b=itemBox(it));regs=fitR(regs);
+ let fvUse=false,fvNew=false;
+ if(regs&&fadeSet.size){let stable=true;for(const a of colA.values())if(a!==FADE_A){stable=false;break}
+  if(stable){/* nothing fading in or out: use the saved picture of the see-through area */let FB=null;for(const it of fadeSet){const b=it.b=itemBox(it);if(b)FB=FB?bxJoin(FB,b):b}
+   if(FB){FB=[FB[0]-2,FB[1]-2,FB[2]+2,FB[3]+2];fvUse=true;
+    const key=[...fadeKeys].sort().join(';')+'|'+Math.round(pl.z)+'|'+editVer+'|'+fireVer+'|'+wcKey()+'|'+W+'x'+H+'|'+(hov?[hov.i,hov.j,hov.L,hov.tree,hov.radial].join(','):'')+'|'+(curBT?curBT.i+','+curBT.j:'')+'|'+(mine&&mine.h?mine.h.i+','+mine.h.j:'')+'|'+FB.map(Math.round).join(',');
+    if(key!==FV.key||Math.abs(ox-FV.ox)>40||Math.abs(oy-FV.oy)>40){fvNew=true;FV.key=key;FV.box=FB;const n0=items.length;scanR(FB);if(items.length>n0)items.sort((a,b)=>a[0]-b[0])}}}}
+ if(regs&&fadeSet.size&&!fvUse){/* things faded see-through get their whole patch drawn fresh */const n0=items.length;for(const it of fadeSet)regs.push(it.b=itemBox(it));regs=fitR(regs);
   for(const B of regs)scanR(B);let area=0;for(const b of regs)area+=(b[2]-b[0])*(b[3]-b[1]);
   if(area>W*H*.6){regs=null;/* too much: draw it all, so every square on the screen is needed after all */for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++)if(!seen.has(i+','+j)&&onScr(i,j))pushSq(i,j)}
   if(items.length>n0)items.sort((a,b)=>a[0]-b[0])}
+ let FV_MAXK=-1e9;for(const it of fadeSet)if(it[0]>FV_MAXK)FV_MAXK=it[0];/* over the saved picture, only things in front of every see-through block rub out the layer */
+ let MC=ctx;const MC0=ctx,fz=Math.round(pl.z);FL_ON=false;FL_BOX=null;FV_PATCH=false;
+ if(fadeSet.size){if(FLc.width!==MC.canvas.width||FLc.height!==MC.canvas.height){FLc.width=MC.canvas.width;FLc.height=MC.canvas.height}
+  FLg.setTransform(1,0,0,1,0,0);FLg.clearRect(0,0,FLc.width,FLc.height);FLg.setTransform(MC.getTransform());FLg.imageSmoothingEnabled=false}
  const drawIt=it=>{
-  ctx.globalAlpha=fadeSet.has(it)?.14:1;
+  const fd=fadeSet.has(it),ty=it[1];
+  if(fd&&(ty===0||ty===1)&&FV_PATCH){/* over the saved picture: the see-through part is in the saved layer already; only the solid part under your feet is drawn again */
+   if(ty===0){fadeBelow=fz;FMODE=1;ctx.globalAlpha=1;try{drawTileC(it[2],it[3],it[4],it[5])}finally{FMODE=0;fadeBelow=null}}return}
+  if(fd&&(ty===0||ty===1)){const a=colA.has(it[2]+','+it[3])?colA.get(it[2]+','+it[3]):FADE_A,b=it.b===undefined?(it.b=itemBox(it)):it.b;
+   if(b)FL_BOX=FL_BOX?bxJoin(FL_BOX,b):b;
+   if(a<=FADE_A+.001){/* fully see-through: the part under your feet stays solid in the world, the rest goes on the layer */
+    try{if(ty===0){fadeBelow=fz;FMODE=1;ctx.globalAlpha=1;drawTileC(it[2],it[3],it[4],it[5]);FMODE=2;ctx=FLg;ctx.globalAlpha=1;drawTile(it[2],it[3],it[4],it[5])}
+     else{ctx=FLg;ctx.globalAlpha=1;drawObj(it[6],it[2],it[3],it[4],it[5]-tile(it[2],it[3]).l*K)}FL_ON=true}
+    finally{ctx=MC;FMODE=0;fadeBelow=null;MC.globalAlpha=1}return}
+   ctx.globalAlpha=a;/* fading in or out: drawn straight on the world */
+   if(ty===0){fadeBelow=fz;drawTileC(it[2],it[3],it[4],it[5]);fadeBelow=null}else drawObj(it[6],it[2],it[3],it[4],it[5]-tile(it[2],it[3]).l*K);ctx.globalAlpha=1;return}
+  ctx.globalAlpha=fd?FADE_A:1;drawIt0(it);if(ty===5||ty===7||ty===8||ty===9||ty===10||ty===12||ty===13||ty===15)overDraw(ty,it[2],it[3],it[4],it[5]);/* under a bridge or roof: the blocks over it again */
+  /* in front of the see-through layer: rub it out there, so the layer doesn't show over things nearer to you */
+  if(FL_ON&&FL_BOX&&(!FV_PATCH||it[0]>FV_MAXK)&&!(it[1]===0&&tile(it[2],it[3]).l<=fz+1)){/* (ground no higher than your feet never stands in front of it) */const b=it.b===undefined?(it.b=itemBox(it)):it.b;if(b&&bxHit(b,FL_BOX))flErase(()=>drawIt0(it))}};
+ const flErase=f=>{ctx=FLg;const g0=FLg.globalCompositeOperation;FLg.globalCompositeOperation='destination-out';FLg.globalAlpha=1;try{f()}finally{FLg.globalCompositeOperation=g0;FLg.globalAlpha=1;ctx=MC}};
+ const drawIt0=it=>{
   if(it[1]===0){fadeBelow=fadeSet.has(it)?Math.round(pl.z):null;drawTileC(it[2],it[3],it[4],it[5]);fadeBelow=null}
   else if(it[1]===1)drawObj(it[6],it[2],it[3],it[4],it[5]-tile(it[2],it[3]).l*K);
   else if(it[1]===4)drawPen(it[2]);
@@ -1686,20 +1728,31 @@ function draw(){
    const bob=pl.moving?-Math.abs(Math.sin(pl.anim*Math.PI/2))*1.2:0,img=sprite(pl.dir==='left'?'right':pl.dir,pl.moving?CYCLE[Math.floor(pl.anim)%4]:0);
    ctx.save();ctx.translate(Math.round(P.x),Math.round(py+bob));if(pl.dir==='left')ctx.scale(-1,1);ctx.drawImage(img,-5,-14);drawTool();ctx.restore()}};
  /* the saved picture of the still world, then only the patches around moving things drawn again */
+ if(fvUse&&fvNew){/* draw the saved see-through area again: the still things in it, with the see-through parts on its layer */
+  for(const c of [FVb,FVl])if(c.width!==MC0.canvas.width||c.height!==MC0.canvas.height){c.width=MC0.canvas.width;c.height=MC0.canvas.height}
+  const B=FV.box,T=MC0.getTransform();FVbg.setTransform(1,0,0,1,0,0);FVbg.clearRect(0,0,FVb.width,FVb.height);FVbg.setTransform(T);FVbg.imageSmoothingEnabled=false;
+  FLg.setTransform(1,0,0,1,0,0);FLg.clearRect(0,0,FLc.width,FLc.height);FLg.setTransform(T);FL_ON=false;FL_BOX=null;
+  FVbg.save();FVbg.beginPath();FVbg.rect(B[0],B[1],B[2]-B[0],B[3]-B[1]);FVbg.clip();FVbg.fillStyle=UG!==null?'#0d1218':'#99d9ea';FVbg.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);
+  FLg.save();FLg.beginPath();FLg.rect(B[0],B[1],B[2]-B[0],B[3]-B[1]);FLg.clip();
+  MC=FVbg;ctx=FVbg;try{for(const it of items){if(!wcStatic(it[1]))continue;const b=it.b===undefined?(it.b=itemBox(it)):it.b;if(b&&bxHit(b,B))drawIt(it)}}finally{MC=MC0;ctx=MC0;FVbg.restore();FLg.restore();FVbg.globalAlpha=1}
+  FVlg.setTransform(1,0,0,1,0,0);FVlg.clearRect(0,0,FVl.width,FVl.height);FVlg.drawImage(FLc,0,0);FV.ox=ox;FV.oy=oy}
+ if(fvUse){/* this frame's layer: the saved one, moved to where the view is now */FLg.setTransform(1,0,0,1,0,0);FLg.clearRect(0,0,FLc.width,FLc.height);FLg.drawImage(FVl,(ox-FV.ox)*RS,(oy-FV.oy)*RS);FLg.setTransform(MC0.getTransform());FL_ON=true;FL_BOX=FV.box.map((v,q)=>v);FV_PATCH=true}
  if(regs){wcBlit(ox,oy);/* the chunks on the screen */
+  if(fvUse){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(FVb,(ox-FV.ox)*RS,(oy-FV.oy)*RS);ctx.restore()}
   const bg=UG!==null?'#0d1218':'#99d9ea';
   const hookT=it=>it[1]===0&&((hov&&!hov.tree&&hov.i===it[2]&&hov.j===it[3])||(curBT&&curBT.i===it[2]&&curBT.j===it[3])||(mine&&mine.h&&!mine.h.tree&&mine.h.i===it[2]&&mine.h.j===it[3]));
   for(const R of regs){const inR=[];let kmin=1e9,full=false;
    for(const it of items){if(it.length>4&&it[1]!==14&&(it[4]+90<R[0]||it[4]-90>R[2]))continue;const b=it.b===undefined?(it.b=itemBox(it)):it.b;if(!b||!bxHit(b,R))continue;inR.push(it);
-    if(fadeSet.has(it))full=true;if(!wcStatic(it[1])||hookT(it))kmin=Math.min(kmin,it[0])}
-   ctx.save();ctx.beginPath();ctx.rect(R[0],R[1],R[2]-R[0],R[3]-R[1]);ctx.clip();ctx.globalAlpha=1;
+    if(fadeSet.has(it)&&!fvUse)full=true;if(!wcStatic(it[1])||hookT(it))kmin=Math.min(kmin,it[0])}
+   ctx.save();ctx.beginPath();ctx.rect(R[0],R[1],R[2]-R[0],R[3]-R[1]);ctx.clip();ctx.globalAlpha=1;FLg.save();FLg.beginPath();FLg.rect(R[0],R[1],R[2]-R[0],R[3]-R[1]);FLg.clip();
    /* the saved picture already has everything behind the moving things: only they and what stands in front of them are drawn again.
       (With something faded see-through in the patch, the whole patch is drawn fresh) */
    if(full){ctx.fillStyle=bg;ctx.fillRect(R[0],R[1],R[2]-R[0],R[3]-R[1]);for(const it of inR)drawIt(it)}
    else for(const it of inR)if(it[0]>=kmin){if(wcStatic(it[1])&&!hookT(it)){WC_RE=true;drawIt(it);WC_RE=false}else drawIt(it)}
-   ctx.restore()}}
+   ctx.restore();FLg.restore()}}
  else{ctx.fillStyle=UG!==null?'#0d1218':'#99d9ea';ctx.fillRect(-ox,-oy,W,H);/* sky, or underground the dark where you can't see */for(const it of items)drawIt(it)}
  ctx.globalAlpha=1;
+ if(FL_ON){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=FADE_A;ctx.drawImage(FLc,0,0);ctx.restore()}/* the see-through layer, laid over the world in one go */
  /* in front of you under a see-through roof: rails, chests, furnaces, fires, beds and dropped things are drawn again on top, so the faded roof and walls don't hide them */
  if(fadeKeys.size){const pk=pl.x+pl.y-.5;for(const it of items){const ty=it[1];if((ty===12||ty===13||ty===8||ty===7||ty===5||ty===9||ty===10||ty===15)&&it[0]>pk&&!fadeSet.has(it)&&fadeKeys.has(it[2]+','+it[3]))drawIt(it)}ctx.globalAlpha=1}
  if(UG!==null){const sy=P.y-pz,py=sy-pl.h,bob=pl.moving?-Math.abs(Math.sin(pl.anim*Math.PI/2))*1.2:0,img=sprite(pl.dir==='left'?'right':pl.dir,pl.moving?CYCLE[Math.floor(pl.anim)%4]:0);
@@ -2462,9 +2515,16 @@ function chestAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best
 const coverAt=(i,j,z)=>solid(i,j,z)&&!ghost(z)&&!(FCUT!==null&&z>=FCUT&&fadeKeys.has(i+','+j));
 const buried=(i,j,L)=>{const t=tile(i,j);for(let z=L;z<t.l;z++)if(coverAt(i,j,z))return true;return false};/* is layer L of this column covered by blocks you can see (a tunnel seen from above)? */
 /* something at layer L of a square that you can't see: above the underground cut, or under blocks you can see (in a tunnel or a dug-out base, seen from the surface) */
-const unseen=(i,j,L)=>{if(ghost(L))return true;const t=tile(i,j);for(let z=L;z<t.l;z++)if(coverAt(i,j,z))return true;return false};/* covered by the ground or by a roof: hidden (it was drawn on top of the roof). Inside your house the roof over you goes see-through, so you still see your chest, furnace and rails there */
+const unseen=(i,j,L)=>{if(ghost(L))return true;const t=tile(i,j),top=Math.min(t.l,t.base);for(let z=L;z<top;z++)if(solid(i,j,z)&&!ghost(z))return true;/* in the ground (a tunnel or cave): hidden */
+ if(!buried(i,j,L))return false;return solid(i+1,j,L)&&solid(i,j+1,L)};/* under blocks someone built (a bridge, a roof): it shows, and the blocks over it are drawn again on top (see overDraw); boxed in on the sides you face: hidden */
+/* the layer a thing sits on, for drawing the blocks over it again */
+const objL=(ty,i,j)=>ty===12||ty===13?(rails.get(i+','+j)||{}).L:ty===8?chestLayer(i,j):ty===7?furnLayer(i,j):ty===5?fireLayer(i,j):ty===10?(beds.get(i+','+j)||{}).L:ty===15?(wheels.get(i+','+j)||{}).L:ty===9?Math.min(...(drops.get(i+','+j)||[]).map(d=>d.L)):undefined;
+/* something under a bridge or a roof: draw the blocks above it again, so it's under them (not drawn on top of them) */
+function overDraw(ty,i,j,X,Y){const L=objL(ty,i,j);if(!Number.isFinite(L))return;const t=tile(i,j);if(t.l<=L+1)return;let any=false;for(let z=L+1;z<t.l;z++)if(solid(i,j,z)&&!ghost(z)){any=true;break}if(!any)return;
+ if(!TC_ON&&FCUT!==null&&fadeKeys.has(i+','+j))return;/* see-through right now: the floor things show through it */
+ const a=ctx.globalAlpha,fb=fadeBelow,fm=FMODE;fadeBelow=L+1;FMODE=2;try{drawTile(i,j,X,Y)}finally{fadeBelow=fb;FMODE=fm;ctx.globalAlpha=a}}/* covered by the ground or by a roof: hidden (it was drawn on top of the roof). Inside your house the roof over you goes see-through, so you still see your chest, furnace and rails there */
 const railAx=(r,ax)=>!!r&&(r.d===ax||r.d===2);/* does this rail run along X (0) or Y (1)? a crossing runs both ways */
-function drawRail(i,j,X,Y,over){const r=rails.get(i+','+j);if(!r||ghost(r.L)||(r.L<tile(i,j).l&&buried(i,j,r.L)))return;
+function drawRail(i,j,X,Y,over){const r=rails.get(i+','+j);if(!r||ghost(r.L)||(r.L<tile(i,j).l&&unseen(i,j,r.L)))return;
  if(r.d===2&&!over){/* a crossing: both rails as one flat junction, the tops meeting instead of one rail lying on the other */
   const j0=railAx(rails.get((i+1)+','+j),0)&&rails.get((i+1)+','+j).L===r.L,j1=railAx(rails.get(i+','+(j+1)),1)&&rails.get(i+','+(j+1)).L===r.L,im=crossImg(j0,j1);
   if(im){ctx.drawImage(im,X-16,Y-r.L*K);return}}
@@ -2496,7 +2556,7 @@ function drawRailAx(i,j,X,Y,over,r,ax){
  ctx.save();if(over){/* only the part outside its own square */ctx.beginPath();ctx.rect(X-40,Yt-20,80,60);ctx.moveTo(X,Yt);ctx.lineTo(X-16,Yt+8);ctx.lineTo(X,Yt+16);ctx.lineTo(X+16,Yt+8);ctx.closePath();ctx.clip('evenodd')}
  if(ax===0)ctx.drawImage(im,X-8,Yt+3);else{ctx.translate(X,Yt);ctx.scale(-1,1);ctx.drawImage(im,-8,3)}ctx.restore()}
 function railAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=null;
- for(let j=cj-9;j<=cj+8;j++)for(let i=ci-9;i<=ci+8;i++){const r=rails.get(i+','+j);if(!r||ghost(r.L)||buried(i,j,r.L))continue;const X=(i-j)*16,Yt=(i+j)*8-r.L*K;
+ for(let j=cj-9;j<=cj+8;j++)for(let i=ci-9;i<=ci+8;i++){const r=rails.get(i+','+j);if(!r||ghost(r.L)||unseen(i,j,r.L))continue;const X=(i-j)*16,Yt=(i+j)*8-r.L*K;
   if(Math.abs(lx-X)/16+Math.abs(ly-(Yt+8))/8<=1&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best}
 function placeRail(h){if(TEST()){toast('You can\'t build in the test world');return}if(!h||h.tree){toast('Right click the ground to lay a rail');return}
  if(h.face!=='top'){toast('Rails go on top of a block');return}if(!inReach(h)){toast('Too far away');return}
@@ -2548,7 +2608,7 @@ const cartRot=new Map();/* how far each cart's wheels have turned */
 const wheelFr=c=>{const a=cartRot.get(c.id)||0;return((Math.floor(a/(Math.PI/4))%8)+8)%8};
 function drawWheelAt(X,Yt,d,fr){const w=fr===undefined?wheelImg():wheelFrame(fr);if(!w)return;/* it faces the way it rolls */
  if(d===0)ctx.drawImage(w,X-4,Yt-1);else{ctx.save();ctx.translate(X,Yt);ctx.scale(-1,1);ctx.drawImage(w,-5,-1);ctx.restore()}}
-function drawLooseWheel(i,j,X,Y){const w=wheels.get(i+','+j);if(!w||ghost(w.L)||buried(i,j,w.L))return;const r=rails.get(i+','+j);drawWheelAt(X,Y-w.L*K,r&&r.d===2?0:r?r.d:0)}
+function drawLooseWheel(i,j,X,Y){const w=wheels.get(i+','+j);if(!w||ghost(w.L)||unseen(i,j,w.L))return;const r=rails.get(i+','+j);drawWheelAt(X,Y-w.L*K,r&&r.d===2?0:r?r.d:0)}
 function cartClean(c,i,j){if(!c||typeof c.id!=='string'||!Number.isInteger(c.L))return null;const w=c.w|0,h=c.h|0;if(w<1||h<1||w*h!==4)return null;
  const cols=[];for(let q=0;q<4;q++)cols.push(Array.isArray(c.cols)&&Array.isArray(c.cols[q])?c.cols[q].filter(m=>BLOCK_IDS.includes(m)).slice(0,40):[]);
  const base=[0,1,2,3].map(q=>Array.isArray(c.base)&&BLOCK_IDS.includes(c.base[q])?c.base[q]:null);
@@ -2715,7 +2775,7 @@ function drawCube(m,X,Yv,top,r,d){const ba=BLOCKART[m];
  if(top){ctx.moveTo(X-15.5,Yv+8.5);ctx.lineTo(X+.5,Yv+.5);ctx.lineTo(X+16.5,Yv+8.5)}
  if(r){ctx.moveTo(X+16.5,Yv+8.5);ctx.lineTo(X+16.5,Yv+8.5+K)}if(d){ctx.moveTo(X-15.5,Yv+8.5);ctx.lineTo(X-15.5,Yv+8.5+K)}
  if(r&&d){ctx.moveTo(X+.5,Yv+16.5);ctx.lineTo(X+.5,Yv+16.5+K)}ctx.stroke()}
-function drawCartCell(c,q,X,Y){if(ghost(c.L))return;{const [a,b]=cellAB(c,q);if(buried(c.i+a,c.j+b,c.L))return}/* in a tunnel you can't see into */
+function drawCartCell(c,q,X,Y){if(ghost(c.L))return;{const [a,b]=cellAB(c,q);if(unseen(c.i+a,c.j+b,c.L))return}/* in a tunnel you can't see into */
 
  const col=c.cols[q],[a,b]=cellAB(c,q),built=!!(c.base[q]||col.length||cartCap(c,q)),Yw=Y-c.L*K;
  /* with blocks on a square its wheel is hidden under them, so the wheels at the near end of the cart show where they sit on the rail */
@@ -2837,7 +2897,7 @@ const chestGet=k=>{if(!k)return null;if(k.startsWith('cart:')){const [,id,qs]=k.
 const furnExists=k=>!!k&&(furnaces.has(k)||(k.startsWith('cart:')&&!!((carts.get(k.split(':')[1])||{}).engs||[])[+k.split(':')[2]]));/* a furnace on the ground, or one on a cart *//* the chest and furnace shown above the bag */
 const nearObj=(set,lay)=>{let b=null,bd=9;const ci=Math.floor(pl.x),cj=Math.floor(pl.y);for(let j=cj-4;j<=cj+3;j++)for(let i=ci-4;i<=ci+3;i++){const k=i+','+j;if(!set.has(k))continue;const d=Math.hypot(i+.5-pl.x,j+.5-pl.y);if(d<=REACH&&Math.abs(lay(i,j)-pl.z)<=2&&d<bd){bd=d;b=k}}return b};
 function storePick(){storeC=nearObj(chests,chestLayer);storeF=nearObj(furnaces,furnLayer);storeFire=nearObj(fires,fireLayer)}
-function openStore(kind,f){const k=f[0]+','+f[1];if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}openInv();if(kind==='c')storeC=k;else storeF=k;storeLayout();fitInv();drawInv()}
+function openStore(kind,f){const k=f[0]+','+f[1];if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}openInv();if(kind==='c')storeC=k;else if(kind==='h'){storeFire=k;storeC=storeF=null}else storeF=k;storeLayout();fitInv();drawInv()}
 /* the panels are drawn from Kenji's bag art: its border and slots, cut and tiled to the size needed */
 let panelCache={};
 function panelImg(cols,rows){const key=cols+'x'+rows;if(panelCache[key])return panelCache[key];if(!INVIMG.complete)return null;
@@ -2849,11 +2909,11 @@ const stc=document.getElementById('store'),sctx=stc.getContext('2d');let SSLOTS=
 function storeLayout(){SSLOTS=[];SPANEL=[];let y=0;
  if(chestGet(storeC)){SPANEL.push({cols:9,rows:2,x:15,y:y+9,label:'Chest'});for(let q=0;q<CHEST_N;q++)SSLOTS.push({k:'c',q,x:15+6+(q%9)*18,y:y+9+6+Math.floor(q/9)*18});y+=9+44+4}
  if(furnExists(storeF)){SPANEL.push({cols:5,rows:1,x:51,y:y+9,label:'Furnace',furn:true});[0,1,4].forEach((c,q)=>SSLOTS.push({k:'f',q,x:51+6+c*18,y:y+9+6}));y+=9+26+2;
-  SPANEL.push({cols:COOKS.length,rows:1,x:Math.round(100-(COOKS.length*18+10)/2),y:y+9,label:'Cooking'});COOKS.forEach((id,q)=>SSLOTS.push({k:'r',q,id,x:Math.round(100-(COOKS.length*18+10)/2)+6+q*18,y:y+9+6}));y+=9+26+2}
- else if(storeFire&&fires.has(storeFire)){/* next to a campfire: click food to put it on the fire (it cooks by itself; take it off by right clicking the fire) */
-  const x0=Math.round(100-(COOKS.length*18+10)/2);SPANEL.push({cols:COOKS.length,rows:1,x:x0,y:y+9,label:'Campfire'});COOKS.forEach((id,q)=>SSLOTS.push({k:'r',q,id,fire:true,x:x0+6+q*18,y:y+9+6}));y+=9+26+2}
+  }
+ else if(storeFire&&fires.has(storeFire)){/* a campfire: its own little menu, like a chest. Put raw food in a slot, it cooks there, take it out when it's done */
+  const x0=Math.round(100-(FIRE_MAX*18+10)/2);SPANEL.push({cols:FIRE_MAX,rows:1,x:x0,y:y+9,label:'Campfire',fire:true});for(let q=0;q<FIRE_MAX;q++)SSLOTS.push({k:'h',q,x:x0+6+q*18,y:y+9+6});y+=9+26+2}
  stc.hidden=!SSLOTS.length;if(!SSLOTS.length)return;stc.height=y}
-function storeArr(sl){if(sl.k==='r')return null;if(sl.k==='c'){const c=chestGet(storeC);return c&&c.items}const F=furnGet(storeF);return F.s}
+function storeArr(sl){if(sl.k==='r'||sl.k==='h')return null;if(sl.k==='c'){const c=chestGet(storeC);return c&&c.items}const F=furnGet(storeF);return F.s}
 function drawStore(){if(stc.hidden)return;sctx.clearRect(0,0,stc.width,stc.height);sctx.imageSmoothingEnabled=false;
  if(furnExists(storeF))furnSettle(furnGet(storeF),Date.now());
  sctx.font='8px Silkscreen';sctx.textBaseline='alphabetic';sctx.textAlign='left';
@@ -2864,11 +2924,16 @@ function drawStore(){if(stc.hidden)return;sctx.clearRect(0,0,stc.width,stc.heigh
    sctx.fillStyle='#0b1016';sctx.fillRect(bx+14,by+6,20,4);sctx.fillStyle='#00b7ef';sctx.fillRect(bx+14,by+6,Math.round(20*F.prog/SMELT_T),4)}}
  const hq=storeMouse?storeSlotAt(storeMouse.x,storeMouse.y):-1;
  SSLOTS.forEach((sl,n)=>{const arr=storeArr(sl);if(n===hq){sctx.fillStyle='rgba(255,255,255,.12)';sctx.fillRect(sl.x,sl.y,16,16)}
+  if(sl.k==='h'){const x=(fireFood.get(storeFire)||[])[sl.q];if(!x)return;const done=cookDone(x),f=Math.min(1,(Date.now()-x.t)/(COOK_T*1000));icon(done?SMELT[x.id]:x.id,sl.x,sl.y,sctx);
+   sctx.fillStyle='#0b1016';sctx.fillRect(sl.x+1,sl.y+14,14,2);sctx.fillStyle=done?(SMELT[x.id]==='rottenfish'?'#8a9a5b':'#7ed957'):'#ff9b3d';sctx.fillRect(sl.x+1,sl.y+14,Math.round(14*f),2);return}/* how far along it is */
   if(sl.k==='r'){const have=count(sl.id);sctx.globalAlpha=have?1:.3;icon(sl.id,sl.x,sl.y,sctx);sctx.globalAlpha=1;num(have,sl.x,sl.y,sctx);return}/* the food you could cook: faded if you have none */
   const x=arr&&arr[sl.q];if(ok(x)){icon(x.id,sl.x,sl.y,sctx);num(x.n,sl.x,sl.y,sctx)}});
  if(held_&&storeMouse){icon(held_.id,Math.round(storeMouse.x-8),Math.round(storeMouse.y-8),sctx);num(held_.n,Math.round(storeMouse.x-8),Math.round(storeMouse.y-8),sctx)}
  const s=hq>=0?(storeArr(SSLOTS[hq])||[])[SSLOTS[hq].q]:null;
  if(ok(s)&&!held_&&storeMouse){invtip.textContent=ITEMS[s.id]+(s.n>1?' x'+s.n:'');invtip.style.display='inline-block';invtip.style.left=(storeMouse.cx+14)+'px';invtip.style.top=(storeMouse.cy+10)+'px'}
+ else if(hq>=0&&storeMouse&&SSLOTS[hq].k==='h'){const x=(fireFood.get(storeFire)||[])[SSLOTS[hq].q];
+  invtip.textContent=x?(cookDone(x)?ITEMS[SMELT[x.id]]+': ready, click to take it':ITEMS[x.id]+': cooking, '+Math.max(1,Math.ceil(COOK_T-(Date.now()-x.t)/1000))+' s left'):(held_?'Put the '+ITEMS[held_.id].toLowerCase()+' on the fire':'Put raw food here to cook it');
+  invtip.style.display='inline-block';invtip.style.left=(storeMouse.cx+14)+'px';invtip.style.top=(storeMouse.cy+10)+'px'}
  else if(hq>=0&&!held_&&storeMouse&&SSLOTS[hq].k==='r'){const id=SSLOTS[hq].id,have=count(id);invtip.textContent=ITEMS[id]+' -> '+ITEMS[SMELT[id]]+(have?' (you have '+have+'): click to cook':' (you have none)');invtip.style.display='inline-block';invtip.style.left=(storeMouse.cx+14)+'px';invtip.style.top=(storeMouse.cy+10)+'px'}
  else if(hq>=0&&!held_&&storeMouse&&SSLOTS[hq].k==='f'){invtip.textContent=['Put something to smelt or cook here','Put fuel here (coal, wood, planks)','Smelted things come out here'][SSLOTS[hq].q];invtip.style.display='inline-block';invtip.style.left=(storeMouse.cx+14)+'px';invtip.style.top=(storeMouse.cy+10)+'px'}}
 function storeSlotAt(x,y){return SSLOTS.findIndex(sl=>x>=sl.x&&x<sl.x+16&&y>=sl.y&&y<sl.y+16)}
@@ -2876,7 +2941,14 @@ const storeFits=(sl,id)=>sl.k==='c'||(sl.q===0?!!SMELT[id]||(!!FUEL[id]&&!!store
 function storeSave(sl){if(sl.k==='c'){if(storeC.startsWith('cart:')){const [,id,qs]=storeC.split(':'),c=carts.get(id);if(c&&c.chs){doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),v:Date.now()}})}}else{const c=chests.get(storeC);const [i,j]=storeC.split(',').map(Number);doEdit({o:'C',i,j,items:c.items})}}
  else if(storeF.startsWith('cart:')){const [,id,qs]=storeF.split(':'),q=+qs,c=carts.get(id),F=furnGet(storeF);if(c){doEdit({o:'K',i:c.i,j:c.j,cart:id+':'+q,f:F});if(net&&c.engs[q]&&c.engs[q].by!==uid){const engs=c.engs.slice();engs[q]={...engs[q],by:uid};doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),engs,v:Date.now()}})}}}/* on a server, whoever fuels it drives it */
  else{const F=furnGet(storeF),[i,j]=storeF.split(',').map(Number);doEdit({o:'K',i,j,f:F})}saveProgress()}
-function storeClick(n,right,shift){const sl0=SSLOTS[n];if(sl0&&sl0.k==='r'){if(sl0.fire){if(held_){toast('Put down what you\'re holding first');return}fireCookAdd(storeFire.split(',').map(Number),sl0.id);drawInv();return}cookPick(sl0.id);return}const sl=sl0,arr=storeArr(sl);if(!arr)return;if(sl.k==='f')furnSettle(furnGet(storeF),Date.now());const q=sl.q,s=ok(arr[q])?arr[q]:null;
+function fireSlotClick(q,right){const k=storeFire;if(!k||!fires.has(k))return;const a=fireFood.get(k)||[],x=a[q];
+ if(x){if(held_){toast('Put down what you\'re holding first');return}/* take it off: cooked when it's done, raw if you take it early */
+  a.splice(q,1);if(a.length)fireFood.set(k,a);else fireFood.delete(k);give(cookDone(x)?SMELT[x.id]:x.id,1);sfx(cookDone(x)?'craft':'click');saveProgress();drawInv();return}
+ if(!held_)return;if(!(SMELT[held_.id]&&FOOD[SMELT[held_.id]])){toast('Only raw food can go on the campfire');return}
+ if(a.length>=FIRE_MAX){toast('The campfire is full');return}
+ a.push({id:held_.id,t:Date.now()});fireFood.set(k,a);if(--held_.n<=0)held_=null;sfx('place');
+ if(SMELT[a[a.length-1].id]==='rottenfish')toast('The scales are still on! It will go rotten (scrape fish with a knife first)');saveProgress();drawInv()}
+function storeClick(n,right,shift){const sl0=SSLOTS[n];if(sl0&&sl0.k==='h'){fireSlotClick(sl0.q,right);return}if(sl0&&sl0.k==='r'){if(sl0.fire){if(held_){toast('Put down what you\'re holding first');return}fireCookAdd(storeFire.split(',').map(Number),sl0.id);drawInv();return}cookPick(sl0.id);return}const sl=sl0,arr=storeArr(sl);if(!arr)return;if(sl.k==='f')furnSettle(furnGet(storeF),Date.now());const q=sl.q,s=ok(arr[q])?arr[q]:null;
  if(shift&&s&&!held_){const left=give(s.id,s.n,true);if(left>0)s.n=left;else arr[q]=null;storeSave(sl);return}/* straight into your bag */
  if(held_&&!storeFits(sl,held_.id)){toast(sl.k==='f'?(q===0?'That can\'t be smelted or cooked':q===1?'That isn\'t fuel':'Take things out of here, you can\'t put them in'):'');return}
  if(!held_){if(s){if(right&&s.n>1){const h=Math.ceil(s.n/2);held_={id:s.id,n:h};s.n-=h}else{held_=s;arr[q]=null}}}
@@ -2894,6 +2966,8 @@ function cookPick(id){if(held_){toast('Put down what you\'re holding first');ret
  toast('Cooking '+n+' '+ITEMS[id].toLowerCase()+(F.burn>1e-6||(F.s[1]&&FUEL[F.s[1].id])?'':'. Add fuel (coal, wood or planks) to start'))}
 /* shift+click in the bag: send the stack to the chest (or the right furnace slot) */
 function storeShiftIn(q){const x=inv[q];if(!ok(x)||!SSLOTS.length)return false;
+ if(SSLOTS[0].k==='h'){const k=storeFire,a=fireFood.get(k)||[];if(!(SMELT[x.id]&&FOOD[SMELT[x.id]])){toast('Only raw food can go on the campfire');return true}
+  while(a.length<FIRE_MAX&&x.n>0){a.push({id:x.id,t:Date.now()});x.n--}if(x.n<=0)inv[q]=null;fireFood.set(k,a);sfx('place');saveProgress();drawInv();return true}
  let target=SSLOTS.filter(sl=>sl.k==='f'&&sl.q!==2&&storeFits(sl,x.id));if(!target.length)target=SSLOTS.filter(sl=>sl.k==='c');/* fuel and things to smelt go to the furnace first */if(!target.length){toast('That can\'t go in there');return true}
  const sl0=target[0];if(sl0.k==='f'){const F=furnGet(storeF);furnSettle(F,Date.now())}
  let n=x.n;for(const sl of target){const arr=storeArr(sl),y=arr[sl.q];if(y&&y.id===x.id&&y.n<STACK){const m=Math.min(n,STACK-y.n);y.n+=m;n-=m}}
@@ -3015,8 +3089,9 @@ function fireCookTake(f){if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('
  sfx('craft');toast('Took '+done.length+' cooked '+(done.length>1?'things':ITEMS[SMELT[done[0].id]].toLowerCase().replace('cooked ',''))+' off the fire');if(invOpen)drawInv();saveProgress();return true}
 function fireCookOff(k){const a=fireFood.get(k);if(!a)return;fireFood.delete(k);for(const x of a)give(cookDone(x)?SMELT[x.id]:x.id,1)}/* the fire went out: you get the food back (cooked if it was done) */
 let cookSeen=new Set();/* food you've been told is ready */
+let fireMenuT=0;function fireMenuTick(){if(invOpen&&storeFire&&fireFood.has(storeFire)&&performance.now()-fireMenuT>250){fireMenuT=performance.now();drawInv()}}/* the bars in the campfire menu move */
 function fireCookTick(){if(!fireFood.size)return;for(const [k,a] of fireFood){if(!fires.has(k)){fireFood.delete(k);continue}
- for(const x of a)if(cookDone(x)&&!cookSeen.has(x)){cookSeen.add(x);const [i,j]=k.split(',').map(Number);if(Math.hypot(i+.5-pl.x,j+.5-pl.y)<14){sfx('click');toast(SMELT[x.id]==='rottenfish'?'The fish went rotten: its scales were still on':'The '+ITEMS[SMELT[x.id]].toLowerCase()+' is ready! Right click the campfire to take it')}}}}
+ for(const x of a)if(cookDone(x)&&!cookSeen.has(x)){cookSeen.add(x);const [i,j]=k.split(',').map(Number);if(Math.hypot(i+.5-pl.x,j+.5-pl.y)<14){sfx('click');toast(SMELT[x.id]==='rottenfish'?'The fish went rotten: its scales were still on':'The '+ITEMS[SMELT[x.id]].toLowerCase()+' is ready! Right click the campfire to take it out')}}}}
 function drawFireFood(i,j,X,Yt){const a=fireFood.get(i+','+j);if(!a||!a.length)return;
  /* the newest thing on the fire sits on the stones (raw, then cooked when it's done); a number shows how many are on; one bar over the flames shows how the next one is going */
  const x=a[a.length-1],d=cookDone(x),im=foodImg(d?SMELT[x.id]:x.id);if(!im||!im.complete)return;const by=Yt+8;
@@ -4080,7 +4155,7 @@ function infoTick(dt){achPopTick(dt);fpsN++;fpsT+=dt;if(fpsT>=.5){fps=Math.round
 let heldShown=null;
 function heldTick(){if(!cur||menuOpen)return;const s=inv[HOT0+sel],id=ok(s)?s.id:'';const k=sel+':'+id;if(heldShown===null){heldShown=k;return}
  if(k!==heldShown){const same=heldShown.split(':')[0]===String(sel);heldShown=k;if(!(same&&!id))toast(id?ITEMS[id]||id:'Empty hand')}}/* (not when the thing you held just ran out) *//* when you pick another hotbar slot, its name shows */
-function loop(t){const w0=performance.now();heldTick();infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur&&!joinLoad&&!dead){stats(dt)}sleepTick(dt);if(!menuOpen&&!invOpen&&!joinLoad&&(dead||sleeping||mapOpen))netTick(dt);/* still tell others where you are (and that you're asleep) */wmTick(Math.min(.05,lastDt||dt));if(!menuOpen&&!invOpen&&!joinLoad&&!dead&&!sleeping&&!mapOpen){update(dt);achTick(dt);dropTick(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);fireCookTick();saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();{const pl_=!!cur&&!menuOpen&&!invOpen&&!dead&&!joinLoad&&!mapOpen;if(pl_!==playingCls){playingCls=pl_;document.body.classList.toggle('playing',pl_)}}workMs+=performance.now()-w0;workN++;requestAnimationFrame(loop)}
+function loop(t){const w0=performance.now();heldTick();fireMenuTick();infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur&&!joinLoad&&!dead){stats(dt)}sleepTick(dt);if(!menuOpen&&!invOpen&&!joinLoad&&(dead||sleeping||mapOpen))netTick(dt);/* still tell others where you are (and that you're asleep) */wmTick(Math.min(.05,lastDt||dt));if(!menuOpen&&!invOpen&&!joinLoad&&!dead&&!sleeping&&!mapOpen){update(dt);achTick(dt);dropTick(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);fireCookTick();saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();{const pl_=!!cur&&!menuOpen&&!invOpen&&!dead&&!joinLoad&&!mapOpen;if(pl_!==playingCls){playingCls=pl_;document.body.classList.toggle('playing',pl_)}}workMs+=performance.now()-w0;workN++;requestAnimationFrame(loop)}
 let playingCls=false;
 requestAnimationFrame(loop);
 }
