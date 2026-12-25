@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.65)</title>
+<title>Frostbound (Version 1.00.66)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Frostbound">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Font: Silkscreen, (c) The Silkscreen Project Authors, SIL Open Font License 1.1 (openfontlicense.org). Embedded subset, so no internet needed.
    It is drawn on an 8px grid, so text is sharpest at 8, 16, 24 and 32px. All frames and icons below are small pixel-art PNGs scaled up 3x. */
@@ -273,7 +273,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.65</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.66</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -535,7 +535,7 @@ let ZOOM=0;try{ZOOM=Math.max(0,parseInt(localStorage.getItem('fb_zoom')||'0')||0
 const zoomBase=()=>Math.max(2,Math.round(Math.min(innerWidth,innerHeight)/240)),zoomMax=()=>zoomBase();
 function setZoom(z,say){const m=zoomMax();ZOOM=Math.max(0,Math.min(m,z));try{localStorage.setItem('fb_zoom',String(ZOOM))}catch(e){}fit();
  const pct=Math.round((zoomBase()+ZOOM)/zoomBase()*100),el=document.getElementById('zoomVal');if(el)el.textContent='Zoom: '+pct+'%';if(say&&typeof toast==='function')toast('Zoom: '+pct+'%'+(ZOOM===0?' (farthest out)':ZOOM===m?' (closest)':''))}
-function fit(){const sc=zoomBase()+Math.min(ZOOM,zoomMax());W=Math.ceil(innerWidth/sc);H=Math.ceil(innerHeight/sc);RS=GFX==='sharp'?2:rsAuto;/* Graphics option. Sharp: draw at twice the game's pixel size (smooth block edges, no seams) and let the screen scale it up: far less to draw than full screen size, so much faster */cv.width=Math.round(W*RS);cv.height=Math.round(H*RS);ctx.imageSmoothingEnabled=false}
+function fit(){const sc=zoomBase()+Math.min(ZOOM,zoomMax());W=Math.ceil(innerWidth/sc);H=Math.ceil(innerHeight/sc);RS=GFX==='sharp'?2:rsAuto;/* Graphics option. Sharp: draw at twice the game's pixel size (smooth block edges, no seams) and let the screen scale it up: far less to draw than full screen size, so much faster */cv.width=Math.round(W*RS);cv.height=Math.round(H*RS);ctx.imageSmoothingEnabled=false;cv.wiped=true}
 fit();addEventListener('resize',fit);
 const mini=document.getElementById('mini'),mctx=mini.getContext('2d');const mImg=mctx.createImageData(64,64);
 
@@ -605,9 +605,12 @@ const CLAYC={T:'rgb(208,134,70)',L:'rgb(187,121,63)',R:'rgb(162,105,55)'};
 const coalAt=(i,j,L,t)=>L<t.stone&&hsh(i>>1,j>>1,SEED+780+(L>>1)*97)<.05&&hsh(i,j,SEED+781+L*13)<.7;
 const ironAt=(i,j,L,t)=>L<t.stone-2&&hsh(i>>1,j>>1,SEED+790+(L>>1)*89)<.03&&hsh(i,j,SEED+791+L*11)<.65;
 const oreAt=(i,j,L,t)=>L<t.stone&&hsh(i>>1,j>>1,SEED+777+(L>>1)*131)<.016&&/* rarer again: was .06, then .045, then .027 */hsh(i,j,SEED+778+L*17)<.65;
-const matOf=(i,j,L)=>{const m=mats.get(i+','+j+','+L);if(m)return m;const t=tile(i,j);if(t.g<2)return 'ice';return L<=t.stone?(oreAt(i,j,L,t)?'mvraw':ironAt(i,j,L,t)?'ironore':coalAt(i,j,L,t)?'coalore':clayAt(i,j,L,t)?'clay':'stone'):'snow'};
-const topMatOf=(i,j,L)=>{const m=mats.get(i+','+j+','+L);if(m)return m;const t=tile(i,j);if(t.g<2)return 'ice';return L+1<=t.stone?(oreAt(i,j,L,t)?'mvraw':ironAt(i,j,L,t)?'ironore':coalAt(i,j,L,t)?'coalore':clayAt(i,j,L,t)?'clay':'stone'):'snow'};
-function setMat(i,j,L,m){const k=i+','+j+','+L;/* a placed block always remembers what it is, so it can't turn into the ore that used to be there */if(m)mats.set(k,m);else mats.delete(k)}
+/* (what each block is made of is remembered on its square: looking it up by a text key for every block drawn was slow) */
+const matOf=(i,j,L)=>{const t=tile(i,j),q=t.l-L;if(!(q>=0&&q<120))return matMake(t.i,j,L,t);const mm=t.mm||(t.mm=[]);return mm[q]||(mm[q]=matMake(t.i,j,L,t))};
+const topMatOf=(i,j,L)=>{const t=tile(i,j),q=t.l-L;if(!(q>=0&&q<120))return topMatMake(t.i,j,L,t);const mt=t.mt||(t.mt=[]);return mt[q]||(mt[q]=topMatMake(t.i,j,L,t))};
+const matMake=(i,j,L,t)=>{const m=mats.get(i+','+j+','+L);if(m)return m;if(t.g<2)return 'ice';return L<=t.stone?(oreAt(i,j,L,t)?'mvraw':ironAt(i,j,L,t)?'ironore':coalAt(i,j,L,t)?'coalore':clayAt(i,j,L,t)?'clay':'stone'):'snow'};
+const topMatMake=(i,j,L,t)=>{const m=mats.get(i+','+j+','+L);if(m)return m;if(t.g<2)return 'ice';return L+1<=t.stone?(oreAt(i,j,L,t)?'mvraw':ironAt(i,j,L,t)?'ironore':coalAt(i,j,L,t)?'coalore':clayAt(i,j,L,t)?'clay':'stone'):'snow'};
+function setMat(i,j,L,m){const k=i+','+j+','+L;/* a placed block always remembers what it is, so it can't turn into the ore that used to be there */if(m)mats.set(k,m);else mats.delete(k);const t=tileIf(i,j);if(t)t.mm=t.mt=null}
 /* wood blocks: no wood block art yet, so they use the most common brown in Kenji's tree trunk, shaded like the snow sides */
 let WOOD=null;
 function woodSprites(){if(WOOD)return WOOD;if(!TEX.tree||!SPR)return null;
@@ -743,7 +746,6 @@ function vnoise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=sm(x-xi),yf=sm
  const a=hsh(xi,yi,s),b=hsh(xi+1,yi,s),c=hsh(xi,yi+1,s),d=hsh(xi+1,yi+1,s);return a+(b-a)*xf+(c-a)*yf+(a-b-c+d)*xf*yf}
 function fbm(x,y,s){return(vnoise(x,y,s)*.57+vnoise(x*2.1,y*2.1,s+7)*.29+vnoise(x*4.3,y*4.3,s+13)*.14)}
 /* types: 0 deep,1 shallow,2 sand,3 grass,4 stone,5 snow ; objects: 1 tree,2 pine,3 rock,4 flower,5 gem,6 bush */
-const tiles=new Map();
 let GEN=2;/* terrain version: worlds made before the new terrain keep the old one (1) so their builds still line up */
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),s01=v=>{v=cl(v,0,1);return v*v*(3-2*v)};
 /* new terrain: frozen oceans with icebergs, coasts, hills, ridged mountain ranges, and valleys with frozen rivers */
@@ -814,10 +816,16 @@ let TESTW=false;const TEST=()=>TESTW;
 let CREATIVE=false;
 /* test world trees (you spawn at 0,0; the block row is at j=-3) */
 const TEST_TREES=new Set(['7,-3','-9,-4','-10,-2','-8,-1','-11,0','-9,1','10,1','12,2','11,4']);
-const TN=new Map();/* the same tiles by a number key: much faster to look up than building a text key every time */
+const TN=new Map();/* every square worked out so far, by a number key (i*131072+j): much faster to look up than building a text key every time */
+/* the squares near you also sit in a 256x256 grid, so finding one is just reading a list */
+let TG=new Array(65536).fill(null);
+function tileIf(i,j){if(EARTH&&(i<EARTH_E0||i>=EARTH_E1))i=earthWrap(i);return TN.get(i*131072+j)||null}/* a square, only if it was already worked out */
+function tilesClear(){TN.clear();TG.fill(null)}
+/* too many kept: let go of the ones far from you (not all of them: working out everything around you again made the game stop for a moment) */
+function tilesTrim(){const x=pl.x,y=pl.y;for(const [k,t] of TN){let d=Math.abs(t.i-x);if(EARTH&&d>EARTH_C/2)d=EARTH_C-d;if(d>80||Math.abs(t.j-y)>80)TN.delete(k)}if(TN.size>35000)TN.clear();TG.fill(null)}
 let snowUp=false,snowGone=new Set();/* fresh snow from blizzards (see setSnowUp) */
-function tile(i,j){if(EARTH&&(i<EARTH_E0||i>=EARTH_E1))i=earthWrap(i);/* the other side of the date line: the same squares */const nk=i*131072+j;let t=TN.get(nk);if(t)return t;const k=i+','+j;t=tiles.get(k);if(t){TN.set(nk,t);return t}
- if(TESTW){t={cave:0,g:3,o:TEST_TREES.has(k)?1:0,e:0,base:0,l:dug.get(k)||0,stone:-99,flat:true};tiles.set(k,t);return t}
+function tile(i,j){if(EARTH&&(i<EARTH_E0||i>=EARTH_E1))i=earthWrap(i);/* the other side of the date line: the same squares */const gk=((i&255)<<8)|(j&255);let t=TG[gk];if(t!==null&&t.i===i&&t.j===j)return t;const nk=i*131072+j;t=TN.get(nk);if(t)return TG[gk]=t;const k=i+','+j;
+ if(TESTW){t={cave:0,g:3,o:TEST_TREES.has(k)?1:0,e:0,base:0,l:dug.get(k)||0,stone:-99,flat:true,i,j,k,cvv:0,cv:null,vlv:0,vlu:null,vl:null,lav:0,lau:null,la:null,sgv:0,sgu:null,sg:null,rgb:null,mm:null,mt:null,sn:0,sl:0,af:undefined,au:undefined,ad:undefined};TN.set(nk,t);return TG[gk]=t}
  const e=fbm(i*.035,j*.035,SEED),m=fbm(i*.07+300,j*.07+300,SEED+99),h=hsh(i,j);
  let g,o=0,g2=null;
  if(GEN>=7){g2=gen7(i,j);g=g2[0]}
@@ -836,15 +844,15 @@ function tile(i,j){if(EARTH&&(i<EARTH_E0||i>=EARTH_E1))i=earthWrap(i);/* the oth
  const berg=!!(GEN<7&&g2&&g2[0]===5&&fbm(i*.006+50,j*.006+50,SEED+201)<.42);if(berg)o=0;/* no trees on icebergs */
  let base=l,cave=null;
  if(GEN>=4&&g>=2&&!berg){const cv=caveLayers(i,j,base);cave=cv.layers;if(cv.open!=null){base=cv.open;o=0}}/* a sinkhole drops the ground into the cave below */
- t={cave,g,o,e,base,l:base+(dug.get(k)||0),stone:g>=2&&!berg?base-(2+Math.floor(hsh(i,j,SEED+321)*3)):-99};/* icebergs are snow and ice all the way down */tiles.set(k,t);
+ t={cave,g,o,e,base,l:base+(dug.get(k)||0),stone:g>=2&&!berg?base-(2+Math.floor(hsh(i,j,SEED+321)*3)):-99,i,j,k,cvv:0,cv:null,vlv:0,vlu:null,vl:null,lav:0,lau:null,la:null,sgv:0,sgu:null,sg:null,rgb:null,mm:null,mt:null,sn:0,sl:0,af:undefined,au:undefined,ad:undefined};/* icebergs are snow and ice all the way down */
  if(snowUp&&g>=2&&!berg&&!TESTW&&t.l===t.base&&!snowGone.has(k)&&!cuts.has(k)&&!fires.has(k)&&!chests.has(k)&&!furnaces.has(k)&&!beds.has(k)&&!rails.has(k)){t.base++;t.l++;t.sl=1}/* fresh snow from a blizzard: one block on top of untouched ground */
- if(tiles.size>60000){tiles.clear();TN.clear()}TN.set(nk,t);
- return t}
+ if(TN.size>40000)tilesTrim();TN.set(nk,t);
+ return TG[gk]=t}
 let broken=new Set();/* trees you've chopped in this world, as "i,j" */
 let cuts=new Map();/* open layers through each block: "i,j" -> [layer, ...] */
 let dug=new Map();/* snow you've dug in this world: "i,j" -> how many levels lower */
 const DIG_DEPTH=32;/* deepest a hole can go below the surface it started at */
-const objAt=(i,j)=>broken.has(i+','+j)?0:tile(i,j).o;
+const objAt=(i,j)=>{const t=tile(i,j);return t.o&&!broken.has(t.k)?t.o:0};
 const REACH=4.5;/* how far (in tiles) you can chop from */
 let ptr={on:false,x:0,y:0},hov=null,lastOX=0,lastOY=0;
 let fires=new Set();/* campfires in this world, as "i,j" */
@@ -1146,36 +1154,46 @@ const BUILD_TOP=48;/* highest a placed block can raise the ground */
    one cut is a window you can see through, two cuts on top of each other make a doorway you can walk through. ---- */
 /* openings in a column = the ones you cut + natural cave air that you haven't filled back in */
 let fills=new Map(),editVer=0;/* fills: natural cave air you've filled, "i,j" -> [layer] */
-const ucuts=(i,j)=>cuts.get(i+','+j)||[];
-function cutsOf(i,j){const t=tile(i,j);if(!t.cave||!t.cave.length){if(t.cvv!==editVer){t.cv=ucuts(i,j);t.cvv=editVer}return t.cv}
- if(t.cvv===editVer)return t.cv;const f=fills.get(i+','+j)||[],u=ucuts(i,j);
- t.cv=u.concat(t.cave.filter(L=>!f.includes(L)&&!u.includes(L)&&L<t.l-1));t.cvv=editVer;return t.cv}
+const NOCUT=[],ucuts=(i,j)=>cuts.get(i+','+j)||NOCUT;
+/* what's worked out about a square (its openings, visible layers, parts, colours) is kept until something changes there: an edit only makes the
+   squares right around it be worked out again, not the whole world. colVer: everything changed at once (another world, fresh snow) */
+let colVer=1;
+function colBust(i,j){for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const t=tileIf(i+a,j+b);if(t){t.cvv=t.vlv=t.sgv=t.lav=0;t.rgb=t.mm=t.mt=null}}}
+function cutsOf(i,j){const t=tile(i,j);return t.cvv===colVer?t.cv:cutsMake(t)}
+function cutsMake(t){t.cvv=colVer;const u=cuts.get(t.k)||NOCUT;if(!t.cave||!t.cave.length)return t.cv=u;
+ const f=fills.get(t.k)||NOCUT;return t.cv=u.concat(t.cave.filter(L=>!f.includes(L)&&!u.includes(L)&&L<t.l-1))}
 /* only the layers of a column that can show anything: its exposed sides, cave/cut floors, and spots next to a neighbour's openings */
 /* underground cutaway: the world is sliced level with the top of your head. Every block at head height shows its top as a solid floor
    (the cut), so tunnels and rooms read as dark holes in it, and everything above the slice is see-through */
 const cutTop=(i,j,L)=>UG!==null&&L===UG-1;
-function layersAt(i,j){const vl=visLayers(i,j);if(UG===null)return vl;const L=UG-1,t=tile(i,j);
- if(L>=t.l||vl.includes(L)||!solid(i,j,L))return vl;const o=vl.filter(x=>x<L);o.push(L);for(const x of vl)if(x>L)o.push(x);return o}
-function visLayers(i,j){const t=tile(i,j);if(t.vlv===editVer&&t.vlu===UG)return t.vl;
- const nl=tile(i+1,j).l,ml=tile(i,j+1).l,set=new Set(),lo=t.l-90;
+function layersAt(i,j){if(UG===null)return visLayers(i,j);const t=tile(i,j);if(t.lav===colVer&&t.lau===UG)return t.la;const vl=visLayers(i,j),L=UG-1;t.lav=colVer;t.lau=UG;
+ if(L>=t.l||vl.includes(L)||!solid(i,j,L))return t.la=vl;const o=vl.filter(x=>x<L);o.push(L);for(const x of vl)if(x>L)o.push(x);return t.la=o}
+/* the lowest layer of a column you can see */
+const lowOf=(i,j,t)=>{const vl=layersAt(i,j);return vl.length?vl[0]:t.l-1};
+function visLayers(i,j){const t=tile(i,j);if(t.vlv===colVer&&t.vlu===UG)return t.vl;
+ const nl=tile(i+1,j).l,ml=tile(i,j+1).l,lo=t.l-90,c0=cutsOf(i,j),c1=cutsOf(i+1,j),c2=cutsOf(i,j+1);
+ if(!c0.length&&!c1.length&&!c2.length){/* no openings here: just the sides you can see */const o=[];for(let L=Math.max(lo,Math.min(nl,ml,t.l-1));L<t.l;L++)o.push(L);t.vlv=colVer;t.vlu=UG;return t.vl=o}
+ const set=new Set();
  for(let L=Math.max(lo,Math.min(nl,ml,t.l-1));L<t.l;L++)set.add(L);
  /* on the surface, cave tunnels deep under the ground can't be seen: skip them (much faster with the giant caves) */
  const seen=UG!==null?-1e9:Math.min(nl,ml,t.l-1,tile(i-1,j).l,tile(i,j-1).l,t.base)-2;/* (open space you built a roof over, at or above the natural ground, always counts: its floor was missing and showed the sky colour, like ice) */
- for(const c of cutsOf(i,j))if(c>=seen)set.add(c-1);for(const c of cutsOf(i+1,j))if(c>=seen)set.add(c);for(const c of cutsOf(i,j+1))if(c>=seen)set.add(c);
- t.vl=[...set].filter(L=>L<t.l&&L>=lo).sort((a,b)=>a-b);t.vlv=editVer;t.vlu=UG;return t.vl}
+ for(const c of c0)if(c>=seen)set.add(c-1);for(const c of c1)if(c>=seen)set.add(c);for(const c of c2)if(c>=seen)set.add(c);
+ t.vl=[...set].filter(L=>L<t.l&&L>=lo).sort((a,b)=>a-b);t.vlv=colVer;t.vlu=UG;return t.vl}
 /* caves are turned off: the ground is solid all the way down (you can still dig your own tunnels) */
 function caveLayers(i,j,base){return{layers:[],open:null}}
-const cutAt=(i,j,L)=>cutsOf(i,j).includes(L);
+const cutAt=(i,j,L)=>{const c=cutsOf(i,j);return c.length!==0&&c.includes(L)};
 /* ---- what is drawn over what. Everything is drawn row by row from the back to the front (i+j), and inside a row from low to high.
    A column with openings in it (a bridge, a roof, a doorway) is drawn in parts: its floor, then what stands on that floor, then the blocks over it.
    You, animals, players and rolling carts are drawn with the row in front of them, by the height of their feet: blocks there no higher than
    your feet go before you (they can't cover your feet), higher ones after you (they hide you) ---- */
 const hK=z=>.001*(z+120);
+/* a square as one number (instead of a text like "12,34"), and back again */
+const sqK=(i,j)=>i*131072+j,sqI=k=>Math.floor((k+65536)/131072),sqJ=k=>k-Math.floor((k+65536)/131072)*131072;
 /* the parts of a column: [from layer, up to layer, where the next part starts], or null when it has no openings you could see */
-function segsOf(i,j){const t=tile(i,j);if(t.sgv===editVer&&t.sgu===UG)return t.sg;let sg=null;const cs=cutsOf(i,j);
+function segsOf(i,j){const t=tile(i,j);if(t.sgv===colVer&&t.sgu===UG)return t.sg;let sg=null;const cs=cutsOf(i,j);
  if(cs.length){const vl=layersAt(i,j),lo=vl.length?vl[0]:t.l-1,o=cs.filter(c=>c>=lo&&c<t.l).sort((a,b)=>a-b);
   if(o.length){sg=[];let from=-1e9;for(const c of o){if(c>from)sg.push([from,c,1e9]);from=c+1}if(t.l>from)sg.push([from,t.l,1e9]);for(let n=0;n+1<sg.length;n++)sg[n][2]=sg[n+1][0];if(!sg.length)sg=null}}
- t.sg=sg;t.sgv=editVer;t.sgu=UG;return sg}
+ t.sg=sg;t.sgv=colVer;t.sgu=UG;return sg}
 const segTop=h=>UG===null?h:Math.min(h,UG);
 function pushCol(out,i,j,X,Y){const sg=segsOf(i,j);if(!sg){out.push([i+j+hK(segTop(tile(i,j).l)),0,i,j,X,Y]);return}
  for(const g of sg)if(UG===null||g[0]<UG)out.push([i+j+hK(segTop(g[1])),0,i,j,X,Y,g[0],g[1],g[2]])}
@@ -1201,12 +1219,7 @@ function liftOver(items,up){const m=new Map();for(const u of up){const n=u[0]*13
   const base=it[2]+it[3],add=(it[0]-base)*.0001,lev=ty===0?itTop(it):it[0]-base<.0299?0:(it[0]-base)*1000-120;for(const u of us){const o=ty===0?null:overOf(it[2],it[3],u[2]);if(lev>(o?o[0]:u[2])+.05&&it[0]<u[3])it[0]=u[3]+add}}}
 /* the height of the track under a rolling cart's square (the higher end, on a hill) */
 const rollLev=(c,i,j)=>{let L=c.L;for(const [a,b] of [[i,j],c.ax===0?[i+1,j]:[i,j+1]]){const r=rails.get(a+','+b);if(r&&Math.abs(r.L-c.L)<=1)L=Math.max(L,r.L)}return L};
-function solid(i,j,L){const t=tile(i,j);return L<t.l&&!cutAt(i,j,L)}
-/* lowest layer of a column that can show anything */
-function colLo(i,j){const t=tile(i,j);let lo=Math.min(t.l-1,tile(i+1,j).l,tile(i,j+1).l);
- for(const L of cutsOf(i,j))lo=Math.min(lo,L-1);/* the floor under each opening */
- for(const c of [cutsOf(i+1,j),cutsOf(i,j+1)])for(const L of c)lo=Math.min(lo,L);
- return Math.max(lo,t.l-90)}
+function solid(i,j,L){const t=tile(i,j);if(L>=t.l)return false;const c=t.cvv===colVer?t.cv:cutsMake(t);return c.length===0||!c.includes(L)}
 /* where you can stand in a column: on top, or on the floor of an opening at least 2 blocks tall */
 function floorsOf(i,j,px,py){const t=tile(i,j),f=[t.l];if(furnAt(i,j))f.push(furnLayer(i,j)+OBJ_H);if(chestAt(i,j))f.push(chestLayer(i,j)+OBJ_H);/* the top of a furnace or chest */
  for(const L of cutsOf(i,j))if(L<t.l&&solid(i,j,L-1)&&!solid(i,j,L+1))f.push(L);if(carts.size){const cm=px!==undefined?cartAtV(px,py):cartAt(i,j);if(cm)f.push(cartTop(cm[0],cm[1]))}/* the top of a cart (where it is on screen, for you: a rolling cart is part way to its next square) */return f}
@@ -1218,7 +1231,7 @@ function groundAt(i,j,z,px,py){const f=floorsOf(i,j,px,py),top=Math.round(z);/* 
  if(best!==null)return best;
  const above=f.filter(v=>v>z+1.1);return above.length?Math.min(...above):z+50/* a solid wall: too high to step onto */}
 const SNOWBITS=['#ffffff','#e4eef2','#c2d3da','#ffffff'];
-function burst(i,j,y,n){editVer++;wcDirty(null,i,j);/* any dig or build: openings and visible layers are re-worked */const p=scr(i+.5,j+.5);for(let q=0;q<n;q++)parts.push({x:p.x+(Math.random()-.5)*20,y:p.y+y+(Math.random()-.5)*8,vx:(Math.random()-.5)*60,vy:-Math.random()*40,life:.6,c:SNOWBITS[q%SNOWBITS.length]})}
+function burst(i,j,y,n){const p=scr(i+.5,j+.5);for(let q=0;q<n;q++)parts.push({x:p.x+(Math.random()-.5)*20,y:p.y+y+(Math.random()-.5)*8,vx:(Math.random()-.5)*60,vy:-Math.random()*40,life:.6,c:SNOWBITS[q%SNOWBITS.length]})}
 const meIn=(i,j)=>Math.floor(pl.x)===i&&Math.floor(pl.y)===j;
 /* ---- every change to the world goes through applyEdit, so the same change can come from you or from a friend on a server ---- */
 function applyEdit(e){if(e.m==='isofrost')e.m='snow';if(e.o==='F'||e.o==='x'||e.o==='U'||e.o==='u'||e.o==='d')fireVer++;/* (isofrost was taken out of the game) */const i=e.i,j=e.j,k=i+','+j,t=tile(i,j),wb0=e.o!=='Q'&&e.o!=='q'&&e.o!=='K'?wcEditBox(i,j):null;
@@ -1255,10 +1268,10 @@ function applyEdit(e){if(e.m==='isofrost')e.m='snow';if(e.o==='F'||e.o==='x'||e.
  else if(e.o==='i'){const a=drops.get(k);if(a){const x=a.find(d=>d.id===e.id&&(!Number.isInteger(e.L)||d.L===e.L));if(x){x.n-=e.n|0;if(x.n<=0)a.splice(a.indexOf(x),1)}if(!a.length)drops.delete(k)}}
  else if(e.o==='C'){const c=chests.get(k);if(c&&Array.isArray(e.items))c.items=e.items.slice(0,CHEST_N).map(x=>x&&ITEMS[x.id]&&x.n>0?{id:x.id,n:Math.min(STACK,x.n|0)}:null);if(chestOpen===k)chestDraw()}
  if(e.o==='d'||e.o==='a'||e.o==='p'){if(t.l!==t.base)dug.set(k,t.l-t.base);else dug.delete(k)}
- if(e.o!=='Q'&&e.o!=='q'&&e.o!=='K'){editVer++;lastMini='';wcDirty(wb0,i,j)}}/* (carts rolling and furnace contents don't change the ground) */
+ if(e.o!=='Q'&&e.o!=='q'&&e.o!=='K'){editVer++;colBust(i,j);miniEdit(i,j);wcDirty(wb0,i,j)}}/* (carts rolling and furnace contents don't change the ground) */
 /* ---------- fresh snow: a blizzard leaves one block of snow on top of the ground. It melts during the next day.
    Digging it just takes the snow; building on it puts your block where the snow was ---------- */
-function snowRefresh(lift){tiles.clear();TN.clear();editVer++;WC_ALL=true;lastMini='';
+function snowRefresh(lift){tilesClear();editVer++;colVer++;WC_ALL=true;lastMini='';
  const fix=(o)=>{const i=Math.floor(o.x),j=Math.floor(o.y),g=groundAt(i,j,lift?o.z+1.2:o.z);if(g!==null&&g!==undefined)o.z=lift?Math.max(o.z,g):g};
  if(cur){fix(pl);for(const p of pens)fix(p)}}
 function setSnowUp(v){if(snowUp===v)return;snowUp=v;if(!v)snowGone.clear();if(cur){cur.snowUp=v;cur.snowGone=[];if(v)cur.snowDay=dayNum()}snowRefresh(v)}
@@ -1266,7 +1279,7 @@ function snowTick(){if(!cur||TESTW)return;
  if(cur.srv||cur.guest||share){if(snowUp)setSnowUp(false);return}/* servers and friends' worlds: no fresh-snow layer. It was only on your own screen, so blocks from other players landed one too high until you rejoined */
  if(!snowUp&&blizOn&&bliz>.6){setSnowUp(true);toast('Fresh snow is piling up')}
  else if(snowUp&&!blizOn&&dayNum()>(cur.snowDay||0)&&nightAmt()===0){setSnowUp(false);toast('The fresh snow has melted')}}
-function unsnow(i,j){const k=i+','+j,t=tile(i,j);if(!t.sl)return false;snowGone.add(k);if(cur)cur.snowGone=[...snowGone];tiles.delete(k);TN.delete(i*131072+j);editVer++;lastMini='';wcDirty(null,i,j);return true}
+function unsnow(i,j){const k=i+','+j,t=tile(i,j);if(!t.sl)return false;snowGone.add(k);if(cur)cur.snowGone=[...snowGone];colBust(i,j);TN.delete(t.i*131072+j);TG[((t.i&255)<<8)|(j&255)]=null;editVer++;lastMini='';wcDirty(null,i,j);return true}
 function doEdit(e){if(EARTH&&e.o!=='I'&&e.i!==undefined&&dateLineD(e.i)<40){toast('You can\'t build or dig right by the date line');return}/* building on fresh snow: the snow goes and your thing sits where it was */
  if(e.i!==undefined&&e.j!==undefined&&e.o!=='d'&&!'QqWw'.includes(e.o)){const t=tile(e.i,e.j);if(t.sl){const top=t.l;unsnow(e.i,e.j);if(e.L!==undefined&&e.L>=top-1)e.L--}}
  if((e.o==='p'||e.o==='a'||e.o==='f')&&rails.size){const r=rails.get(e.i+','+e.j);if(r&&(e.o==='p'?tile(e.i,e.j).l===r.L:e.L===r.L)){const re={o:'r',i:e.i,j:e.j};applyEdit(re);netEdit(re);give('rail',1)}}/* a block put where a rail is: the rail pops off into your bag */
@@ -1363,28 +1376,13 @@ function artFace(im,a,b,c,d,e,f){ctx.save();ctx.transform(a,b,c,d,e,f);ctx.image
 function shape(col,pts){/* each face is grown by a hair (instead of an outline) so faces next to each other leave no gaps: much faster to draw */
  ctx.fillStyle=col;const n=pts.length;let cx=0,cy=0;for(let k=0;k<n;k+=2){cx+=pts[k];cy+=pts[k+1]}cx/=n/2;cy/=n/2;ctx.beginPath();
  for(let k=0;k<n;k+=2){const dx=pts[k]-cx,dy=pts[k+1]-cy,d=Math.hypot(dx,dy)||1,x=pts[k]+dx/d*.3,y=pts[k+1]+dy/d*.3;if(k)ctx.lineTo(x,y);else ctx.moveTo(x,y)}ctx.closePath();ctx.fill()}
-/* speed: each square of ground (its whole column of blocks) is drawn once into a small picture and then just copied every frame.
-   It's drawn again only when the world changes, or while you're pointing at it, mining it or building next to it, or underground. */
-let TC_ON=false,TC_ART=false,TC_FRAME=0;const TCACHE=new Map();
+let TC_ON=false,TC_ART=false;/* TC_ON: drawing into the saved pictures of the still world (no outlines or cracks there). TC_ART: every block picture has loaded */
 function tcArtReady(){if(TC_ART)return true;if(!SPR||!woodSprites())return false;for(const m in BLOCKART_SRC)if(!BLOCKART[m])return false;for(const n in MVSRC)if(!MV[n])return false;return TC_ART=true}
-/* the ground cache is off: on real graphics cards hundreds of small saved pictures drew slower than drawing the ground straight */
-const TC_USE=false;
 let FCUT=null;/* the level things in front of you are cut down to this frame (your feet), or null */
-const fcutNear=(i,j)=>FCUT!==null&&((Math.abs(i+.5-pl.x)<6&&Math.abs(j+.5-pl.y)<6)||fadeKeys.has((i+1)+','+j)||fadeKeys.has(i+','+(j+1))||fadeKeys.has(i+','+j));/* (also further away next to a see-through roof: its side was a sky-blue hole) */
-const cutGone=(i,j,L)=>L>=FCUT&&fadeKeys.has(i+','+j);/* a block cut away in front of you: the faces next to it show */
+const fcutNear=(i,j)=>FCUT!==null&&((Math.abs(i+.5-pl.x)<6&&Math.abs(j+.5-pl.y)<6)||(fadeKeys.size>0&&(fadeKeys.has(sqK(i+1,j))||fadeKeys.has(sqK(i,j+1))||fadeKeys.has(sqK(i,j)))));/* (also further away next to a see-through roof: its side was a sky-blue hole) */
+const cutGone=(i,j,L)=>L>=FCUT&&fadeKeys.has(sqK(i,j));/* a block cut away in front of you: the faces next to it show */
 let SEG=null;/* the part of the column being drawn now (its draw item), or null for all of it */
 function drawCol(f,it){SEG=it.length>7?it:null;try{f(it[2],it[3],it[4],it[5])}finally{SEG=null}}
-function drawTileC(i,j,X,Y){
- if(!TC_USE||UG!==null||fadeBelow!==null||fcutNear(i,j)||!tcArtReady()||(hov&&(hov.radial||(!hov.tree&&hov.i===i&&hov.j===j)))||(mine&&mine.h&&mine.h.i===i&&mine.h.j===j)||(curBT&&curBT.i===i&&curBT.j===j))return drawTile(i,j,X,Y);
- const t=tile(i,j),k=SEG?i+','+j+'|'+SEG[6]:i+','+j;let e=TCACHE.get(k);
- if(!e||e.t!==t||e.v!==editVer||e.rs!==RS){
-  const vl=layersAt(i,j),lo=Math.max(vl.length?vl[0]:t.l-1,SEG?SEG[6]:-1e9),top=Math.floor(Y-(SEG?SEG[7]:t.l)*K-2),bot=Math.ceil(Y-lo*K+16+K+2),w=36,h=Math.max(1,bot-top);
-  const c=e&&e.c&&e.c.width===w*RS&&e.c.height===h*RS?e.c:document.createElement('canvas');c.width=w*RS;c.height=h*RS;const g=c.getContext('2d');
-  g.setTransform(RS,0,0,RS,-(X-17)*RS,-top*RS);g.imageSmoothingEnabled=false;
-  const saved=ctx;ctx=g;TC_ON=true;try{drawTile(i,j,X,Y)}finally{ctx=saved;TC_ON=false}
-  e={t,v:editVer,rs:RS,c,x:X-17,y:top,w,h};TCACHE.set(k,e);
-  if(TCACHE.size>2500){/* forget the ones not drawn for a while */const old=[...TCACHE.entries()].sort((a,b)=>a[1].f-b[1].f).slice(0,800);for(const [kk] of old)TCACHE.delete(kk)}}
- e.f=TC_FRAME;ctx.drawImage(e.c,e.x,e.y,e.w,e.h)}
 function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
  ctx.strokeStyle='#cfd6dc';ctx.lineWidth=1;
  if(!SPR){const Yt=Y-t.l*K,water=t.g<2;
@@ -1471,14 +1469,17 @@ function floorPick(lx,ly,h){if(UG===null||(h&&(h.tree||h.radial)))return h;const
  if(!solid(i,j,z-1)||solid(i,j,z)||Math.hypot(i+.5-pl.x,j+.5-pl.y)>REACH)return h;
  const X=(i-j)*16,Y=(i+j)*8;return{i,j,tree:false,X,Y,Yt:Y-tile(i,j).l*K,L:z-1,face:'top'}}
 function pickAt(lx,ly){const h=pickAt0(lx,ly);return pickFloorMode?floorPick(lx,ly,h):h}
-let pickMemo={k:'',h:null};/* for drawing: the same pointer spot, you and the world unchanged, same answer as last frame */
-function pickAtM(lx,ly){const k=lx+','+ly+','+pl.x+','+pl.y+','+pl.z+','+pl.dir+','+editVer+','+UG+','+fadeCount+','+[...fadeKeys].join(';')+','+pickFloorMode;if(k===pickMemo.k)return pickMemo.h;
- const h=pickAt(lx,ly);pickMemo={k,h};return h}
-function pickAt0(lx,ly){
+let pickMemo=[],pickMemoH=null,fadeVer=0;/* for drawing: the same pointer spot, you and the world unchanged, same answer as last frame. fadeVer: goes up when other squares are see-through */
+function pickAtM(lx,ly){const k=[lx,ly,pl.x,pl.y,pl.z,pl.h,pl.dir,editVer,colVer,UG,fadeVer,pickFloorMode];if(pickMemo.length&&k.every((v,n)=>v===pickMemo[n]))return pickMemoH;
+ pickMemoH=pickAt(lx,ly);pickMemo=k;return pickMemoH}
+function pickAt0(lx,ly){const h=pickAt1(lx,ly);pickCap=1e9;return h}/* (pickCap put back: left over from a see-through block, it made the "is something in front of you" check miss walls) */
+function pickAt1(lx,ly){
  {const r=radialPick(lx,ly,true);if(r)return r}/* underground: right on/around yourself, pick by direction */
  const ci=Math.floor(pl.x),cj=Math.floor(pl.y);
  /* nearest the camera first (bigger i+j), without building and sorting a list every frame */
- for(let sm=ci+cj+44;sm>=ci+cj-44;sm--)for(let j=Math.max(cj-22,sm-ci-22);j<=Math.min(cj+22,sm-ci+22);j++){const i=sm-j,faded=fadeKeys.has(i+','+j);pickCap=faded?Math.round(pl.z)+1:1e9;/* see-through blocks in front of you: click straight through the part above your feet (a roof), but you can still click the floor under it */
+ /* only the squares whose column is over this spot (2 or 3 a row, not all 45) */
+ const d0=Math.ceil((lx-16)/16),d1=Math.floor((lx+16)/16);
+ for(let sm=ci+cj+44;sm>=ci+cj-44;sm--)for(let d=d1;d>=d0;d--){if((sm-d)&1)continue;const j=(sm-d)/2,i=sm-j;if(Math.abs(i-ci)>22||Math.abs(j-cj)>22)continue;const faded=fadeKeys.size>0&&fadeKeys.has(sqK(i,j));pickCap=faded?Math.round(pl.z)+1:1e9;/* see-through blocks in front of you: click straight through the part above your feet (a roof), but you can still click the floor under it */
   const X=(i-j)*16,Y=(i+j)*8,t=tile(i,j),Yt=Y-t.l*K;
   const o=objAt(i,j);
   if(!faded&&(o===1||o===2)&&!ghost(t.l)&&lx>=X-16&&lx<X+16&&ly>=Yt-21&&ly<Yt+11&&treePix(Math.floor(lx-(X-16)),Math.floor(ly-(Yt-21))))return{i,j,tree:true,X,Y,Yt};/* only on the tree's own pixels */
@@ -1520,47 +1521,44 @@ function itemCovers(it,x,y){
 /* Sample the player's body (10x16 px). If anything in front covers any part of it, every one of those things that
    touches the body is drawn at 50% opacity. */
 function findCover(items,pIdx,P,pz){
- const bx=P.x-5,by=P.y-pz-14,body=[],area=[];
- /* your whole body counts (not just your head), so standing in a hole or behind a low wall shows you through it */
- for(let y=0;y<13;y++)for(let x=1;x<9;x++)body.push([bx+x+.5,by+y+.5]);
- /* a bigger window around you: everything in front inside it goes see-through, not just what touches you */
- for(let y=-36;y<=38;y+=2)for(let x=-44;x<=44;x+=2){if((x*x)/(44*44)+((y-1)*(y-1))/(38*38)<=1)area.push([P.x+x+.5,by+8+y+.5])}
- let ax0=1e9,ax1=-1e9,ay0=1e9,ay1=-1e9;for(const q of area.concat(body)){ax0=Math.min(ax0,q[0]);ax1=Math.max(ax1,q[0]);ay0=Math.min(ay0,q[1]);ay1=Math.max(ay1,q[1])}
- const front=[];
- for(let k=pIdx+1;k<items.length;k++){const it=items[k];
-  if(it[1]!==0&&it[1]!==1)continue;if(it[1]===0&&itTop(it)<=Math.round(pl.z)+.01&&(it.length>7||groundAt(it[2],it[3],pl.z)<=pl.z+.5))continue;/* ground at or below your feet (like the rest of a roof you stand on) never hides you */
-  /* quick skip: only things whose box reaches the area around you */
-  if(it[1]===0||it[1]===1){const X=it[4],Y=it[5],t=tile(it[2],it[3]),vl=it[1]===0?visLayers(it[2],it[3]):null,lo=vl&&vl.length?vl[0]:t.l-1;
-   const top=Y-t.l*K-(it[1]===1?22:0),bot=Y-lo*K+16+K;if(X+16<ax0||X-16>ax1||bot<ay0||top>ay1)continue}
-  front.push(it)}
- /* only when something actually hides part of you */
- /* only when a real part of your head is hidden (at least a third of it): a hill edge clipping a pixel or two of hair doesn't count */
- let cov=0;
- for(const q of body)if(front.some(it=>itemCovers(it,q[0],q[1])))cov++;
- if(cov<body.length/12)return new Set();/* more than a sliver of you hidden (even just your feet: that made you look like you stood on the wall) */
+ /* two sets of spots: every pixel of your body (8x13: not just your head, so standing in a hole or behind a low wall shows you through it), and a bigger
+    oval round you, every 2nd pixel: everything in front inside it goes see-through, not just what touches you. For each block only the spots inside
+    its own box are looked at (it used to be all 1,000 of them, for every block) */
+ const bx=P.x-3.5,by=P.y-pz-13.5,ax=P.x-43.5,ay=P.y-pz-41.5,front=[],zr=Math.round(pl.z);
+ for(let k=pIdx+1;k<items.length;k++){const it=items[k],ty=it[1];
+  if(ty!==0&&ty!==1)continue;if(ty===0&&itTop(it)<=zr+.01&&(it.length>7||groundAt(it[2],it[3],pl.z)<=pl.z+.5))continue;/* ground at or below your feet (like the rest of a roof you stand on) never hides you */
+  const X=it[4],Y=it[5];if(X+16<ax||X-16>ax+88)continue;const t=tile(it[2],it[3]),y0=ty===1?Y-t.l*K-21:Y-t.l*K,y1=ty===1?Y-t.l*K+11:Y-lowOf(it[2],it[3],t)*K+16;if(y1<ay||y0>ay+75)continue;
+  front.push([it,X-16,y0,X+16,y1])}
+ const inBody=front.filter(f=>f[3]>=bx&&f[1]<=bx+7&&f[4]>=by&&f[2]<=by+12);
+ /* only when something actually hides more than a sliver of you (even just your feet: that made you look like you stood on the wall) */
+ let cov=0;for(let y=0;y<13&&cov<9;y++)for(let x=0;x<8;x++){const qx=bx+x,qy=by+y;for(const f of inBody)if(qx>=f[1]&&qx<=f[3]&&qy>=f[2]&&qy<=f[4]&&itemCovers(f[0],qx,qy)){cov++;break}}
+ if(cov<9)return new Set();
+ const over=(f,x0,nx,dx,y0,ny,dy,oval)=>{const a0=Math.max(0,Math.ceil((f[1]-x0)/dx)),a1=Math.min(nx-1,Math.floor((f[3]-x0)/dx)),b0=Math.max(0,Math.ceil((f[2]-y0)/dy)),b1=Math.min(ny-1,Math.floor((f[4]-y0)/dy));
+  for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++){if(oval){const u=a*2-44,v=b*2-37;if(u*u/1936+v*v/1444>1)continue}if(itemCovers(f[0],x0+a*dx,y0+b*dy))return true}return false};
  /* what fades: things covering your body, plus things clearly in front of you near you. Ground beside or behind you never fades */
  const pk=pl.x+pl.y-.5,touching=new Set();
- for(const it of front){if(body.some(q=>itemCovers(it,q[0],q[1]))){touching.add(it);continue}
+ for(const f of front){const it=f[0];if(over(f,bx,8,1,by,13,1,false)){touching.add(it);continue}
   if(it[2]+it[3]+(it[1]===1?.999:0)<pk+1)continue;
-  for(const q of area)if(itemCovers(it,q[0],q[1])){touching.add(it);break}}/* and what's in front of you near you, so you can see round you */
+  if(over(f,ax,45,2,ay,38,2,true))touching.add(it)}/* and what's in front of you near you, so you can see round you */
  return touching}
 let coverT=0,coverHold=0,coverKeys=new Set(),colA=new Map(),colAT=0;
 /* see-through blocks are drawn solid onto this layer, then the whole layer is laid over the world see-through in one go:
    one even see-through shape, not darker stripes where faded blocks overlap */
-const FLc=document.createElement('canvas'),FLg=FLc.getContext('2d');let FL_ON=false,FL_BOX=null,FMODE=0,FV_PATCH=false;const FADE_A=.24;
+const FLc=document.createElement('canvas'),FLg=FLc.getContext('2d');let FL_USED=null,FV_VER=0,FL_ON=false,FL_BOX=null,FMODE=0,FV_PATCH=false;const FADE_A=.24;
 /* the see-through area, saved: the still world in it (FVb) and its see-through layer (FVl). While nothing there changes, only moving things are drawn again each frame */
 const FVb=document.createElement('canvas'),FVbg=FVb.getContext('2d'),FVl=document.createElement('canvas'),FVlg=FVl.getContext('2d');const FV={key:'',ox:0,oy:0,box:null};/* how long you've been hidden: the fade waits a moment so it doesn't flicker as you walk past edges */
 /* ---------- speed: the world that doesn't move (ground, trees, rails, chests, beds) is drawn once into a big saved picture a bit bigger
    than the screen, and each frame that picture is copied in one go. Only the small patches around things that move (you, animals,
    fires, furnaces, carts, the block you point at) are drawn again, with everything there in the right order, so they still go behind and
    in front of things exactly as before. When you walk near the edge of the saved picture a new one is drawn a little each frame ---------- */
+let WC_BUSY=true;/* chunks around the screen still to be drawn */
 let WC=null,WC_ALL=false,WC_RE=false;/* WC: the chunks on the screen this frame and how tall and deep their columns go *//* WC_RE: drawing a still thing again on top of itself: its see-through shadow is already there */const WC_DIRTY=[];
-const wcStatic=t=>t===0||t===1||t===8||t===10||t===12||t===13;
+const wcStatic=t=>t===0||t===1||t===8||t===10||t===12||t===13,wcAnim=t=>t===5||t===7||t===9||t===15;/* wcAnim: in the saved pictures too, and drawn again there at each step (see animFix) */
 function wcArt(){return tcArtReady()&&!!TEX.tree&&BEDIMG.complete&&BEDIMGF.complete&&CHESTIMG.complete&&RAILIMG.complete&&RAILIMG1.complete&&RAILN0.complete&&RAILN1.complete}
 const wcKey=()=>UG+'|'+RS+'|'+(cur?cur.id:'');
 const bxHit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
 const bxJoin=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];
-function colBox(i,j){const t=tile(i,j),vl=layersAt(i,j),lo=vl.length?vl[0]:t.l-1,X=(i-j)*16,Y=(i+j)*8;return[X-17,Y-t.l*K-2,X+17,Y-lo*K+16+K+2]}
+function colBox(i,j){const t=tile(i,j),lo=lowOf(i,j,t),X=(i-j)*16,Y=(i+j)*8;return[X-17,Y-t.l*K-2,X+17,Y-lo*K+16+K+2]}
 /* the area on screen (world pixels) that an item of the draw list can cover: generous, so nothing ever gets cut off */
 function itemBox(it){const ty=it[1];
  if(ty===2){const P=scr(pl.x,pl.y),sy=P.y-(pl.z+rideDZ())*K;return[P.x-20,sy-pl.h-26,P.x+20,sy+5]}
@@ -1583,15 +1581,19 @@ function itemBox(it){const ty=it[1];
  return[X-12,Yt-5,X+12,Yt+15]}
 /* the still things of every square that could reach into a box, in drawing order */
 function wcItems(B){let hi=0,lo=0;const out=[],u0=Math.floor((B[0]-18)/16),u1=Math.ceil((B[2]+18)/16),v0=Math.floor((B[1]-30-(DIG_DEPTH+12)*K)/8),v1=Math.ceil((B[3]+(BUILD_TOP+30)*K+60)/8);
- for(let v=v0;v<=v1;v++)for(let u=u0;u<=u1;u++){if((u+v)&1)continue;const i=(u+v)/2,j=(v-u)/2,X=u*16,Y=v*8,k=i+','+j;
-  if(bxHit(colBox(i,j),B)){pushCol(out,i,j,X,Y);const t=tile(i,j),vl=layersAt(i,j),l0=vl.length?vl[0]:t.l-1;if(t.l>hi)hi=t.l;if(l0<lo)lo=l0}
+ for(let v=v0;v<=v1;v++)for(let u=u0+((u0+v)&1);u<=u1;u+=2){const i=(u+v)/2,j=(v-u)/2,X=u*16,Y=v*8,t=tile(i,j),k=t.k,l0=lowOf(i,j,t);
+  if(X-17<B[2]&&X+17>B[0]&&Y-t.l*K-2<B[3]&&Y-l0*K+18+K>B[1]){pushCol(out,i,j,X,Y);if(t.l>hi)hi=t.l;if(l0<lo)lo=l0}
   const o=objAt(i,j);if(o){const t=[objKey(i,j,tile(i,j).l,4),1,i,j,X,Y,o];if(bxHit(itemBox(t),B))out.push(t)}
   if(chests.has(k)){const t=[objKey(i,j,chestLayer(i,j),2),8,i,j,X,Y];if(bxHit(itemBox(t),B))out.push(t)}
   if(beds.has(k)){const t=[objKey(i,j,beds.get(k).L,1),10,i,j,X,Y];if(bxHit(itemBox(t),B))out.push(t)}
+  if(fires.has(k)){const t=[objKey(i,j,fireLayer(i,j),2),5,i,j,X,Y];if(bxHit(itemBox(t),B))out.push(t)}
+  if(furnaces.has(k)){const t=[objKey(i,j,furnLayer(i,j),2),7,i,j,X,Y];if(bxHit(itemBox(t),B))out.push(t)}
+  if(drops.has(k)){let l=null;for(const d of drops.get(k)){if(l&&l.includes(d.L))continue;(l=l||[]).push(d.L);const t=[objKey(i,j,d.L,1),9,i,j,X,Y,d.L];if(bxHit(itemBox(t),B))out.push(t)}}
+  if(wheels.has(k)){const t=[objKey(i,j,wheels.get(k).L,1.9),15,i,j,X,Y];if(bxHit(itemBox(t),B))out.push(t)}
   if(rails.size&&rails.has(k)){const r=rails.get(k),t=[railKey(i,j,r),12,i,j,X,Y];if(bxHit(itemBox(t),B)){out.push(t);out.push([railEndKey(i,j,r),13,i,j,X,Y])}}}
  out.sort((a,b)=>a[0]-b[0]);out.hi=hi;out.lo=lo;return out}/* hi, lo: the tallest column and deepest visible layer there */
 function wcDrawStatic(it){const ty=it[1],i=it[2],j=it[3],X=it[4],Y=it[5];ctx.globalAlpha=1;
- if(ty===0)drawCol(drawTile,it);else if(ty===1)drawObj(it[6],i,j,X,Y-tile(i,j).l*K);else if(ty===8)drawChest(i,j,X,Y);else if(ty===10)drawBed(i,j,X,Y);else if(ty===12)drawRail(i,j,X,Y);else if(ty===13)drawRail(i,j,X,Y,true)}
+ if(ty===0)drawCol(drawTile,it);else if(ty===1)drawObj(it[6],i,j,X,Y-tile(i,j).l*K);else if(ty===8)drawChest(i,j,X,Y);else if(ty===10)drawBed(i,j,X,Y);else if(ty===12)drawRail(i,j,X,Y);else if(ty===13)drawRail(i,j,X,Y,true);else if(ty===5)drawFire(i,j,X,Y);else if(ty===7)drawFurnace(i,j,X,Y);else if(ty===9)drawDrops(i,j,X,Y,it[6]);else if(ty===15)drawLooseWheel(i,j,X,Y)}
 function wcPaint(C,list,a,b){const s=ctx,fc=FCUT;ctx=C.g;TC_ON=true;fadeBelow=null;FCUT=null;/* the saved picture is never cut */try{for(let n=a;n<b;n++)wcDrawStatic(list[n])}finally{ctx=s;TC_ON=false;FCUT=fc;C.g.globalAlpha=1}}
 /* ---------- chunks: the still world is saved in square pieces (chunks) 256 world pixels across. Only the chunks on the screen are
    copied each frame. The ring of chunks just off the screen is drawn a little at a time in the background, so walking never waits;
@@ -1604,8 +1606,8 @@ function chMake(cx,cy){const n=CH*RS,c=CK_SPARE.pop()||document.createElement('c
 function wcStep(C,ms){const t0=performance.now();while(C.n<C.list.length){const e=Math.min(C.list.length,C.n+40);wcPaint(C,C.list,C.n,e);C.n=e;if(performance.now()-t0>ms)break}return C.n>=C.list.length}
 /* a square was dug or built on: just that patch of the chunks is drawn again */
 function wcEditBox(i,j){if(!CK)return null;let b=null;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const x=colBox(i+a,j+c);b=b?bxJoin(b,x):x}b[1]-=24+2*K;b[0]-=26;b[2]+=26;b[3]+=26;return b}
-function wcDirty(b0,i,j){if(!CK)return;const b1=wcEditBox(i,j);const b=b0?bxJoin(b0,b1):b1;if(b)WC_DIRTY.push(b)}
-function wcFix(C,B){const g=C.g;g.save();g.beginPath();g.rect(B[0],B[1],B[2]-B[0],B[3]-B[1]);g.clip();g.fillStyle=UG!==null?'#0d1218':'#99d9ea';g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);const L=wcItems(B);wcPaint(C,L,0,L.length);g.restore();C.hi=Math.max(C.hi,L.hi);C.lo=Math.min(C.lo,L.lo)}
+function wcDirty(b0,i,j){if(!CK){FV_VER++;return}const b1=wcEditBox(i,j);const b=b0?bxJoin(b0,b1):b1;if(b){WC_DIRTY.push(b);if(FV.box&&bxHit(b,FV.box))FV_VER++}}/* (the saved see-through picture is only drawn again for a change inside it) */
+function wcFix(C,B,L=wcItems(B)){const g=C.g;g.save();g.beginPath();g.rect(B[0],B[1],B[2]-B[0],B[3]-B[1]);g.clip();g.fillStyle=UG!==null?'#0d1218':'#99d9ea';g.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);wcPaint(C,L,0,L.length);g.restore();C.hi=Math.max(C.hi,L.hi);C.lo=Math.min(C.lo,L.lo)}
 const chFree=C=>{if(CK_SPARE.length<48)CK_SPARE.push(C.c)};
 /* get the chunks ready for this frame; false: draw the world the old way this frame */
 function wcReady(ox,oy){if(WC_OFF||!wcArt()){CK=CK_OLD=WC=null;return false}
@@ -1631,13 +1633,28 @@ function wcReady(ox,oy){if(WC_OFF||!wcArt()){CK=CK_OLD=WC=null;return false}
    const far=cx<cx0-1||cx>cx1+1||cy<cy0-1||cy>cy1+1,mx=(cx+.5)*CH,my=(cy+.5)*CH;
    if(far&&(sp<40||(mx-(-ox+W/2))*M.vx+(my-(-oy+H/2))*M.vy<=0))continue;/* the second ring only ahead of you */
    const C=CK.map.get(cx+','+cy);if(C&&C.n>=C.list.length)continue;todo.push([Math.hypot(mx-px,my-py),cx,cy])}
-  todo.sort((a,b)=>a[0]-b[0]);const bud=full?6:2;
+  WC_BUSY=todo.length>0;todo.sort((a,b)=>a[0]-b[0]);const bud=full?6:2;
   for(const [,cx,cy] of todo){const el=performance.now()-t0-(full?0:10);if(el>bud)break;const k=cx+','+cy;let C=CK.map.get(k);if(!C){C=chMake(cx,cy);CK.map.set(k,C)}wcStep(C,bud-el)}}
  /* far away chunks are let go */
  for(const S of [CK,CK_OLD])if(S)for(const [k,C] of S.map){const cx=C.x0/CH,cy=C.y0/CH;if(cx<cx0-3||cx>cx1+3||cy<cy0-3||cy>cy1+3){S.map.delete(k);chFree(C)}}
  if(!full){WC=null;return false}
  WC={hi,lo,vis};return true}
+/* which fires, furnaces and dropped things on the screen are on a new step? Their places: drawn again in the saved chunks */
+function animNext(NR,ox,oy){const out=[],f=(m,ty,id,same)=>{for(const [i,j] of m){const X=(i-j)*16,Y=(i+j)*8;if(X+ox<-60||X+ox>W+60||Y+oy<-300||Y+oy>H+400)continue;const t=tile(i,j),n=animStep(i,j),o=t[id];if(o===n)continue;t[id]=n;
+   if(o===undefined||!same(i,j,o,n)){const b=itemBox([0,ty,i,j,X,Y]);if(b){b.k=ty+'|'+i+'|'+j+'|'+b[0]+'|';out.push(b)}}}};
+ f(NR.fires,5,'af',()=>false);f(NR.furnaces,7,'au',(i,j,o,n)=>o>>1===n>>1);
+ f(NR.drops,9,'ad',(i,j,o,n)=>{const a=drops.get(i+','+j);if(a)for(let q=0;q<a.length;q++)if(dropBob(i,j,q,o)!==dropBob(i,j,q,n))return false;return true});return out}
+const FIXL=new Map();let fixV='';/* what's drawn at each of those places, kept until something is built or dug */
+function animFix(L){const v=editVer+'|'+fireVer+'|'+colVer+'|'+UG;if(v!==fixV||FIXL.size>600){fixV=v;FIXL.clear()}
+ if(CK)for(const b of L)for(let cy=Math.floor(b[1]/CH);cy*CH<b[3];cy++)for(let cx=Math.floor(b[0]/CH);cx*CH<b[2];cx++){const C=CK.map.get(cx+','+cy);
+ if(!C||C.n<C.list.length)continue;const B=[Math.max(b[0],C.x0),Math.max(b[1],C.y0),Math.min(b[2],C.x0+CH),Math.min(b[3],C.y0+CH)],k=b.k+cx+'|'+cy;let l=FIXL.get(k);if(!l)FIXL.set(k,l=wcItems(B));wcFix(C,B,l)}}
 function wcBlit(ox,oy){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;for(const C of WC.vis)ctx.drawImage(C.c,(C.x0+ox)*RS,(C.y0+oy)*RS);ctx.restore()}
+/* the fires, furnaces, dropped things and loose wheels near you: gone through again only when you step to another square or something changed (not every frame, for the whole world) */
+let DRAWN=0;const NEAR={k:'',fires:[],furnaces:[],drops:[],wheels:[]};
+function nearThings(ci,cj,R){const k=ci+','+cj+','+editVer+','+fireVer+','+colVer;if(k===NEAR.k)return NEAR;NEAR.k=k;
+ const f=m=>{const o=[];for(const q of m.keys()){const c=q.indexOf(','),i=+q.slice(0,c),j=+q.slice(c+1);if(Math.abs(i-ci)<=R&&Math.abs(j-cj)<=R)o.push([i,j])}return o};
+ NEAR.fires=f(fires);NEAR.furnaces=f(furnaces);NEAR.drops=f(drops);NEAR.wheels=f(wheels);NEAR.moving=NEAR.fires.length+NEAR.furnaces.length+NEAR.drops.length>0;return NEAR}
+let clockTx='';
 function draw(){
  ctx.setTransform(RS,0,0,RS,0,0);ctx.imageSmoothingEnabled=false;/* (the background is filled later, only when the saved world picture isn't used) */
  const P=scr(pl.x,pl.y),pz=(pl.z+rideDZ())*K;let ox=Math.round(W/2-P.x),oy=Math.round(H/2+10-(P.y-pz));
@@ -1648,8 +1665,8 @@ function draw(){
  ctx.translate(ox,oy);
  const ci=Math.floor(pl.x),cj=Math.floor(pl.y),R=30,items=[];fireLights=[];
  /* one square of the world: its ground and what stands on it */
- const pushSq=(i,j)=>{const X=(i-j)*16,Y=(i+j)*8,k=i+','+j;
-  pushCol(items,i,j,X,Y);const o=objAt(i,j);if(o)items.push([objKey(i,j,tile(i,j).l,4),1,i,j,X,Y,o]);
+ const pushSq=(i,j)=>{const X=(i-j)*16,Y=(i+j)*8,t=tile(i,j),k=t.k;
+  pushCol(items,i,j,X,Y);const o=objAt(i,j);if(o)items.push([objKey(i,j,t.l,4),1,i,j,X,Y,o]);
   if(fires.size&&fires.has(k))items.push([objKey(i,j,fireLayer(i,j),2),5,i,j,X,Y]);
   if(chests.size&&chests.has(k))items.push([objKey(i,j,chestLayer(i,j),2),8,i,j,X,Y]);
   if(rails.size&&rails.has(k)){const r=rails.get(k);items.push([railKey(i,j,r),12,i,j,X,Y],[railEndKey(i,j,r),13,i,j,X,Y])}/* the end of a rail reaches over the next square: drawn again after that square's ground */
@@ -1658,35 +1675,35 @@ function draw(){
   if(furnaces.size&&furnaces.has(k))items.push([objKey(i,j,furnLayer(i,j),2),7,i,j,X,Y])};
  /* is any of this square's column (from its lowest visible block to its top, plus room for trees) on the screen? */
  const onScr=(i,j)=>{const X=(i-j)*16,Y=(i+j)*8;if(X+ox<-24||X+ox>W+24||Y+oy<-(DIG_DEPTH+4)*K-20||Y+oy>H+(BUILD_TOP+2)*K+20)return false;
-  const tt=tile(i,j),vl=layersAt(i,j),lo=vl.length?vl[0]:tt.l-1,hi=UG!==null?Math.min(tt.l,UG):tt.l;return!(Y+oy-hi*K-48>H||Y+oy-lo*K+16+K<0)};
- const sqOf=k=>{const c=k.indexOf(',');return[+k.slice(0,c),+k.slice(c+1)]};
+  const tt=tile(i,j),lo=lowOf(i,j,tt),hi=UG!==null?Math.min(tt.l,UG):tt.l;return!(Y+oy-hi*K-48>H||Y+oy-lo*K+16+K<0)};
+ const NR=nearThings(ci,cj,R);
  /* the glow of the fires and furnaces on the screen */
- for(const k of fires.keys()){const [i,j]=sqOf(k);if(Math.abs(i-ci)>R||Math.abs(j-cj)>R||!onScr(i,j))continue;if(fireLit(i,j)&&!unseen(i,j,fireLayer(i,j)))fireLights.push([(i-j)*16+ox,(i+j)*8-fireLayer(i,j)*K+oy+4])}
- for(const k of furnaces.keys()){const [i,j]=sqOf(k);if(Math.abs(i-ci)>R||Math.abs(j-cj)>R||!onScr(i,j)||unseen(i,j,furnLayer(i,j)))continue;fireLights.push([(i-j)*16-8+ox,(i+j)*8-furnLayer(i,j)*K+4+oy])}
+ for(const [i,j] of NR.fires){if(!onScr(i,j))continue;if(fireLit(i,j)&&!unseen(i,j,fireLayer(i,j)))fireLights.push([(i-j)*16+ox,(i+j)*8-fireLayer(i,j)*K+oy+4])}
+ for(const [i,j] of NR.furnaces){if(!onScr(i,j)||unseen(i,j,furnLayer(i,j)))continue;fireLights.push([(i-j)*16-8+ox,(i+j)*8-furnLayer(i,j)*K+4+oy])}
  {const hb=UG!==null&&ptr.on&&!menuOpen?floorPick(ptr.x-ox,ptr.y-oy,hov):hov;curBT=hb?buildTarget(hb):null}if(curBT&&carts.size&&(cartAt(curBT.i,curBT.j)||(ptr.on&&cartAtPt(ptr.x-ox,ptr.y-oy))))curBT=null;/* pointing at a cart: no block outline behind it */
  /* speed: with the saved picture of the still world, only the patches around things that move are drawn again, so only the squares
     in those patches are looked at. Everything else on the screen (and everything you can't see) isn't even gone through */
  const sb=[-ox,-oy,-ox+W,-oy+H],fitR=rs=>{rs=rs.filter(b=>b&&bxHit(b,sb)).map(b=>[Math.floor(Math.max(b[0],sb[0]-2)),Math.floor(Math.max(b[1],sb[1]-2)),Math.ceil(Math.min(b[2],sb[2]+2)),Math.ceil(Math.min(b[3],sb[3]+2))]);
-  for(let ch=true;ch;){ch=false;for(let a=0;a<rs.length&&!ch;a++)for(let b=a+1;b<rs.length;b++)if(bxHit(rs[a],rs[b])){rs[a]=bxJoin(rs[a],rs[b]);rs.splice(b,1);ch=true;break}}/* overlapping patches become one */
+  for(let ch=true;ch;){ch=false;for(let a=0;a<rs.length;a++)for(let b=a+1;b<rs.length;b++)if(bxHit(rs[a],rs[b])){rs[a]=bxJoin(rs[a],rs[b]);rs[b]=rs[rs.length-1];rs.length--;b=a;ch=true}}/* overlapping patches become one */
   return rs};
- let regs=null;
- if(wcReady(ox,oy)){regs=[];const add=b=>{if(b)regs.push(b)};
+ let regs=null;const steps=animNext(NR,ox,oy),wcOk=wcReady(ox,oy);if(steps.length)animFix(steps);
+ if(wcOk){regs=[];const add=b=>{if(b)regs.push(b)};
   add(itemBox([0,2]));/* you */
   if((fishing||reelFx)&&fishBehind())add(itemBox([0,16]));add(itemBox([0,3]));for(const p of pens)add(itemBox([0,4,p]));for(const o of others.values())add(itemBox([0,6,o]));
-  const mapB=(m,ty)=>{if(m.size)for(const k of m.keys()){const [i,j]=sqOf(k);if(Math.abs(i-ci)>R||Math.abs(j-cj)>R)continue;add(itemBox([0,ty,i,j,(i-j)*16,(i+j)*8]))}};
-  mapB(fires,5);mapB(furnaces,7);mapB(drops,9);mapB(wheels,15);
+  const mapB=(m,ty)=>{for(const [i,j] of m){const X=(i-j)*16,Y=(i+j)*8;if(X+ox<-60||X+ox>W+60||Y+oy<-300||Y+oy>H+400)continue;add(itemBox([0,ty,i,j,X,Y]))}};
+  if(fireFood.size)mapB(NR.fires.filter(f=>fireFood.has(f[0]+','+f[1])),5);
   if(carts.size){const tmp=[];cartItems(tmp,ci,cj,R,[],[]);for(const it of tmp)if(it[1]===14)add(itemBox(it))}
   const h=hov;if(h&&!h.tree)add(itemBox([0,0,h.i,h.j,(h.i-h.j)*16,(h.i+h.j)*8]));
   if(curBT)add(itemBox([0,0,curBT.i,curBT.j,(curBT.i-curBT.j)*16,(curBT.i+curBT.j)*8]));
   if(mine&&mine.h&&!mine.h.tree)add(itemBox([0,0,mine.h.i,mine.h.j,(mine.h.i-mine.h.j)*16,(mine.h.i+mine.h.j)*8]));
   regs=fitR(regs);let area=0;for(const b of regs)area+=(b[2]-b[0])*(b[3]-b[1]);if(area>W*H*.6)regs=null}/* most of the screen moving: just draw it all */
- const seen=new Set();
+ DRAWN++;const seen=(i,j)=>{const t=tile(i,j);if(t.sn===DRAWN)return true;t.sn=DRAWN;return false};/* is this square in the list already? (and now it is) */
  /* the squares whose column (or what stands on it) can reach into a patch: only between the tallest and deepest columns around */
  const scanR=B=>{const u0=Math.floor((B[0]-44)/16),u1=Math.ceil((B[2]+44)/16),v0=Math.floor((B[1]-30+WC.lo*K)/8)-1,v1=Math.ceil((B[3]+WC.hi*K+60)/8)+1;
-  for(let v=v0;v<=v1;v++)for(let u=u0;u<=u1;u++){if((u+v)&1)continue;const i=(u+v)/2,j=(v-u)/2;if(Math.abs(i-ci)>R||Math.abs(j-cj)>R)continue;const k=i+','+j;if(seen.has(k))continue;
-   const b=colBox(i,j);b[0]-=26;b[2]+=26;b[1]-=48;b[3]+=30;if(bxHit(b,B)){seen.add(k);pushSq(i,j)}}};
+  for(let v=v0;v<=v1;v++){const Y=v*8;for(let u=u0+((u0+v)&1);u<=u1;u+=2){const X=u*16;if(X-43>=B[2]||X+43<=B[0])continue;const i=(u+v)/2,j=(v-u)/2;if(Math.abs(i-ci)>R||Math.abs(j-cj)>R)continue;const t=tile(i,j);if(t.sn===DRAWN)continue;
+   if(Y-t.l*K-50<B[3]&&Y-lowOf(i,j,t)*K+48+K>B[1]){t.sn=DRAWN;pushSq(i,j)}}}};
  if(regs){for(const B of regs)scanR(B);if(!menuOpen)scanR([P.x-46,P.y-pz-pl.h-44,P.x+46,P.y-pz-pl.h+34]);/* and what can hide you (see findCover): looked at, not drawn again */
-  for(const h of [hov&&!hov.tree?hov:null,curBT,mine&&mine.h&&!mine.h.tree?mine.h:null])if(h){const k=h.i+','+h.j;if(!seen.has(k)){seen.add(k);pushSq(h.i,h.j)}}}
+  for(const h of [hov&&!hov.tree?hov:null,curBT,mine&&mine.h&&!mine.h.tree?mine.h:null])if(h&&!seen(h.i,h.j))pushSq(h.i,h.j)}
  else for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++)if(onScr(i,j))pushSq(i,j);
  /* things that move, each in its place between the rows (see walkKey); up: what's over them */
  const moveItems=()=>{const up=[],roll=[];if(carts.size||wheels.size)cartItems(items,ci,cj,R,up,roll);
@@ -1695,65 +1712,74 @@ function draw(){
   for(const p of pens)if(Math.abs(p.x-ci)<=R&&Math.abs(p.y-cj)<=R)items.push([walkKey(p.x,p.y,p.z,0,up,roll),4,p]);
   for(const o of others.values())if(Math.abs(o.x-ci)<=R&&Math.abs(o.y-cj)<=R)items.push([walkKey(o.x,o.y,o.z,o.h,up,roll),6,o]);return up};
  const UP=moveItems();if(UP.length)liftOver(items,UP);
- items.sort((a,b)=>a[0]-b[0]);TC_FRAME++;
+ items.sort((a,b)=>a[0]-b[0]);
  let pIdx=items.findIndex(it=>it[1]===2),fadeSet0=pIdx>=0&&!menuOpen?findCover(items,pIdx,P,pz+pl.h):new Set();coverT=fadeSet0.size?coverT+1/60:0;const fadeSetN=coverT>=.12?fadeSet0:new Set();
  /* no flashing: once blocks go see-through they stay that way a moment after you step out (walking past edges flipped them every few frames),
     and each column fades in and out smoothly instead of popping */
  {const now=performance.now(),dt=Math.min(.1,colAT?(now-colAT)/1000:0);colAT=now;
   /* under a roof: the whole roof around you goes see-through (not just the part in front), so you can see the room you're in */
   const rf=new Set();{const fz=Math.round(pl.z),pi=Math.floor(pl.x),pj=Math.floor(pl.y),over=(i,j)=>{const t=tile(i,j);for(let L=fz+1;L<Math.min(t.l,fz+6);L++)if(solid(i,j,L)&&!ghost(L))return true;return false};
-   if(UG===null&&!menuOpen&&over(pi,pj))for(let j=pj-5;j<=pj+5;j++)for(let i=pi-5;i<=pi+5;i++)if(Math.hypot(i+.5-pl.x,j+.5-pl.y)<=5.2&&over(i,j))rf.add(i+','+j)}
-  if(fadeSetN.size||rf.size){coverKeys=new Set(rf);for(const it of fadeSetN)coverKeys.add(it[2]+','+it[3]);coverHold=.5;
+   if(UG===null&&!menuOpen&&over(pi,pj))for(let j=pj-5;j<=pj+5;j++)for(let i=pi-5;i<=pi+5;i++)if(Math.hypot(i+.5-pl.x,j+.5-pl.y)<=5.2&&over(i,j))rf.add(sqK(i,j))}
+  if(fadeSetN.size||rf.size){coverKeys=new Set(rf);for(const it of fadeSetN)coverKeys.add(sqK(it[2],it[3]));coverHold=.5;
    /* the blocks right by you that are drawn after you and reach up past your feet go see-through too: once the part in front is gone their sides show, and they'd cover you */
    const bb=[P.x-7,P.y-pz-18,P.x+7,P.y-pz+1],zf=Math.round(pl.z);
-   for(let k=pIdx+1;k<items.length;k++){const it=items[k];if(it[1]!==0||Math.abs(it[2]+.5-pl.x)>2.5||Math.abs(it[3]+.5-pl.y)>2.5||itTop(it)<=zf)continue;const b=itemBox(it);if(b&&bxHit(b,bb))coverKeys.add(it[2]+','+it[3])}}
+   for(let k=pIdx+1;k<items.length;k++){const it=items[k];if(it[1]!==0||Math.abs(it[2]+.5-pl.x)>2.5||Math.abs(it[3]+.5-pl.y)>2.5||itTop(it)<=zf)continue;const b=itemBox(it);if(b&&bxHit(b,bb))coverKeys.add(sqK(it[2],it[3]))}}
   else if((coverHold-=dt)<=0)coverKeys=new Set();
   for(const k of coverKeys)if(!colA.has(k))colA.set(k,1);
   for(const [k,a] of colA){const tg=coverKeys.has(k)?FADE_A:1,v=a+(tg-a)*Math.min(1,dt*9);if(tg===1&&v>.97)colA.delete(k);else colA.set(k,Math.abs(v-tg)<.02?tg:v)}}
  /* every see-through column has to be in the list, also the ones with nothing moving near them (else that bit of the roof stayed solid) */
- if(regs&&colA.size){const n0=items.length;for(const k of colA.keys())if(!seen.has(k)){const [i,j]=sqOf(k);if(Math.abs(i-ci)<=R&&Math.abs(j-cj)<=R&&onScr(i,j)){seen.add(k);pushSq(i,j)}}
+ if(regs&&colA.size){const n0=items.length;for(const k of colA.keys()){const i=sqI(k),j=sqJ(k);if(Math.abs(i-ci)<=R&&Math.abs(j-cj)<=R&&onScr(i,j)&&!seen(i,j))pushSq(i,j)}
   if(items.length>n0){if(UP.length)liftOver(items,UP);items.sort((a,b)=>a[0]-b[0]);pIdx=items.findIndex(it=>it[1]===2)}}
- const fadeSet=new Set(fadeSetN);if(colA.size&&pIdx>=0)for(let k=0;k<items.length;k++){const it=items[k];if((it[1]===0||it[1]===1)&&colA.has(it[2]+','+it[3])&&(k>pIdx||itTop(it)>Math.round(pl.z)+1)&&(it[1]===1||itTop(it)>Math.round(pl.z)))fadeSet.add(it)}
+ const fadeSet=new Set(fadeSetN);if(colA.size&&pIdx>=0)for(let k=0;k<items.length;k++){const it=items[k];if((it[1]===0||it[1]===1)&&colA.has(sqK(it[2],it[3]))&&(k>pIdx||itTop(it)>Math.round(pl.z)+1)&&(it[1]===1||itTop(it)>Math.round(pl.z)))fadeSet.add(it)}
  fadeCount=fadeSet.size;
- fadeKeys=new Set();for(const it of fadeSet)if(it[1]===0||it[1]===1)fadeKeys.add(it[2]+','+it[3]);FCUT=fadeSet.size?Math.round(pl.z):null;
- let fvUse=false,fvNew=false;
+ {const fk=new Set();for(const it of fadeSet)fk.add(sqK(it[2],it[3]));let same=fk.size===fadeKeys.size;if(same)for(const k of fk)if(!fadeKeys.has(k)){same=false;break}if(!same){fadeKeys=fk;fadeVer++}}/* (the same squares as last frame: nothing to work out again) */FCUT=fadeSet.size?Math.round(pl.z):null;
+ let fvUse=false,fvNew=false,FVB=null;
+ /* is this thing in the saved pictures as it is now? */
+ const inWC=it=>{const ty=it[1];return wcStatic(ty)||(wcAnim(ty)&&!(ty===5&&fireFood.size>0&&fireFood.has(it[2]+','+it[3]))&&!(FVB&&bxHit(it.b===undefined?(it.b=itemBox(it)):it.b,FVB)))};
  if(regs&&fadeSet.size){let stable=true;for(const a of colA.values())if(a!==FADE_A){stable=false;break}
   if(stable){/* nothing fading in or out: use the saved picture of the see-through area */let FB=null;for(const it of fadeSet){const b=it.b=itemBox(it);if(b)FB=FB?bxJoin(FB,b):b}
    if(FB){FB=[FB[0]-2,FB[1]-2,FB[2]+2,FB[3]+2];fvUse=true;
-    const key=[...fadeKeys].sort().join(';')+'|'+Math.round(pl.z)+'|'+editVer+'|'+fireVer+'|'+wcKey()+'|'+W+'x'+H+'|'+(hov?[hov.i,hov.j,hov.L,hov.tree,hov.radial].join(','):'')+'|'+(curBT?curBT.i+','+curBT.j:'')+'|'+(mine&&mine.h?mine.h.i+','+mine.h.j:'')+'|'+FB.map(Math.round).join(',');
+    /* fires, furnaces, dropped things and wheels in that area aren't in its saved picture: drawn each frame there, like things that move */
+    {const L=[];for(const [m,ty] of [[NR.fires,5],[NR.furnaces,7],[NR.drops,9],[NR.wheels,15]])for(const [i,j] of m){const b=itemBox([0,ty,i,j,(i-j)*16,(i+j)*8]);if(b)L.push(b)}
+     let add=false;for(let ch=true;ch;){ch=false;for(let q=0;q<L.length;q++)if(L[q]&&bxHit(L[q],FB)){FB=bxJoin(FB,L[q]);regs.push(L[q]);L[q]=null;ch=add=true}}
+     FVB=FB;if(add){regs=fitR(regs);const n0=items.length;for(const B of regs)scanR(B);if(items.length>n0){if(UP.length)liftOver(items,UP);items.sort((a,b)=>a[0]-b[0])}}}
+    const key=fadeVer+'|'+Math.round(pl.z)+'|'+FV_VER+'|'+fireVer+'|'+colVer+'|'+wcKey()+'|'+W+'x'+H+'|'+(hov?[hov.i,hov.j,hov.L,hov.tree,hov.radial].join(','):'')+'|'+(curBT?curBT.i+','+curBT.j:'')+'|'+(mine&&mine.h?mine.h.i+','+mine.h.j:'')+'|'+FB.map(Math.round).join(',');
     if(key!==FV.key||Math.abs(ox-FV.ox)>40||Math.abs(oy-FV.oy)>40){fvNew=true;FV.key=key;FV.box=FB;const n0=items.length;scanR(FB);if(items.length>n0){if(UP.length)liftOver(items,UP);items.sort((a,b)=>a[0]-b[0])}}}}}
  if(regs&&fadeSet.size&&!fvUse){/* things faded see-through get their whole patch drawn fresh */const n0=items.length;for(const it of fadeSet)regs.push(it.b=itemBox(it));regs=fitR(regs);
   for(const B of regs)scanR(B);let area=0;for(const b of regs)area+=(b[2]-b[0])*(b[3]-b[1]);
-  if(area>W*H*.6){regs=null;/* too much: draw it all, so every square on the screen is needed after all */for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++)if(!seen.has(i+','+j)&&onScr(i,j))pushSq(i,j)}
+  if(area>W*H*.6){regs=null;/* too much: draw it all, so every square on the screen is needed after all */for(let j=cj-R;j<=cj+R;j++)for(let i=ci-R;i<=ci+R;i++)if(onScr(i,j)&&!seen(i,j))pushSq(i,j)}
   if(items.length>n0){if(UP.length)liftOver(items,UP);items.sort((a,b)=>a[0]-b[0])}}
  let MC=ctx;const MC0=ctx,fz=Math.round(pl.z);FL_ON=false;FL_BOX=null;FV_PATCH=false;
- if(fadeSet.size){if(FLc.width!==MC.canvas.width||FLc.height!==MC.canvas.height){FLc.width=MC.canvas.width;FLc.height=MC.canvas.height}
-  FLg.setTransform(1,0,0,1,0,0);FLg.clearRect(0,0,FLc.width,FLc.height);FLg.setTransform(MC.getTransform());FLg.imageSmoothingEnabled=false}
+ /* a box in the world as pixels of the canvas (a bit bigger, never past the edges), or null when it's off the screen */
+ const cvBox=(b,x,y,m)=>{const a0=Math.max(0,Math.floor((b[0]+x-m)*RS)),a1=Math.max(0,Math.floor((b[1]+y-m)*RS)),a2=Math.min(ctx.canvas.width,Math.ceil((b[2]+x+m)*RS)),a3=Math.min(ctx.canvas.height,Math.ceil((b[3]+y+m)*RS));return a2>a0&&a3>a1?[a0,a1,a2-a0,a3-a1]:null};
+ const FL_WIPE=()=>{FLg.setTransform(1,0,0,1,0,0);if(FL_USED)FLg.clearRect(FL_USED[0],FL_USED[1],FL_USED[2],FL_USED[3]);FL_USED=null};
+ if(fadeSet.size){if(FLc.width!==MC.canvas.width||FLc.height!==MC.canvas.height){FLc.width=MC.canvas.width;FLc.height=MC.canvas.height;FL_USED=null}
+  FL_WIPE();FLg.setTransform(MC.getTransform());FLg.imageSmoothingEnabled=false}
  let RUB=null;/* over the saved picture: the part of the layer rubbed out by moving things in this patch */
  const boxOf=it=>it.b===undefined?(it.b=itemBox(it)):it.b,inRub=f=>{FLg.save();FLg.beginPath();FLg.rect(RUB[0],RUB[1],RUB[2]-RUB[0],RUB[3]-RUB[1]);FLg.clip();try{f()}finally{FLg.restore()}};
  const drawIt=it=>{
   const fd=fadeSet.has(it),ty=it[1];
   if(fd&&(ty===0||ty===1)&&FV_PATCH){/* over the saved picture: the see-through part is in the saved layer already; only the solid part under your feet is drawn again */
-   if(ty===0){fadeBelow=fz;FMODE=1;ctx.globalAlpha=1;try{drawCol(drawTileC,it)}finally{FMODE=0;fadeBelow=null}}
+   if(ty===0){fadeBelow=fz;FMODE=1;ctx.globalAlpha=1;try{drawCol(drawTile,it)}finally{FMODE=0;fadeBelow=null}}
    if(RUB&&bxHit(boxOf(it),RUB)){/* something behind this was just rubbed out of the layer: this goes over it again, just there */inRub(()=>{ctx=FLg;ctx.globalAlpha=1;try{if(ty===0){fadeBelow=fz;FMODE=2;drawCol(drawTile,it)}else drawObj(it[6],it[2],it[3],it[4],it[5]-tile(it[2],it[3]).l*K)}finally{ctx=MC;FMODE=0;fadeBelow=null}})}
    return}
-  if(fd&&(ty===0||ty===1)){const a=colA.has(it[2]+','+it[3])?colA.get(it[2]+','+it[3]):FADE_A,b=it.b===undefined?(it.b=itemBox(it)):it.b;
+  if(fd&&(ty===0||ty===1)){const ca=colA.get(sqK(it[2],it[3])),a=ca===undefined?FADE_A:ca,b=it.b===undefined?(it.b=itemBox(it)):it.b;
    if(b)FL_BOX=FL_BOX?bxJoin(FL_BOX,b):b;
    if(a<=FADE_A+.001){/* fully see-through: the part under your feet stays solid in the world, the rest goes on the layer */
-    try{if(ty===0){fadeBelow=fz;FMODE=1;ctx.globalAlpha=1;drawCol(drawTileC,it);FMODE=2;ctx=FLg;ctx.globalAlpha=1;drawCol(drawTile,it)}
+    try{if(ty===0){fadeBelow=fz;FMODE=1;ctx.globalAlpha=1;drawCol(drawTile,it);FMODE=2;ctx=FLg;ctx.globalAlpha=1;drawCol(drawTile,it)}
      else{ctx=FLg;ctx.globalAlpha=1;drawObj(it[6],it[2],it[3],it[4],it[5]-tile(it[2],it[3]).l*K)}FL_ON=true}
     finally{ctx=MC;FMODE=0;fadeBelow=null;MC.globalAlpha=1}return}
    ctx.globalAlpha=a;/* fading in or out: drawn straight on the world */
-   if(ty===0){fadeBelow=fz;drawCol(drawTileC,it);fadeBelow=null}else drawObj(it[6],it[2],it[3],it[4],it[5]-tile(it[2],it[3]).l*K);ctx.globalAlpha=1;return}
+   if(ty===0){fadeBelow=fz;drawCol(drawTile,it);fadeBelow=null}else drawObj(it[6],it[2],it[3],it[4],it[5]-tile(it[2],it[3]).l*K);ctx.globalAlpha=1;return}
   ctx.globalAlpha=fd?FADE_A:1;drawIt0(it);
   /* in front of the see-through layer: rub it out there, so the layer doesn't show over things nearer to you */
   if(FL_ON&&FL_BOX&&!(ty===0&&itTop(it)<=fz+1)){/* (ground no higher than your feet never stands in front of it) */const b=boxOf(it);if(!b||!bxHit(b,FL_BOX))return;
    if(!FV_PATCH)flErase(()=>drawIt0(it));
-   else if(wcStatic(ty)){if(RUB&&bxHit(b,RUB))inRub(()=>flErase(()=>drawIt0(it)))}/* (still things are rubbed out in the saved layer already) */
+   else if(inWC(it)){if(RUB&&bxHit(b,RUB))inRub(()=>flErase(()=>drawIt0(it)))}/* (still things are rubbed out in the saved layer already) */
    else{let back=false;for(const f of fadeSet)if(f[0]<it[0]&&boxOf(f)&&bxHit(f.b,b)){back=true;break}if(back){flErase(()=>drawIt0(it));RUB=RUB?bxJoin(RUB,b):b}}}};
  const flErase=f=>{ctx=FLg;const g0=FLg.globalCompositeOperation;FLg.globalCompositeOperation='destination-out';FLg.globalAlpha=1;try{f()}finally{FLg.globalCompositeOperation=g0;FLg.globalAlpha=1;ctx=MC}};
  const drawIt0=it=>{
-  if(it[1]===0){fadeBelow=fadeSet.has(it)?Math.round(pl.z):null;drawCol(drawTileC,it);fadeBelow=null}
+  if(it[1]===0){fadeBelow=fadeSet.has(it)?Math.round(pl.z):null;drawCol(drawTile,it);fadeBelow=null}
   else if(it[1]===1)drawObj(it[6],it[2],it[3],it[4],it[5]-tile(it[2],it[3]).l*K);
   else if(it[1]===4)drawPen(it[2]);
   else if(it[1]===6)drawOther(it[2]);
@@ -1774,33 +1800,35 @@ function draw(){
  /* the saved picture of the still world, then only the patches around moving things drawn again */
  if(fvUse&&fvNew){/* draw the saved see-through area again: the still things in it, with the see-through parts on its layer */
   for(const c of [FVb,FVl])if(c.width!==MC0.canvas.width||c.height!==MC0.canvas.height){c.width=MC0.canvas.width;c.height=MC0.canvas.height}
-  const B=FV.box,T=MC0.getTransform();FVbg.setTransform(1,0,0,1,0,0);FVbg.clearRect(0,0,FVb.width,FVb.height);FVbg.setTransform(T);FVbg.imageSmoothingEnabled=false;
-  FLg.setTransform(1,0,0,1,0,0);FLg.clearRect(0,0,FLc.width,FLc.height);FLg.setTransform(T);FL_ON=false;FL_BOX=null;
+  const B=FV.box,T=MC0.getTransform();FVbg.setTransform(1,0,0,1,0,0);FVbg.clearRect(0,0,FVb.width,FVb.height);FVbg.setTransform(T);/* (whole pictures here: this is only now and then) */FVbg.imageSmoothingEnabled=false;
+  FL_WIPE();FLg.setTransform(T);FL_ON=false;FL_BOX=null;
   FVbg.save();FVbg.beginPath();FVbg.rect(B[0],B[1],B[2]-B[0],B[3]-B[1]);FVbg.clip();FVbg.fillStyle=UG!==null?'#0d1218':'#99d9ea';FVbg.fillRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);
   FLg.save();FLg.beginPath();FLg.rect(B[0],B[1],B[2]-B[0],B[3]-B[1]);FLg.clip();
   MC=FVbg;ctx=FVbg;try{for(const it of items){if(!wcStatic(it[1]))continue;const b=it.b===undefined?(it.b=itemBox(it)):it.b;if(b&&bxHit(b,B))drawIt(it)}}finally{MC=MC0;ctx=MC0;FVbg.restore();FLg.restore();FVbg.globalAlpha=1}
-  FVlg.setTransform(1,0,0,1,0,0);FVlg.clearRect(0,0,FVl.width,FVl.height);FVlg.drawImage(FLc,0,0);FV.ox=ox;FV.oy=oy}
- if(fvUse){/* this frame's layer: the saved one, moved to where the view is now */FLg.setTransform(1,0,0,1,0,0);FLg.clearRect(0,0,FLc.width,FLc.height);FLg.drawImage(FVl,(ox-FV.ox)*RS,(oy-FV.oy)*RS);FLg.setTransform(MC0.getTransform());FL_ON=true;FL_BOX=FV.box.map((v,q)=>v);FV_PATCH=true}
+  FVlg.setTransform(1,0,0,1,0,0);FVlg.clearRect(0,0,FVl.width,FVl.height);FVlg.drawImage(FLc,0,0);FL_USED=cvBox(B,ox,oy,2);FV.ox=ox;FV.oy=oy}
+ /* copy just the saved area from its picture to where the view is now */
+ const fvCopy=(g,im)=>{const q=cvBox(FV.box,FV.ox,FV.oy,2);if(q)g.drawImage(im,q[0],q[1],q[2],q[3],q[0]+(ox-FV.ox)*RS,q[1]+(oy-FV.oy)*RS,q[2],q[3])};
+ if(fvUse){/* this frame's layer: the saved one, moved to where the view is now */FL_WIPE();fvCopy(FLg,FVl);FL_USED=cvBox(FV.box,ox,oy,4);FLg.setTransform(MC0.getTransform());FL_ON=true;FL_BOX=FV.box.map((v,q)=>v);FV_PATCH=true}
  if(regs){wcBlit(ox,oy);/* the chunks on the screen */
-  if(fvUse){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(FVb,(ox-FV.ox)*RS,(oy-FV.oy)*RS);ctx.restore()}
+  if(fvUse){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;fvCopy(ctx,FVb);ctx.restore()}
   const bg=UG!==null?'#0d1218':'#99d9ea';
   const hookT=it=>it[1]===0&&((hov&&!hov.tree&&hov.i===it[2]&&hov.j===it[3])||(curBT&&curBT.i===it[2]&&curBT.j===it[3])||(mine&&mine.h&&!mine.h.tree&&mine.h.i===it[2]&&mine.h.j===it[3]));
   for(const R of regs){const inR=[];let kmin=1e9,full=false;RUB=null;
    for(const it of items){if(it.length>4&&it[1]!==14&&(it[4]+90<R[0]||it[4]-90>R[2]))continue;const b=it.b===undefined?(it.b=itemBox(it)):it.b;if(!b||!bxHit(b,R))continue;inR.push(it);
-    if(fadeSet.has(it)&&!fvUse)full=true;if(!wcStatic(it[1])||hookT(it))kmin=Math.min(kmin,it[0])}
+    if(fadeSet.has(it)&&!fvUse)full=true;if(!inWC(it)||hookT(it))kmin=Math.min(kmin,it[0])}
    ctx.save();ctx.beginPath();ctx.rect(R[0],R[1],R[2]-R[0],R[3]-R[1]);ctx.clip();ctx.globalAlpha=1;FLg.save();FLg.beginPath();FLg.rect(R[0],R[1],R[2]-R[0],R[3]-R[1]);FLg.clip();
    /* the saved picture already has everything behind the moving things: only they and what stands in front of them are drawn again.
       (With something faded see-through in the patch, the whole patch is drawn fresh) */
    if(full){ctx.fillStyle=bg;ctx.fillRect(R[0],R[1],R[2]-R[0],R[3]-R[1]);for(const it of inR)drawIt(it)}
    else{const again=new Set();/* the squares whose ground is drawn again: that wiped the shadow lying on it, so it's drawn again too */
-    for(const it of inR)if(it[0]>=kmin){const k=it[2]*131072+it[3];if(it[1]===0){again.add(k);drawIt(it)}else if(wcStatic(it[1])&&!again.has(k)){WC_RE=true;drawIt(it);WC_RE=false}else drawIt(it)}}
+    for(const it of inR)if(it[0]>=kmin){const k=it[2]*131072+it[3];if(it[1]===0){again.add(k);drawIt(it)}else if(inWC(it)&&!again.has(k)){WC_RE=SH_RE=true;drawIt(it);WC_RE=SH_RE=false}else drawIt(it)}}
    ctx.restore();FLg.restore()}}
  else{ctx.fillStyle=UG!==null?'#0d1218':'#99d9ea';ctx.fillRect(-ox,-oy,W,H);/* sky, or underground the dark where you can't see */for(const it of items)drawIt(it)}
  ctx.globalAlpha=1;
  /* under a see-through roof or behind a see-through wall: rails, chests, furnaces, fires, beds and dropped things aren't veiled by it, so you see them clearly
     (rubbed out of the layer, not drawn on top of everything: what really stands in front of them still hides them) */
- if(FL_ON&&fadeKeys.size)for(const it of items){const ty=it[1];if((ty===12||ty===13||ty===8||ty===7||ty===5||ty===9||ty===10||ty===15)&&fadeKeys.has(it[2]+','+it[3])){const b=it.b===undefined?(it.b=itemBox(it)):it.b;if(b&&FL_BOX&&bxHit(b,FL_BOX)){WC_RE=true;flErase(()=>drawIt0(it));WC_RE=false}}}
- if(FL_ON){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=FADE_A;ctx.drawImage(FLc,0,0);ctx.restore()}/* the see-through layer, laid over the world in one go */
+ if(FL_ON&&fadeKeys.size)for(const it of items){const ty=it[1];if((ty===12||ty===13||ty===8||ty===7||ty===5||ty===9||ty===10||ty===15)&&fadeKeys.has(sqK(it[2],it[3]))){const b=it.b===undefined?(it.b=itemBox(it)):it.b;if(b&&FL_BOX&&bxHit(b,FL_BOX)){WC_RE=true;flErase(()=>drawIt0(it));WC_RE=false}}}
+ if(FL_ON){const q=FL_USED||(regs?cvBox(FL_BOX,ox,oy,60):[0,0,FLc.width,FLc.height]);FL_USED=q;if(q){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=FADE_A;ctx.drawImage(FLc,q[0],q[1],q[2],q[3],q[0],q[1],q[2],q[3]);ctx.restore()}}/* the see-through layer, laid over the world in one go */
  if(UG!==null){const sy=P.y-pz,py=sy-pl.h,bob=pl.moving?-Math.abs(Math.sin(pl.anim*Math.PI/2))*1.2:0,img=sprite(pl.dir==='left'?'right':pl.dir,pl.moving?CYCLE[Math.floor(pl.anim)%4]:0);
   ctx.globalAlpha=.5;ctx.save();ctx.translate(Math.round(P.x),Math.round(py+bob));if(pl.dir==='left')ctx.scale(-1,1);ctx.drawImage(img,-5,-14);drawTool();ctx.restore();ctx.globalAlpha=1}/* underground: you show through the wall in front */
  if(!fishBehind())drawFishing(P,pz);
@@ -1827,15 +1855,17 @@ function draw(){
  const ttl=!cur,aur=auroraAmt(ttl?.8:night,Math.min(.05,lastDt||.016));/* behind the title screen it's always a night with northern lights */
  cozyLight(ttl?.8:night,ttl?0:dusk,aur);drawAurora(aur);
  drawBlizzard(Math.min(.033,lastDt));drawWeatherFx();
- document.getElementById('clock').textContent=bliz>.5?'Blizzard':night>.5?'Night':dusk>.3?(dayT<.5?'Dusk':'Dawn'):'Day';/* the sun sets on the way to dayT .5 (midnight) */
+ {const tx=bliz>.5?'Blizzard':night>.5?'Night':dusk>.3?(dayT<.5?'Dusk':'Dawn'):'Day';if(tx!==clockTx)document.getElementById('clock').textContent=clockTx=tx}/* the sun sets on the way to dayT .5 (midnight) */
 }
 const snowShade=l=>{if(l<=0)return[255,255,255];const v=255-Math.min(l,10)*9;return[v,Math.min(255,v+4),Math.min(255,v+8)]};/* snow, darker on higher ground */
 let lastMini='';
 /* the colour of a square on the maps (water, stone, snow by height, wood, mervanum, trees) */
-function tileRGB(i,j,t){
-  const tm=t.l-1,mm=mats.get(i+','+j+','+tm);
-  let c=(t.g<=1&&mm!=='snow'&&mm!=='stone'&&mm!=='wood')||mm==='ice'?[153,217,234]:(t.l<=t.stone&&mm!=='snow'?[120,124,130]:snowShade(t.l));if(t.g>1&&mats.get(i+','+j+','+(t.l-1))==='wood'&&WOOD)c=WOOD.rgb;if(mm==='mv'||mm==='mvraw')c=mm==='mv'?[0,105,137]:[90,120,135];if(mm==='icestone')c=[148,210,212];/* Kenji's ice stone colour */if(t.o&&!broken.has(i+','+j))c=[16,120,45];
- return c}
+function tileRGB(i,j,t){if(t.rgb)return t.rgb;
+  const tm=t.l-1,mm=mats.get(t.k+','+tm);
+  let c=(t.g<=1&&mm!=='snow'&&mm!=='stone'&&mm!=='wood')||mm==='ice'?[153,217,234]:(t.l<=t.stone&&mm!=='snow'?[120,124,130]:snowShade(t.l));if(t.g>1&&mm==='wood'&&WOOD)c=WOOD.rgb;if(mm==='mv'||mm==='mvraw')c=mm==='mv'?[0,105,137]:[90,120,135];if(mm==='icestone')c=[148,210,212];/* Kenji's ice stone colour */if(t.o&&!broken.has(t.k))c=[16,120,45];
+ if(WOOD)t.rgb=c;return c}/* (remembered until something changes there) */
+/* something changed at a square: the minimap is only drawn again if it's on it */
+const miniEdit=(i,j)=>{if(Math.abs(i-pl.x)<27&&Math.abs(j-pl.y)<27)lastMini=''};
 /* ---------- the world map: click the minimap. North is up. Drag to look around, zoom in and out. The game waits while it's open (in servers the world keeps going) ---------- */
 let mapOpen=false;const WM_OFF=[11,16,22];/* off the edge of the one Earth */const WMW=300,WMH=200,WM_S=[.25,.5,1,2,4,8,16,32];
 const WM={cx:0,cy:0,z:2,row:0,key:'',keys:{},drag:null};
@@ -1844,10 +1874,10 @@ const wmc=document.getElementById('wmapc'),wmx=wmc.getContext('2d');wmc.width=WM
 const wmBase=document.createElement('canvas'),wbx=wmBase.getContext('2d'),wmPrev=document.createElement('canvas'),wpx=wmPrev.getContext('2d');
 wmBase.width=wmPrev.width=WMW;wmBase.height=wmPrev.height=WMH;let wmP=null,wmCur=null;
 /* a square's colour without making the whole square (fast): what you've seen or changed comes from the real square, the rest from the world's shape */
-function wmRGB(i,j){if(EARTH)i=earthWrap(i);const t=tiles.get(i+','+j);if(t)return tileRGB(i,j,t);if(TESTW)return[255,255,255];
+function wmRGB(i,j){if(EARTH)i=earthWrap(i);const t=TN.get(i*131072+j);if(t)return tileRGB(i,j,t);if(TESTW)return[255,255,255];
  const g2=GEN>=7?gen7(i,j):GEN>=2?gen2(i,j):null;if(!g2)return tileRGB(i,j,tile(i,j));
  if(g2[0]<2)return[153,217,234];return snowShade(g2[1])}
-function openMap(){if(!cur||dead||menuOpen)return;if(invOpen)closeInv();mapOpen=true;WM.cx=pl.x;WM.cy=pl.y;WM.z=EARTH?5:2;WM.key='';WM.keys={};wmP=null;wmCur=null;wbx.fillStyle='#0b1016';wbx.fillRect(0,0,WMW,WMH);document.getElementById('wmap').hidden=false;mineStop&&mineStop()}
+function openMap(){if(!cur||dead||menuOpen)return;WM.fresh=true;if(invOpen)closeInv();mapOpen=true;WM.cx=pl.x;WM.cy=pl.y;WM.z=EARTH?5:2;WM.key=WM.shown='';WM.keys={};wmP=null;wmCur=null;wbx.fillStyle='#0b1016';wbx.fillRect(0,0,WMW,WMH);document.getElementById('wmap').hidden=false;mineStop&&mineStop()}
 function closeMap(){mapOpen=false;document.getElementById('wmap').hidden=true;WM.drag=null}
 function wmZoom(d){WM.z=Math.max(0,Math.min(EARTH?WM_S.indexOf(8):WM_S.length-1,WM.z+d))}/* the Earth: zoomed out as far as the whole world, no further */
 function wmTick(dt){if(!mapOpen)return;const s=WM_S[WM.z],k=WM.keys,sp=160*s*dt;
@@ -1856,6 +1886,7 @@ function wmTick(dt){if(!mapOpen)return;const s=WM_S[WM.z],k=WM.keys,sp=160*s*dt;
  if(EARTH){/* east and west go round and round (like a globe); north and south stop at the poles */WM.cx=oneWorld?EARTH_E0+EARTH_C/2:earthWrap(WM.cx);WM.cy=Math.max((46-95)*EARTH_S,Math.min((46+95)*EARTH_S,WM.cy))}
  const key=Math.round(WM.cx/s)+','+Math.round(WM.cy/s)+','+WM.z+','+editVer;if(key!==WM.key){WM.key=key;WM.row=0;if(wmCur){wpx.clearRect(0,0,WMW,WMH);wpx.drawImage(wmBase,0,0);wmP=wmCur}}
  /* draw a few rows each frame, so the game never freezes while a big area is worked out */
+ {const mk=key+'|'+Math.round(pl.x*4)+','+Math.round(pl.y*4);if(WM.row>=WMH&&mk===WM.shown)return;WM.shown=WM.row>=WMH?mk:''}/* finished, and nothing moved */
  const d=wmImg.data,t0=performance.now(),x0=WM.cx-WMW/2*s,y0=WM.cy-WMH/2*s;
  while(WM.row<WMH&&performance.now()-t0<7){const y=WM.row++,j=Math.floor(y0+(y+.5)*s);
   for(let x=0;x<WMW;x++){const i=Math.floor(x0+(x+.5)*s),c=oneWorld&&(i<EARTH_E0||i>=EARTH_E1)?WM_OFF:wmRGB(i,j),o=(y*WMW+x)*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}}
@@ -1897,9 +1928,10 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('l
 const GAME_VERSION=(document.title.match(/Version ([\d.]+)/)||[])[1]||'0';
 const verNum=v=>v.split('.').reduce((a,b)=>a*1000+(+b||0),0);
 async function checkUpdate(){if(location.protocol==='file:')return;
- try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const html=await r.text(),m=html.match(/<title>[^<]*Version ([\d.]+)/);
+ try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok||!r.body)return;/* the version is in the first lines: stop there, instead of downloading the whole game every hour */
+  const rd=r.body.getReader(),td=new TextDecoder();let html='',m=null;while(!m&&html.length<20000){const {value,done}=await rd.read();if(done)break;html+=td.decode(value,{stream:true});m=html.match(/<title>[^<]*Version ([\d.]+)/)}rd.cancel().catch(()=>{});
   if(!m||verNum(m[1])<=verNum(GAME_VERSION))return;
-  toast('Updating Frostbound to version '+m[1]+'...');if(cur&&!TESTW)try{saveProgress()}catch(e){}
+  toast('Updating Frostbound to version '+m[1]+'...');if(cur&&!TESTW)try{saveNow()}catch(e){}
   setTimeout(()=>location.reload(),2500)}catch(e){}}
 setInterval(checkUpdate,60*60*1000);
 function drawMini(){const ci=Math.floor(pl.x),cj=Math.floor(pl.y),key=ci+','+cj;if(key===lastMini)return;lastMini=key;
@@ -2145,7 +2177,10 @@ function joinShow(f,msg,title){joinLoad={f:Math.max(0,Math.min(1,f))};const el=$
  const pieces=23,n=Math.round(joinLoad.f*pieces),x0=Math.round((166-(pieces*7+1))/2);
  for(let q=0;q<pieces;q++)c.drawImage(HOTIMG,q<n?13:13,q<n?29:25,8,3,x0+q*7,0,8,3)}
 function joinHide(){joinLoad=null;$('joinscr').classList.remove('on')}
-function drawHot(){hctx.setTransform(1,0,0,1,0,0);hctx.clearRect(0,0,166,32);hctx.imageSmoothingEnabled=false;if(!HOTIMG.complete)return;
+let hotK='',hotAt=0;/* what the hotbar showed last time: it's only drawn again when something on it changed (or twice a second, in case a picture just loaded) */
+function drawHot(){let k=sel+'|'+Math.ceil(th*10)+'|'+Math.ceil(hp*10)+'|'+(hotMouse?hotMouse.x+','+hotMouse.y:'')+'|'+(held_?held_.id+held_.n:'')+'|'+hcv.width;for(let q=0;q<HOTN;q++){const s=inv[HOT0+q];k+='|'+(ok(s)?s.id+','+s.n+','+(s.d??''):'')}
+ const now=performance.now();if(k===hotK&&now-hotAt<500)return;hotK=k;hotAt=now;
+ hctx.setTransform(1,0,0,1,0,0);hctx.clearRect(0,0,166,32);hctx.imageSmoothingEnabled=false;if(!HOTIMG.complete)return;
  bar(0,th,0,25);
  /* slots: flipped end, 7 middles, end */
  hctx.save();hctx.translate(20,5);hctx.scale(-1,1);hctx.drawImage(HOTIMG,20,0,20,22,0,0,20,22);hctx.restore();
@@ -2313,7 +2348,6 @@ function fbClearTo(p,tx,ty){const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy),n=Math
    const gz=groundAt(a,c,z);if(gz===null||gz===undefined||Math.abs(gz-z)>1||solid(a,c,gz)||solid(a,c,gz+1))return false}
   const gz=groundAt(i,j,z);z=gz;li=i;lj=j}
  return true}
-const fbClear=p=>fbClearTo(p,pl.x,pl.y);
 /* A* over the squares around it: steps up or down of 1 block are fine, objects and squares near a fire are not */
 function fbPathTo(p,ti,tj,tz){const si=Math.floor(p.x),sj=Math.floor(p.y);if(si===ti&&sj===tj)return [];
  const ok2=(i,j)=>penOk(i,j)&&!furnAt(i,j)&&!chestAt(i,j)&&!bedAt(i,j)&&!fireNear(i+.5,j+.5,2.5);
@@ -2326,7 +2360,7 @@ function fbPathTo(p,ti,tj,tz){const si=Math.floor(p.x),sj=Math.floor(p.y);if(si=
    if(!isP&&(solid(a,c,gz)||solid(a,c,gz+1)))continue;const ng=g+1+(gz!==z?.4:0);if(gs.has(k)&&gs.get(k)<=ng)continue;gs.set(k,ng);came.set(k,i+','+j);
    open.push([ng+Math.abs(ti-a)+Math.abs(tj-c),ng,a,c,gz])}}
  if(!best)return null;const out=[];let k=best;while(k&&k!==si+','+sj){out.push(k.split(',').map(Number));k=came.get(k)}return out.reverse()}
-const fbPath=p=>fbPathTo(p,Math.floor(pl.x),Math.floor(pl.y),pl.z);
+
 function fbBite(p){if(TEST())return;if(sleeping)leaveBed();sfx('hurt');hurtFlash=.35;
  if(CREATIVE)toast('A frostbite bit you (creative: no damage)');else{th=Math.max(0,th-1.5);hp-=.5;toast('A frostbite bit you')}
  const dx=pl.x-p.x,dy=pl.y-p.y,d=Math.hypot(dx,dy)||1,kx=dx/d*.45,ky=dy/d*.45;if(!blocked(pl.x+kx,pl.y+ky)){pl.x+=kx;pl.y+=ky}
@@ -2447,7 +2481,7 @@ function furnFaces(g,X,Yt,fr,dir=1){const T=FURN.top,dn=fr?'d2':'d1';if(!T||!FUR
  g.save();g.transform(.5,-.25,0,FH/32,X,Yt+16-FH);g.drawImage(S,0,0);g.restore();/* right side: the down-right side */
  g.save();g.transform(.5,.25,-.5,.25,X,Yt-FH);g.drawImage(T,0,0);g.restore();return true}
 function drawFurnace(i,j,X,Y){const L=furnLayer(i,j),Yt=Y-L*K,a0=ctx.globalAlpha;if(unseen(i,j,L))return;
- ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X,Yt+9,17,7,0,0,7);ctx.fill();furnFaces(ctx,X,Yt,Math.floor(time*10/3+i*3+j)%2,furnDir.has(i+','+j)?furnDir.get(i+','+j):1);ctx.globalAlpha=a0}
+ if(!SH_RE){ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(X,Yt+9,17,7,0,0,7);ctx.fill()}furnFaces(ctx,X,Yt,(((tile(i,j).au??animStep(i,j))>>1)+i*3+j)%2,furnDir.has(i+','+j)?furnDir.get(i+','+j):1);ctx.globalAlpha=a0}
 function furnIcon(){if(BICON.furnace)return BICON.furnace;if(!FURN.d1)return null;const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(FURN.d1,0,0,16,16);return BICON.furnace=c}/* the door, half size to fit a slot *//* the furnace's door, flat and full size */
 function furnaceAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=null;
  for(let j=cj-9;j<=cj+8;j++)for(let i=ci-9;i<=ci+8;i++){if(!furnaces.has(i+','+j)||ghost(furnLayer(i,j)))continue;const X=(i-j)*16,Yt=(i+j)*8-furnLayer(i,j)*K;
@@ -2517,7 +2551,7 @@ function sleepTick(dt){if(!sleeping)return;const S=sleeping;S.t+=dt;
   sleepScr(true,'Sleeping... '+asleep+' of '+tot+' players in bed (move to get up)');
   if(!isNightPhase(dayT))morning(S);else if(n&&asleep>=tot&&!n.skipBusy)netSkipNight(n)}
  if(S.ph==='day'&&S.t>=1.4){sleepScr(false);wakeUp(true)}}
-function sleepDark(){return 0}
+
 function leaveBed(){if(sleeping&&sleeping.ph!=='day'){sleepScr(false);wakeUp(false)}}
 /* where you come back after dying: next to your bed if you have one */
 function bedSpawn(){if(!cur||!cur.bed)return false;const [i,j]=cur.bed,b=beds.get(i+','+j);if(!b){cur.bed=null;return false}
@@ -2527,10 +2561,12 @@ function bedSpawn(){if(!cur||!cur.bed)return false;const [i,j]=cur.bed,b=beds.ge
 /* ---------- dropping things ---------- */
 const DROPIC=new Map();
 function dropIcon(id){let c=DROPIC.get(id);if(!c){c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.imageSmoothingEnabled=false;icon(id,0,0,g);DROPIC.set(id,c)}return c}
-function drawDrops(i,j,X,Y,only){const a=drops.get(i+','+j);if(!a)return;let q=0;
- for(const d of a){if(unseen(i,j,d.L)||(only!==undefined&&d.L!==only))continue;const Yt=Y-d.L*K,bob=Math.sin(time*3+i*1.7+j*2.3+q)*1.2,ox=(q%2?4:-4)*(a.length>1?1:0),oy=q>1?-3:0;
-  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(X+ox,Yt+8+oy,4,2,0,0,7);ctx.fill();
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(dropIcon(d.id),Math.round(X+ox-5),Math.round(Yt+bob-2+oy),10,10);q++}}
+const DROPS=new Map();/* the same, already at the size it lies on the ground (shrunk once, so it's the same pixels everywhere) */
+function dropSmall(id){const k=id+RS;let c=DROPS.get(k);if(!c){c=document.createElement('canvas');c.width=c.height=10*RS;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(dropIcon(id),0,0,10*RS,10*RS);DROPS.set(k,c)}return c}
+function drawDrops(i,j,X,Y,only){const a=drops.get(i+','+j);if(!a)return;const n=tile(i,j).ad??animStep(i,j);let q=0;
+ for(const d of a){if(unseen(i,j,d.L)||(only!==undefined&&d.L!==only))continue;const Yt=Y-d.L*K,bob=dropBob(i,j,q,n),ox=(q%2?4:-4)*(a.length>1?1:0),oy=q>1?-3:0;
+  if(!SH_RE){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(X+ox,Yt+8+oy,4,2,0,0,7);ctx.fill()}
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(dropSmall(d.id),Math.round(X+ox-5),Math.round(Yt+bob-2+oy),10,10);q++}}
 /* drop from your hotbar: 1 at a time, or the whole stack (Ctrl). Lands on the square in front of you */
 function dropHeld(all){if(!cur||TEST())return;const s=inv[HOT0+sel];if(!ok(s)){toast('Nothing in your hand to drop');return}
  const n=all?s.n:1;dropThing(s.id,n);if(!CREATIVE){s.n-=n;if(s.n<=0)inv[HOT0+sel]=null}saveProgress()}
@@ -2559,7 +2595,7 @@ function chestAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best
 /* ---------- rails: Kenji's thin rails, laid flat on top of a block. Right click the ground with rails picked to lay one
    (it runs away from you: along X or along Y). Left click it to pick it back up. They don't do anything yet ---------- */
 /* a block over something that hides it: solid, not cut away underground, and not see-through right now (the part of a roof over you goes see-through) */
-const coverAt=(i,j,z)=>solid(i,j,z)&&!ghost(z)&&!(FCUT!==null&&z>=FCUT&&fadeKeys.has(i+','+j));
+const coverAt=(i,j,z)=>solid(i,j,z)&&!ghost(z)&&!(FCUT!==null&&z>=FCUT&&fadeKeys.has(sqK(i,j)));
 const buried=(i,j,L)=>{const t=tile(i,j);for(let z=L;z<t.l;z++)if(coverAt(i,j,z))return true;return false};/* is layer L of this column covered by blocks you can see (a tunnel seen from above)? */
 /* something at layer L of a square that you can't see: above the underground cut, or under blocks you can see (in a tunnel or a dug-out base, seen from the surface) */
 const unseen=(i,j,L)=>{if(ghost(L))return true;const t=tile(i,j),top=Math.min(t.l,t.base);for(let z=L;z<top;z++)if(solid(i,j,z)&&!ghost(z))return true;/* in the ground (a tunnel or cave): hidden */
@@ -2897,7 +2933,6 @@ function pickChest(f){if(TEST())return;if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>
    even when you walk away (raw mervanum -> mervanum ingot, iron ore -> iron ingot, clay -> brick).
    It cooks food the same way: raw meat -> cooked meat, any fish -> cooked fish (rotten fish can't be cooked).
    Fuel: coal lasts 40 s (8 things), wood 7.5 s, planks 5 s ---------- */
-const COOKS=['meat','fish_g_s','fish_s','fish_y_s','fish_o_s','rawshrimp','rottenfish'];/* (fish need their scales scraped off first: cooked with scales on, a fish goes rotten) *//* the cooking menu in the furnace: click one to put it in to cook */
 const SMELT={mvchunk:'ingot',ironraw:'ironingot',ironore:'ironingot',clay:'brick',meat:'cookedmeat',rawshrimp:'cookedshrimp',rottenfish:'cookedfish',fish:'rottenfish',fish_g:'rottenfish',fish_y:'rottenfish',fish_o:'rottenfish',fish_s:'cookedfish',fish_g_s:'cookedfish',fish_y_s:'cookedfish',fish_o_s:'cookedfish'},FUEL={coal:40,wood:7.5,planks:5},SMELT_T=5;
 const okS=x=>x&&ITEMS[x.id]&&x.n>0?{id:x.id,n:Math.min(STACK,x.n|0)}:null;
 function furnClean(f){const s=Array.isArray(f.s)?f.s:[];return{s:[okS(s[0]),okS(s[1]),okS(s[2])],prog:+f.prog||0,burn:+f.burn||0,t0:+f.t0||Date.now()}}
@@ -3049,17 +3084,18 @@ function auroraNight(){if(!cur)return true;const key=(weatherKey()||('w:'+(cur.i
 function auroraAmt(night,dt){const want=(!cur?1:auroraNight()?Math.max(0,(night-.35)/.65):0)*(1-Math.min(1,bliz*1.5))*(1-Math.min(1,fogA*1.2))*(UG!==null?0:1);
  aurA+=(want-aurA)*Math.min(1,dt*.6);if(aurA<.003)aurA=0;return aurA}
 
-
 const COZY={day:[255,244,228],dusk:[255,200,172],night:[104,88,148],fire:[235,128,18],me:[105,66,22],fireR:96,meR:66,edge:[220,200,186]};
 /* drawn at a quarter of the game's size (light is soft, so it looks the same) and stretched smoothly over the picture: about
    1/16 of the work. The vignette is made once per screen size and reused */
 const LQ=4,VIG=document.createElement('canvas'),vx=VIG.getContext('2d');
+let GLOW=null;/* the glow round a fire, kept as a picture (made again when it gets darker or lighter) */
+function glowPic(a){if(GLOW&&GLOW.a===a&&GLOW.rs===RS)return GLOW.c;const r=44*RS,c=document.createElement('canvas');c.width=c.height=r*2;const x=c.getContext('2d'),g=x.createRadialGradient(r,r,0,r,r,r);g.addColorStop(0,`rgba(255,140,40,${a})`);g.addColorStop(1,'rgba(255,140,40,0)');x.fillStyle=g;x.fillRect(0,0,r*2,r*2);GLOW={a,rs:RS,c};return c}
 function cozyLight(night,dusk,aur=0){
  if(LITE){/* simple lighting: one tint over the picture and the glow at each fire, nothing stacked on top of the game */
   if(LC.style.display!=='none')LC.style.display='none';
   const mix=(a,b,t)=>a.map((v,k)=>Math.round(v+(b[k]-v)*t)),amb=mix(mix(COZY.day,COZY.night,night),COZY.dusk,dusk*(1-night)),dark=Math.max(night,dusk*.35);
   ctx.save();if(night>.03||dusk>.03){ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgb(${amb})`;ctx.fillRect(0,0,W,H)}
-  ctx.globalCompositeOperation='lighter';for(const [fx,fy] of fireLights){const r=44;if(fx+r<0||fy+r<0||fx-r>W||fy-r>H)continue;const g=ctx.createRadialGradient(fx,fy,0,fx,fy,r);g.addColorStop(0,`rgba(255,140,40,${(.07+dark*.2).toFixed(3)})`);g.addColorStop(1,'rgba(255,140,40,0)');ctx.fillStyle=g;ctx.fillRect(fx-r,fy-r,r*2,r*2)}
+  ctx.globalCompositeOperation='lighter';for(const [fx,fy] of fireLights){const r=44;if(fx+r<0||fy+r<0||fx-r>W||fy-r>H)continue;ctx.drawImage(glowPic((.07+dark*.2).toFixed(2)),fx-r,fy-r,r*2,r*2)}
   ctx.restore();return}
  if(LC.style.display)LC.style.display='';
  const w=Math.ceil(W/LQ),h=Math.ceil(H/LQ),cx=w/2,cy=h/2,q=1/LQ;if(LC.width!==w||LC.height!==h){LC.width=w;LC.height=h}
@@ -3088,9 +3124,12 @@ function cozyLight(night,dusk,aur=0){
 
 /* Kenji's new campfire: 5 frames (19x26, from his fire.gif), 150 ms each, drawn full size */
 const FIRE2=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABEklEQVR42u2TMQ4BQRSG/1kbWYVSIXROoZGNRk32FC4hTqCQOMVYN9hMNE6hkBAHUNiINQqezIwdS2JU/mrem/+9+fL2LfDXp2JFhl2pLdW4ka2sNd5PyEwiU3mEbslMomB81O7TUcVK6IasiMhUHuFXyXwzYRKVmgctzrZVzacSuiWzEZl5InS2Zw+yy/CszSAYv54Z+agOU1d7Fg0iCQCTxgbezNdfBbBY19Fv7W+zud/PezUsgzIAgMecMWoUdkOIRKCTnl6+TsXkWwZlUK1PjUyzTeQViSj+mmQOu2Hu2daYx/z2O4lEQCTCWpBHoYrHnAGAx2POKPhURPS0Z/ekVI0qqVIoVZq3FQ0iSSvzjq7693zVWBnmmgAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABLUlEQVR42u1TPWrDMBh9Uv6mbIFChsy9QqGDCT2B0dBD+AgZc4P4EKUIH8FoMBh6gs6FFDp3SoqjDvIXFEeyYnAgQ94kye89Pd4nA3d0BQsRvtmTtvdzXXo1vM9kt2vGQh0BwHj9BwDYr0ZnBnaH10nWTERpfGimnOuS9Zps6OvndEoVAOCAQWuPPDzuyrnu/DRc4jZD3sUo9O3YGU+qkw7Ga7eQeiMe6bDp+Z0dkyXbBQAgTb5wSAfYr0b1rea+t88HvD7+mHSpSff+MkOxndQOH+bRiljoaBlB5QrPv7vW24upEROvmE5A2iEZNck+EFflKjxNIkfLyLn2GctMmt9J5QoqV16BK4UNmUkGAFxmktGmKyjR2TTrQ20T7aSWUNtpLoaIhRax0Jfy/wE3NXiw1WXSFQAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABNklEQVR42sWTP07DMBTGv+dEVRg6MlSBiTMwZKmiLsxEOQUSZ0CcgAGJU5hwg8jq0qFn6FCVigMwNEIEM8BDbrDzp0rbb7Kfvvf883s2cGitvUivvUg3+USbQrb1TsWOds1eRW16ZVNYzqixWNfrmEX9OmNwv7HGi7sTa9zflaiaF5YzEi4iF1Udsejz+ZCJajvRO3vf2pevQ2cPe/0BzmlWiapxG6HYyw9Y3V5qABBP/tbEXD3jPn3dfAIAzh/ntB+yNEk1ADyEyz86PhUAXhYjXF+8waR/vjrFNBgAAGQmibhQPImhcoVx8VF7OiezbxoMwLk+F6qaXWKvylXzNNkcT2Lr2lVYZvJnACpXULlyJtgoTMlMEgAImUniTVcx0b8f8BvUptEkNRK1SdNaaZJqfjJt9A20yo0R/QTZAAAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABOUlEQVR42s2TMU7DMBSG/+dEURgYGVCrTr0CQxYUVRwARTkEE0fowAE6dOohTMQJIqtLB67AAqLiAAxEEZUZ6ENuaidulUr8k/303u/P79mAh9ZRotdRorvyhI+RbX2UWe/yveb/Ffk03qZBvaJOs0N7Y5qGbYnx9Msarx7OrPHwWKJm3aBekXARuajaiEWfb5FMVNuJwfBzZ795P3f2sNfv5Jxmk6gZtxGKk/yAt/srDQDBItyZmKtn3KfN3TcAYDR/ptOQ5VmuAWA2fP2j41MB4OnlErfjD5j0jzcXWMYRAEAWkoiN0kkKVSpcV3Xr6VzMecs4AteGbNRMdolzVam6p8nJ6SS1rl3GspC/A1ClgiqVs8BGYUoWkgBAyEISbw4VE+39gG1Qm4kmqVGoTRpv5Vmu+cn46AcNk40jp4NAqQAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAaCAYAAABVX2cEAAABVklEQVR42s2VvUoDQRSFvx03BB8gXSSClbUpAjbL9gEJ+wqpfYW0lta+wrAI9ss0gm+QSlBYsLCxWxYjYxFvmGxmfyIqnmr2zj3nnrl3hoW/Rj6a2Hw0sW15qouQb723WJU8mJeNgmGb0GBeeveGzw/BXs58Qr5Yo1iXZvtyVJfj9aZLetPljruqoOrap7rjuoLqO0J1gqqtue7x3LWP0zhNH9kXE3eqbjJ1pKY99ZNv+P+Kbd7X4+W5BejffmxNqdqf97tTAF5v+gCUFwcAnFzfB7/jLJklFuDq6GXjTqoCFHnJ4XDtRvbfxisW9hgAneogFKEojjCZochLirFcntVW5SIv1+QzWARPm3gURwA2FCGBVKqD5C4y0z5NSY7iyLv25ZrMoFO9HoDJDCYztQTjceFCpzoAUDrVgXzsC3G08w/4Clo30XXqEK3rpjOSWWLlynTBJ47bqSF+vXjBAAAAAElFTkSuQmCC"].map(src=>{const im=new Image();im.src=src;return im});
-function drawFire(i,j,X,Y){const Yt=Y-fireLayer(i,j)*K,f=((Math.floor(time*1000/150+i*7+j*3)%5)+5)%5,im=FIRE2[f];if(!im.complete)return;
+/* fires, furnaces and dropped things stand still but move in place: 6 or 7 small steps a second. Each has its own moment to step (animPh), and its square remembers
+   the step it's on (af, au, ad), so its saved picture and the one drawn round you are always the same */
+let animPh=(i,j)=>((i*5+j*11)&7)/8;const animStep=(i,j)=>Math.floor(time*1000/150+animPh(i,j)),dropBob=(i,j,q,n)=>Math.round(Math.sin(n*.45+i*1.7+j*2.3+q)*1.2);
+let SH_RE=false;/* drawn again on top of itself: its see-through shadow is already there */
+function drawFire(i,j,X,Y){const Yt=Y-fireLayer(i,j)*K,f=(((tile(i,j).af??animStep(i,j))+i*7+j*3)%5+5)%5,im=FIRE2[f];if(!im.complete)return;
  const a0=ctx.globalAlpha;if(unseen(i,j,fireLayer(i,j)))return;ctx.drawImage(im,X-9,Yt+12-26);ctx.globalAlpha=a0}
-/* cook the raw food in your hand on a campfire, one at a time */
 /* ---------- campfire cooking: right click a campfire with raw food to put it on (up to 3 at once). It cooks by itself
    (you see it on the fire, with a little bar), then turns into the cooked food. Right click the fire to take it off.
    Putting the fire out gives you back what's on it ---------- */
@@ -3102,11 +3141,7 @@ function fireCookAdd(f,id){if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast
  if(id){if(!count(id)){toast('You have no '+ITEMS[id].toLowerCase());return}take(id,1)}/* from the campfire menu in your bag */
  a.push({id:s.id,t:Date.now()});fireFood.set(k,a);if(!id&&--s.n<=0)inv[HOT0+sel]=null;sfx('place');
  toast(SMELT[s.id]==='rottenfish'?'The scales are still on! It will go rotten (scrape fish with a knife first)':'Put the '+ITEMS[s.id].toLowerCase()+' on the fire. It will be ready in '+COOK_T+' seconds');if(invOpen)drawInv();saveProgress()}
-function fireCookTake(f){if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return true}
- const k=f[0]+','+f[1],a=fireFood.get(k);if(!a||!a.length)return false;
- const done=a.filter(cookDone);if(!done.length){const left=Math.ceil(Math.min(...a.map(x=>COOK_T-(Date.now()-x.t)/1000)));toast('Still cooking: '+left+' more second'+(left===1?'':'s'));return true}
- for(const x of done)give(SMELT[x.id],1);const rest=a.filter(x=>!cookDone(x));if(rest.length)fireFood.set(k,rest);else fireFood.delete(k);
- sfx('craft');toast('Took '+done.length+' cooked '+(done.length>1?'things':ITEMS[SMELT[done[0].id]].toLowerCase().replace('cooked ',''))+' off the fire');if(invOpen)drawInv();saveProgress();return true}
+
 function fireCookOff(k){const a=fireFood.get(k);if(!a)return;fireFood.delete(k);for(const x of a)give(cookDone(x)?SMELT[x.id]:x.id,1)}/* the fire went out: you get the food back (cooked if it was done) */
 let cookSeen=new Set();/* food you've been told is ready */
 let fireMenuT=0;function fireMenuTick(){if(invOpen&&storeFire&&fireFood.has(storeFire)&&performance.now()-fireMenuT>250){fireMenuT=performance.now();drawInv()}}/* the bars in the campfire menu move */
@@ -3121,11 +3156,7 @@ function drawFireFood(i,j,X,Yt){const a=fireFood.get(i+','+j);if(!a||!a.length)r
  if(wait.length){const pr=Math.min(1,Math.max(0,...wait.map(y=>(Date.now()-y.t)/(COOK_T*1000)))),bx=Math.round(X)-7,bY=Yt-20;ctx.fillStyle='#0b1016';ctx.fillRect(bx,bY,14,4);ctx.fillStyle='#ffcf3f';ctx.fillRect(bx+1,bY+1,Math.round(12*pr),2)}
  else if(Math.floor(Date.now()/400)%2){ctx.fillStyle='#0b1016';ctx.fillRect(Math.round(X)-2,Yt-24,5,9);ctx.fillStyle='#7dff8a';ctx.fillRect(Math.round(X)-1,Yt-23,3,5);ctx.fillRect(Math.round(X)-1,Yt-17,3,1)}/* a blinking ! : it's ready */
  if(ctx.globalCompositeOperation==='source-over'&&Math.random()<(d?.02:.06)&&!behindAt(i,j,fireLayer(i,j),X,by-im.height))parts.push({x:X+(Math.random()-.5)*8,y:by-im.height,vx:(Math.random()-.5)*6,vy:-14-Math.random()*10,life:.7,c:Math.random()<.5?'#9aa3ad':'#d8dde2'})}/* steam */
-function cookOnFire(f){if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>REACH){toast('Too far away');return}
- const s=inv[HOT0+sel];if(!ok(s)||!SMELT[s.id])return;const out=SMELT[s.id],what=ITEMS[s.id].toLowerCase();
- if(--s.n<=0)inv[HOT0+sel]=null;give(out,1);sfx('craft');
- const P=scr(f[0]+.5,f[1]+.5),y=P.y-fireLayer(f[0],f[1])*K-6;for(let n=0;n<8;n++)parts.push({x:P.x+(Math.random()-.5)*8,y,vx:(Math.random()-.5)*20,vy:-25-Math.random()*25,life:.6,c:n%2?'#9aa3ad':'#d8dde2'});/* a puff of steam */
- toast('Cooked the '+what+' on the campfire');if(invOpen)drawInv();saveProgress()}
+
 function fireAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=null;
  for(let j=cj-8;j<=cj+8;j++)for(let i=ci-8;i<=ci+8;i++){if(!fires.has(i+','+j))continue;const X=(i-j)*16,Yt=(i+j)*8-fireLayer(i,j)*K;
   if(!ghost(fireLayer(i,j))&&lx>=X-9&&lx<=X+10&&ly>=Yt-14&&ly<=Yt+12&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best&&!behindAt(best[0],best[1],fireLayer(best[0],best[1]),lx,ly)?best:null}
@@ -3177,8 +3208,7 @@ function drawWeatherFx(){const cx=W/2,cy=H/2+10-pl.h;
  if(fogA>.02){const g=ctx.createRadialGradient(cx,cy,18,cx,cy,Math.max(W,H)*.55);g.addColorStop(0,'rgba(226,234,238,'+(fogA*.15).toFixed(3)+')');g.addColorStop(.35,'rgba(226,234,238,'+(fogA*.6).toFixed(3)+')');g.addColorStop(1,'rgba(226,234,238,'+(fogA*.95).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
  if(coldA>.02){const ic=(SPR&&SPR.iceRGB)||[153,217,234],c=ic.join(','),g=ctx.createRadialGradient(cx,cy,Math.min(W,H)*.22,cx,cy,Math.max(W,H)*.62);/* the frost is the colour of Kenji's ice */
   g.addColorStop(0,'rgba('+c+',0)');g.addColorStop(.5,'rgba('+c+','+(coldA*.4).toFixed(3)+')');g.addColorStop(1,'rgba(255,255,255,'+(coldA*.9).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}}
-/* wind in world units per second (blows sideways across the screen, a little downward) */
-function windWorld(){const sx=windDir*24*bliz,sy=8*bliz;/* about a third of walking speed: you can still walk against it */return{x:(sx/16+sy/8)/2,y:(sy/8-sx/16)/2}}
+
 function drawBlizzard(dt){const amt=Math.max(bliz,lsA*.3);if(amt<.02){flakes.length=0;return}
  const want=Math.floor(W*H/260*amt);while(flakes.length<want)flakes.push({x:Math.random()*W,y:Math.random()*H,s:.6+Math.random()*.8,l:2+Math.floor(Math.random()*4)});
  if(flakes.length>want)flakes.length=want;
@@ -3188,7 +3218,10 @@ function drawBlizzard(dt){const amt=Math.max(bliz,lsA*.3);if(amt<.02){flakes.len
  const xs=windDir*(25+235*bliz),ys=35+55*bliz;/* light snow drifts down slowly; a blizzard blows sideways */
  for(const f of flakes){f.x+=xs*f.s*dt;f.y+=ys*f.s*dt;
   if(f.x<-6)f.x+=W+12;else if(f.x>W+6)f.x-=W+12;if(f.y>H+4){f.y-=H+8;f.x=Math.random()*W}
-  ctx.globalAlpha=.55+.45*f.s/1.4;ctx.fillStyle='rgba(60,80,95,.18)';ctx.fillRect(Math.round(f.x),Math.round(f.y)+1,f.l,1);ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(f.x),Math.round(f.y),f.l,1)}/* a faint shadow so the flakes show against the snow */
+}
+ /* a faint shadow so the flakes show against the snow. In 4 groups of the same brightness: far fewer colour changes than one by one */
+ const G=[[],[],[],[]];for(const f of flakes)G[Math.min(3,Math.floor((f.s-.6)*5))].push(f);
+ G.forEach((g,q)=>{ctx.globalAlpha=.775+.064*q;ctx.fillStyle='rgba(60,80,95,.18)';for(const f of g)ctx.fillRect(Math.round(f.x),Math.round(f.y)+1,f.l,1);ctx.fillStyle='#ffffff';for(const f of g)ctx.fillRect(Math.round(f.x),Math.round(f.y),f.l,1)});
  ctx.globalAlpha=1}
 /* ---------- ice fishing: dig a hole in frozen water, then right click it with an empty hand to cast.
    Wait for a bite, then right click again quickly to pull the fish out ---------- */
@@ -3266,20 +3299,28 @@ const randSeed=()=>String(1+Math.floor(Math.random()*999999999));/* seeds are nu
 let acctToken=store.get('frostbound:token')||'',user=acctToken?cleanName(store.get('frostbound:user')||''):store.get('frostbound:guest')==='1'?'Guest':'',data={worlds:[],last:null},cur=null;/* you play as your account */
 const ukey=n=>'frostbound:worlds:'+n.toLowerCase();
 function loadData(){data={worlds:[],last:null};if(!user)return;try{const d=JSON.parse(store.get(ukey(user))||'null');if(d&&Array.isArray(d.worlds))data=d}catch(e){}}
-const saveData=()=>{if(user)store.set(ukey(user),JSON.stringify(data));cloudSoon()};
+/* the text your worlds are saved as. Worlds you're not in don't change, so theirs is kept, and so is the big part of the one you're in (every
+   placed and dug block) until you change the ground: it all used to be written out again for every block you placed */
+let WTXT=new WeakMap(),BIGT={w:null,v:-1,s:''};const BIGK=['broken','dug','cuts','mats','fills'];
+function dataText(){const one=w=>{if(w!==cur||w.srv){if(w===cur)WTXT.delete(w);let t=w===cur?null:WTXT.get(w);if(!t){t=JSON.stringify(w);if(w!==cur&&w)WTXT.set(w,t)}return t}
+  WTXT.delete(w);if(BIGT.w!==w||BIGT.v!==editVer)BIGT={w,v:editVer,s:BIGK.map(k=>JSON.stringify(k)+':'+JSON.stringify(w[k]||[])).join(',')};
+  const o={...w};for(const k of BIGK)delete o[k];return JSON.stringify(o).slice(0,-1)+','+BIGT.s+'}'};
+ const rest={...data};delete rest.worlds;const r=JSON.stringify(rest).slice(1);return '{"worlds":['+data.worlds.map(one).join(',')+']'+(r==='}'?'':',')+r}
+const saveData=()=>{WTXT=new WeakMap();BIGT.w=null;if(user)store.set(ukey(user),JSON.stringify(data));cloudWant=true;cloudSoon()};
 /* ---------- your worlds online: with an account, every world (and your stuff in servers) is saved to your account too,
    so you can log in on your phone (or any computer) and keep playing. The newest copy wins ---------- */
 let cloudT=null,cloudLast=0,cloudBusy=false;
 function cloudMsg(t){const el=document.getElementById('cloudmsg');if(el)el.textContent=t}
-function cloudSoon(){if(!acctToken)return;clearTimeout(cloudT);cloudT=setTimeout(cloudPush,Math.max(3000,15000-(Date.now()-cloudLast)))}
+let cloudWant=false;/* something really changed (not just where you stand): sent within half a minute; else every 2 minutes. (It sent your whole world every 15 seconds, all the time) */
+function cloudSoon(){if(!acctToken)return;clearTimeout(cloudT);cloudT=setTimeout(cloudPush,Math.max(3000,(cloudWant?30000:120000)-(Date.now()-cloudLast)))}
 function cloudCopy(w){const o=JSON.parse(JSON.stringify(w));delete o.cupd;return o}
-async function cloudPush(){if(!acctToken||cloudBusy)return;cloudBusy=true;cloudLast=Date.now();const t=acctToken;
+async function cloudPush(){if(!acctToken||cloudBusy)return;cloudBusy=true;cloudWant=false;WTXT=new WeakMap();cloudLast=Date.now();const t=acctToken;
  try{const c=await sbc();
   for(const w of data.worlds.slice()){const u=w.upd||w.created||1;if((w.cupd||0)>=u)continue;
    const {error}=await c.rpc('fb_cloud_put',{p_token:t,p_wid:String(w.id),p_name:w.name||'',p_data:cloudCopy(w),p_upd:u});if(t!==acctToken)break;
    if(error){cloudMsg('Could not save '+(w.name||'a world')+' online: '+error.message);continue}w.cupd=u}
   for(const [id,u] of Object.entries(data.gone||{})){const {error}=await c.rpc('fb_cloud_del',{p_token:t,p_wid:id,p_upd:u});if(!error)delete data.gone[id]}
-  if(t===acctToken&&user)store.set(ukey(user),JSON.stringify(data))}
+  WTXT=new WeakMap();if(t===acctToken&&user)store.set(ukey(user),JSON.stringify(data))}
  catch(e){/* offline: try again later */clearTimeout(cloudT);cloudT=setTimeout(cloudPush,30000)}
  cloudBusy=false}
 async function cloudPull(){if(!acctToken)return;const t=acctToken,me=user;cloudMsg('Checking your account for worlds...');
@@ -3290,19 +3331,25 @@ async function cloudPull(){if(!acctToken)return;const t=acctToken,me=user;cloudM
    if(local===cur&&cur)continue;/* never swap out the world you're playing right now */
    if(!local||r.upd>lu){const {data:w,error:e2}=await c.rpc('fb_cloud_get',{p_token:t,p_wid:r.wid});if(e2||!w||t!==acctToken)continue;
     w.cupd=r.upd;w.upd=r.upd;if(local)Object.keys(local).forEach(k=>delete local[k]),Object.assign(local,w);else data.worlds.push(w);got++}}
-  store.set(ukey(user),JSON.stringify(data));
+  WTXT=new WeakMap();store.set(ukey(user),JSON.stringify(data));
   cloudMsg('Your worlds are saved to your account, so you can play them on your phone or any computer.'+(got?' Loaded '+got+' from your account.':''));
   if(menuOpen)renderMenu();cloudPush()}
  catch(e){cloudMsg('Could not reach your account right now; your worlds are still saved on this device.')}}
-addEventListener('visibilitychange',()=>{if(document.hidden&&acctToken){saveProgress();clearTimeout(cloudT);cloudPush()}});
-function saveProgress(){if(!cur)return;cur.upd=Date.now();cur.x=pl.x;cur.y=pl.y;cur.z=pl.z;cur.dayT=dayT;
- if(!cur.srv){cur.broken=[...broken];cur.dug=[...dug];cur.cuts=[...cuts];cur.fires=[...fires];cur.fireFood=[...fireFood];cur.fireL=[...fireL];cur.furnL=[...furnL];cur.chests=[...chests];cur.rails=[...rails];cur.wheels=[...wheels];cur.carts=cartsOut();cur.furnInv=[...furnInv];cur.drops=[...drops];cur.beds=[...beds];cur.furn=[...furnaces];cur.furnD=[...furnDir];cur.mats=[...mats];cur.fills=[...fills]}cur.inv=inv;cur.hp=hp;cur.th=th;saveData()}
+addEventListener('visibilitychange',()=>{if(document.hidden&&acctToken){saveNow();clearTimeout(cloudT);cloudPush()}});
+/* saving. Things that change (a block, your bag) ask for a save; it's written 1.5 seconds later at most, all changes at once, so building fast doesn't stutter
+   (a very big world waits a bit longer). With nothing changed, where you are is saved every 20 seconds. Leaving, closing or hiding the game saves right away */
+let saveWant=false,saveAt=0,saveCost=0;
+function saveProgress(){if(cur)saveWant=true}
+function saveTick(){if(!cur||joinLoad)return;/* (not while a server's world is still loading) */const d=performance.now()-saveAt;if(d>(saveWant?Math.max(1500,Math.min(10000,saveCost*150)):20000))saveNow()}
+function saveNow(){if(!cur)return;const t0=performance.now(),real=saveWant;saveWant=false;cur.upd=Date.now();cur.x=pl.x;cur.y=pl.y;cur.z=pl.z;cur.dayT=dayT;
+ if(!cur.srv){if(BIGT.w!==cur||BIGT.v!==editVer){cur.broken=[...broken];cur.dug=[...dug];cur.cuts=[...cuts];cur.mats=[...mats];cur.fills=[...fills]}cur.fires=[...fires];cur.fireFood=[...fireFood];cur.fireL=[...fireL];cur.furnL=[...furnL];cur.chests=[...chests];cur.rails=[...rails];cur.wheels=[...wheels];cur.carts=cartsOut();cur.furnInv=[...furnInv];cur.drops=[...drops];cur.beds=[...beds];cur.furn=[...furnaces];cur.furnD=[...furnDir];}cur.inv=inv;cur.hp=hp;cur.th=th;if(user)store.set(ukey(user),dataText());if(real)cloudWant=true;cloudSoon();
+ saveAt=performance.now();saveCost=saveAt-t0}
 const updateWho=()=>{who.textContent=(user||'Guest')+(cur?' \u00b7 '+cur.name+(cur.srv?' (server)':''):'')};
 
-function loadWorld(w){WC_ALL=true;/* Isofrost was taken out of the game: any isofrost blocks or items in an old save turn into snow */
+function loadWorld(w){if(saveWant)saveNow();BIGT.w=null;WC_ALL=true;/* Isofrost was taken out of the game: any isofrost blocks or items in an old save turn into snow */
  {const j=JSON.stringify(w);if(j.includes('"isofrost"'))Object.assign(w,JSON.parse(j.split('"isofrost"').join('"snow"')))}
 netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cuts=[];w.fires=[];w.fireL=[];w.furnL=[];w.chests=[];w.rails=[];w.wheels=[];w.carts=[];w.furnInv=[];w.drops=[];w.beds=[];w.furn=[];w.furnD=[];w.mats=[];w.fills=[]}/* a server's world comes from the server */cur=w;TESTW=String(w.seed)==='1';EARTH=String(w.seed)==='4'&&(w.gen||1)>=7;CREATIVE=String(w.seed)==='2'&&!w.srv;GEN=w.gen||1;fireVer++;fires=new Set(Array.isArray(w.fires)?w.fires:[]);fireFood=new Map((Array.isArray(w.fireFood)?w.fireFood:[]).filter(x=>Array.isArray(x)&&Array.isArray(x[1])).map(([k,a])=>[k,a.filter(x=>x&&SMELT[x.id]&&typeof x.t==='number')]));cookSeen=new Set();fireL=new Map(Array.isArray(w.fireL)?w.fireL:[]);furnL=new Map(Array.isArray(w.furnL)?w.furnL:[]);chests=new Map(Array.isArray(w.chests)?w.chests:[]);rails=new Map((Array.isArray(w.rails)?w.rails:[]).filter(Array.isArray));wheels=new Map((Array.isArray(w.wheels)?w.wheels:[]).filter(Array.isArray));carts=new Map();for(const x of Array.isArray(w.carts)?w.carts:[]){if(x&&Number.isInteger(x.i)&&Number.isInteger(x.j)){const c=cartClean(x,x.i,x.j);if(c)carts.set(c.id,c)}}cartGone=new Map();cartsDirty=true;riderMv=null;cartCoast.clear();furnInv=new Map((Array.isArray(w.furnInv)?w.furnInv:[]).filter(Array.isArray).map(([k,f])=>[k,furnClean(f)]));drops=new Map(Array.isArray(w.drops)?w.drops:[]);
- for(const [k,a] of drops){if(!Array.isArray(a))continue;const [i,j]=k.split(',').map(Number);for(const d of a)if(d&&Number.isInteger(d.L)&&!solid(i,j,d.L-1)){/* floating (dropped from a cart before this was fixed): bring it down to the ground */const L=dropFloor(i,j,d.L);const o=a.find(x=>x!==d&&x.id===d.id&&x.L===L);if(o){o.n+=d.n;d.n=0}else d.L=L}const b=a.filter(d=>d&&d.n>0);if(b.length)drops.set(k,b);else drops.delete(k)}beds=new Map(Array.isArray(w.beds)?w.beds:[]);myDrops.clear();if(TESTW&&fires.delete('8,-3'))fires.add('11,-3');furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);furnDir=new Map(Array.isArray(w.furnD)?w.furnD:[]);if(TESTW)furnaces.add('13,-3');/* the test world shows a furnace at the end of its row */fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));snowUp=!!w.snowUp&&!w.srv;snowGone=new Set(Array.isArray(w.snowGone)?w.snowGone:[]);pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tiles.clear();TN.clear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(x&&x.id==='pick_wood'){x={id:'wood',n:5*(x.n||1)}}if(x&&(x.id==='sword_stone'||x.id==='sword_mv'))x={id:'knife',n:x.n||1};/* swords are gone: they're knives now *//* wooden pickaxes are gone: you get the wood back */if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
+ for(const [k,a] of drops){if(!Array.isArray(a))continue;const [i,j]=k.split(',').map(Number);for(const d of a)if(d&&Number.isInteger(d.L)&&!solid(i,j,d.L-1)){/* floating (dropped from a cart before this was fixed): bring it down to the ground */const L=dropFloor(i,j,d.L);const o=a.find(x=>x!==d&&x.id===d.id&&x.L===L);if(o){o.n+=d.n;d.n=0}else d.L=L}const b=a.filter(d=>d&&d.n>0);if(b.length)drops.set(k,b);else drops.delete(k)}beds=new Map(Array.isArray(w.beds)?w.beds:[]);myDrops.clear();if(TESTW&&fires.delete('8,-3'))fires.add('11,-3');furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);furnDir=new Map(Array.isArray(w.furnD)?w.furnD:[]);if(TESTW)furnaces.add('13,-3');/* the test world shows a furnace at the end of its row */fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;colVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));snowUp=!!w.snowUp&&!w.srv;snowGone=new Set(Array.isArray(w.snowGone)?w.snowGone:[]);pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tilesClear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(x&&x.id==='pick_wood'){x={id:'wood',n:5*(x.n||1)}}if(x&&(x.id==='sword_stone'||x.id==='sword_mv'))x={id:'knife',n:x.n||1};/* swords are gone: they're knives now *//* wooden pickaxes are gone: you get the wood back */if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
   /* older saves kept the hotbar separately (slots 100-108): move those items into the right side */
   w.inv.slice(SLOTS.length).forEach((x,k)=>{if(ok(x)){if(!ok(inv[HOT0+k]))inv[HOT0+k]=x;else give(x.id,x.n)}});bagRepack()}held_=null;hp=typeof w.hp==='number'?w.hp:10;th=typeof w.th==='number'?w.th:10;pl.vx=pl.vy=0;pl.h=0;pl.vz=0;
  if(typeof w.x==='number'&&typeof w.y==='number'){pl.x=w.x;pl.y=w.y;objIn=new Set();if(!w.srv&&hit(pl.x,pl.y))spawn()}else spawn();/* on a server you come back exactly where you logged off (checked once the builds there have loaded) */
@@ -3315,7 +3362,7 @@ function creativeBag(){inv.fill(null);
  CREATIVE_HOT.forEach((id,q)=>{inv[HOT0+q]={id,n:STACK}});
  let q=0;for(const id of Object.keys(ITEMS)){if(CREATIVE_HOT.includes(id))continue;while(q<HOT0&&inv[q])q++;if(q>=HOT0)break;inv[q]={id,n:STACK}}
  hp=10;th=10;setTimeout(()=>{if(CREATIVE)toast('Creative mode: every block and item, nothing runs out, and you can\'t get hurt or cold')},900)}
-function setUser(n){saveProgress();user=n;store.set('frostbound:user',user);loadData();cur=null;skinsLoad();skinsSync();cloudPull();updateWho();renderMenu()}
+function setUser(n){saveNow();user=n;store.set('frostbound:user',user);loadData();cur=null;skinsLoad();skinsSync();cloudPull();updateWho();renderMenu()}
 function commitUser(){}/* your name is your account name now */
 
 function renderMenu(){
@@ -3330,7 +3377,7 @@ function renderMenu(){
  $('who2').textContent=user?'Playing as '+user+(cur?' / '+cur.name:''):'';$('acctLine').textContent=acctToken&&user?'Logged in as '+user:'Playing without an account';$('logout').textContent=acctToken?'Log Out':'Log In or Make an Account';$('acctbtn').textContent=acctToken?'Account':'Log In';
  $('nosave').style.display=canStore?'none':'';
 }
-function openMenu(){closeInv();saveProgress();menuOpen=true;for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;
+function openMenu(){closeInv();saveNow();menuOpen=true;for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;
  menu.classList.add('open');document.body.classList.add('inmenu');renderMenu();renderServers();
  showScr(user?'main':'account');if(!user)setTimeout(()=>$('auser').focus(),50)}
 /* Minecraft-style screens: title, Singleplayer, Create New World, Multiplayer, Create Server, Options, Controls */
@@ -3451,11 +3498,11 @@ $('create').addEventListener('click',createWorld);
 [wnameI,wseedI].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')createWorld()}));
 $('resume').addEventListener('click',closeMenu);
 /* leave your world: everything is saved, you go back to the title screen (and on a server, you leave it) */
-$('quit').addEventListener('click',()=>{saveProgress();netLeave();shareStop();cur=null;data.last=null;saveData();updateWho();showScr('main');toast('World saved')});
+$('quit').addEventListener('click',()=>{saveNow();netLeave();shareStop();cur=null;data.last=null;saveData();updateWho();showScr('main');toast('World saved')});
 $('menubtn').addEventListener('click',openMenu);
 $('bagbtn').addEventListener('click',()=>{if(!menuOpen)invOpen?closeInv():openInv()});
-addEventListener('pagehide',saveProgress);
-addEventListener('visibilitychange',()=>{if(document.hidden)saveProgress()});
+addEventListener('pagehide',saveNow);
+addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 /* controller in the menu: Start opens/closes, d-pad or stick up/down moves, A presses, B goes back */
 const padEdge={};const edge=(n,v)=>{const r=v&&!padEdge[n];padEdge[n]=v;return r};
@@ -3659,7 +3706,7 @@ function netTick(dt){shareTick(dt);const n=net;
  if(!n||!n.chan||!n.live)return;
  sendPos(n,n.chan,dt);
  n.areaT-=dt;if(n.areaT<=0&&n.ready){n.areaT=.3;netLoadArea(n).catch(()=>{})}
- n.pollT-=dt;if(n.pollT<=0&&n.ready){n.pollT=10;netPull(n).catch(()=>{});netInfo(n)}}/* catch any edits we missed, and the server's settings */
+ n.pollT-=dt;if(n.pollT<=0&&n.ready){n.pollT=10;netPull(n).catch(()=>{});if((n.infoN=(n.infoN||0)+1)%6===0)netInfo(n)}}/* catch any edits we missed, and the server's settings */
 function netLeave(){const n=net;if(!n)return;net=null;others.clear();clearTimeout(n.retry);
  try{n.chan&&n.chan.send({type:'broadcast',event:'bye',payload:{u:uid}});n.chan&&sb.removeChannel(n.chan)}catch(e){}}
 addEventListener('pagehide',netLeave);
@@ -3680,7 +3727,7 @@ const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from({length:5},()=>CODE_ABC[Math.floor(Math.random()*CODE_ABC.length)]).join('');
 function onSkin(q){if(!q||q.u===uid)return;const o=others.get(q.u);if(!o)return;const k=JSON.stringify(q.s||null);if(o.skinK===k)return;o.skinK=k;o.skin=validSkin(q.s)}
 function onPos(q){if(!q||q.u===uid||!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.z))return;const now=performance.now();let o=others.get(q.u);
- if(!o){o={x:q.x,y:q.y,z:q.z,anim:0,buf:[]};others.set(q.u,o)}
+ if(!o){o={x:q.x,y:q.y,z:q.z,anim:0,buf:[]};others.set(q.u,o);const st=net||share;if(st)st.skinT=Math.min(st.skinT||0,1.3+Math.random()*.7)/* someone new: show them your skin, once they've got you on their screen */}
  const lb=o.buf[o.buf.length-1];if(lb&&Math.hypot(q.x-lb.x,q.y-lb.y)>4)o.buf=[];/* they teleported (respawn): jump straight there */
  o.buf.push({t:now,x:q.x,y:q.y,z:q.z});if(o.buf.length>12)o.buf.shift();
  Object.assign(o,{h:q.h||0,d:q.d,m:q.m,sl:!!q.sl,n:String(q.n||'').slice(0,16),last:now})}
@@ -3692,7 +3739,7 @@ function smoothOther(o,dt){const b=o.buf;if(!b||!b.length)return;const rt=perfor
  else{const l=c||b[b.length-1];x=l.x;y=l.y;z=l.z}
  if(Math.hypot(x-o.x,y-o.y)>4){o.x=x;o.y=y;o.z=z}else{const f=Math.min(1,dt*20);o.x+=(x-o.x)*f;o.y+=(y-o.y)*f;o.z+=(z-o.z)*f}}
 /* send where you are: 10 times a second while something changes, once a second while you stand still (fewer messages = less lag) */
-function sendPos(st,chan,dt){st.skinT=(st.skinT||0)-dt;if(st.skinT<=0){st.skinT=5;try{chan.send({type:'broadcast',event:'skin',payload:{u:uid,s:mySkin}})}catch(e){}}
+function sendPos(st,chan,dt){st.skinT=(st.skinT||0)-dt;if(st.skinT<=0){st.skinT=12;/* (and soon after someone new shows up, see onPos) */try{chan.send({type:'broadcast',event:'skin',payload:{u:uid,s:mySkin}})}catch(e){}}
  st.sendT-=dt;if(st.sendT>0)return;
  const q={u:uid,n:user||'Player',x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),h:Math.round(pl.h),d:pl.dir,m:pl.moving,sl:sleeping?1:0},k=q.x+','+q.y+','+q.z+','+q.h+','+q.d+','+q.m+','+q.sl;
  if(k===st.lastPos&&(st.keep-=.1)>0){st.sendT=.1;return}
@@ -3751,7 +3798,7 @@ $('alogin').addEventListener('click',()=>acctGo('login'));
 $('asignup').addEventListener('click',()=>acctGo('signup'));
 $('apass').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();acctGo('login')}});
 $('auser').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('apass').focus()}});
-async function logout(){saveProgress();if(acctToken){clearTimeout(cloudT);await cloudPush()}/* send your latest worlds to your account first */const t=acctToken;netLeave();shareStop();acctToken='';store.set('frostbound:token','');store.set('frostbound:guest','');setUser('');cur=null;updateWho();
+async function logout(){saveNow();if(acctToken){clearTimeout(cloudT);await cloudPush()}/* send your latest worlds to your account first */const t=acctToken;netLeave();shareStop();acctToken='';store.set('frostbound:token','');store.set('frostbound:guest','');setUser('');cur=null;updateWho();
  showScr('account');amsg(t?'Logged out.':'Log in, or make a new account. Your worlds stay on this device.');if(!t)return;try{const c=await sbc();await c.rpc('fb_logout',{p_token:t})}catch(e){}}
 $('logout').addEventListener('click',logout);
 /* the Account button on the menu: your account (change password, log out), or the log-in screen if you're playing without one */
@@ -3814,7 +3861,7 @@ addEventListener('keyup',e=>{if(e.target===chatin)e.stopImmediatePropagation()},
 chatform.addEventListener('submit',e=>{e.preventDefault();chatSend()});
 chatin.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==chatin)chatClose()},150));
 chatbtn.addEventListener('click',()=>{chatform.hidden?chatOpen():chatClose()});
-function chatUI(){$('chatOpt').textContent='Chat: '+(chatOn?'On':'Off');const live=chatOn&&!!cur&&!!chatChan();chatbtn.style.display=live?'':'none';
+function chatUI(){const ct='Chat: '+(chatOn?'On':'Off');if($('chatOpt').textContent!==ct)$('chatOpt').textContent=ct;const live=chatOn&&!!cur&&!!chatChan(),cd=live?'':'none';if(chatbtn.style.display!==cd)chatbtn.style.display=cd;
  if(!live){if(chatlog.firstChild)chatlog.textContent='';chatClose()}}
 UGV=Math.min(6,Math.max(2,+store.get('frostbound:ugv')||2));
 function ugUI(){$('ugOpt').textContent='Underground: see '+UGV+' layers'}ugUI();
@@ -3830,7 +3877,7 @@ const INTRO_MS=6900;
  const EV=['keydown','keyup','pointerdown','pointerup','mousedown','mouseup','click','touchstart','wheel'];
  const block=e=>{e.stopPropagation();if(e.cancelable)e.preventDefault();if(e.type==='keydown'||e.type==='pointerdown'||e.type==='touchstart')skip()};
  for(const t of EV)addEventListener(t,block,{capture:true,passive:false});
- const end=(fast)=>{if(done)return;done=true;if(fast)box.style.transition='opacity .35s';box.classList.add('out');if(fast)try{introA&&introA.close()}catch(e){}/* skipped: the sound stops too */setTimeout(()=>{box.remove()},fast?400:1200);
+ const end=(fast)=>{if(done)return;done=true;if(fast)box.style.transition='opacity .35s';box.classList.add('out');if(fast)try{introA&&introA.close().catch(()=>{})}catch(e){}/* skipped: the sound stops too */setTimeout(()=>{box.remove()},fast?400:1200);
   /* let go of input a moment later, so the rest of a skipping click or tap (its release) doesn't press a menu button */
   setTimeout(()=>{for(const t of EV)removeEventListener(t,block,{capture:true})},fast?500:0)};
  const skip=()=>end(true);
@@ -3844,10 +3891,10 @@ const INTRO_MS=6900;
   tone(130.8,1.95,2.8,'sine',.55);
   /* the flip: a soft whoosh up, then an icy chime as FROSTBOUND lands */
   tone(98,4.3,1.0,'sine',.45);tone(147,4.45,.9,'sine',.3);[[659.3,5.35],[880,5.43],[1174.7,5.51],[1568,5.6]].forEach(([f,at])=>{tone(f,at,1.8,'triangle',.24);tone(f*1.5,at+.01,1,'sine',.06)});tone(196,5.35,1.9,'sine',.4);
-  if(A.state==='suspended')A.resume().catch(()=>{});setTimeout(()=>{try{A.close()}catch(e){}},INTRO_MS+1500)}catch(e){}
+  if(A.state==='suspended')A.resume().catch(()=>{});setTimeout(()=>{try{if(A.state!=='closed')A.close().catch(()=>{})}catch(e){}},INTRO_MS+1500)}catch(e){}
  setTimeout(end,INTRO_MS)})();
 let last=performance.now();
-let saveT=0;
+
 let lastDt=0;
 /* ---------- sound: calm music and sound effects, all made in code (no sound files, so the game stays small) ----------
    Browsers only allow sound after you click or press a key, so it all starts then */
@@ -4089,10 +4136,11 @@ cv.addEventListener('pointermove',e=>{const w=wt;if(!w||e.pointerId!==w.id)retur
 ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,e=>{const w=wt;if(!w||e.pointerId!==w.id)return;wt=null;clearTimeout(w.timer);
  if(ev==='pointerup'&&!w.long&&!w.moved){const pg=penAt(w.p.x-lastOX,w.p.y-lastOY);if(pg)hitPen(pg);else worldPress(w.p,2)}mineStop()}));
 let tuiOn=null,hbH=0;
+let hbNext=0;
 function touchTick(){stickAim();const on=!!(cur&&!menuOpen&&!invOpen&&!getPad());/* a controller is plugged in: no touch buttons */if(on!==tuiOn){tuiOn=on;tui.classList.toggle('on',on)}
+ if(performance.now()<hbNext)return;hbNext=performance.now()+400;/* (measuring the page every frame is slow) */
  const h=Math.round(hcv.getBoundingClientRect().height);if(h!==hbH){hbH=h;tui.style.setProperty('--hb',(h+14)+'px')}}
 /* ---------- info screen ---------- */
-const DAY_SECS=150;
 function biomeAt(i,j){if(TESTW)return 'Test world';const t=tile(i,j);
  if(GEN>=7){const b=gen7(i,j)[2];return b==='sea'?'Ice sea':b==='hills'?'Hills':'Plains'}
  if(GEN<2)return t.g<2?'Frozen lake':t.o?'Snowy forest':'Snowy plains';
@@ -4180,7 +4228,29 @@ function infoTick(dt){achPopTick(dt);fpsN++;fpsT+=dt;if(fpsT>=.5){fps=Math.round
 let heldShown=null;
 function heldTick(){if(!cur||menuOpen)return;const s=inv[HOT0+sel],id=ok(s)?s.id:'';const k=sel+':'+id;if(heldShown===null){heldShown=k;return}
  if(k!==heldShown){const same=heldShown.split(':')[0]===String(sel);heldShown=k;if(!(same&&!id))toast(id?ITEMS[id]||id:'Empty hand')}}/* (not when the thing you held just ran out) *//* when you pick another hotbar slot, its name shows */
-function loop(t){const w0=performance.now();heldTick();fireMenuTick();infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur&&!joinLoad&&!dead){stats(dt)}sleepTick(dt);if(!menuOpen&&!invOpen&&!joinLoad&&(dead||sleeping||mapOpen))netTick(dt);/* still tell others where you are (and that you're asleep) */wmTick(Math.min(.05,lastDt||dt));if(!menuOpen&&!invOpen&&!joinLoad&&!dead&&!sleeping&&!mapOpen){update(dt);achTick(dt);dropTick(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);fireCookTick();saveT+=dt;if(saveT>5){saveT=0;saveProgress()}}draw();drawMini();drawHot();{const pl_=!!cur&&!menuOpen&&!invOpen&&!dead&&!joinLoad&&!mapOpen;if(pl_!==playingCls){playingCls=pl_;document.body.classList.toggle('playing',pl_)}}workMs+=performance.now()-w0;workN++;requestAnimationFrame(loop)}
+/* does the picture need drawing this frame? Everything that moves: every frame, as always. But behind the bag and the map the game stands still, and when nothing on the
+   screen moves (you're standing still, no animals walking by, no snow falling...) the same picture was drawn 60 times a second for nothing: that's hot and empties the battery.
+   Then it's drawn 4 times a second (15 with a flickering fire or furnace about, 30 while an animal strolls by), and right away again when anything happens */
+let drawAt=-1e9,driftK=0,drawSig=[],actAt=0;for(const ev of ['keydown','keyup','pointerdown','pointermove','pointerup','wheel','touchstart','resize'])addEventListener(ev,()=>{actAt=performance.now()},{capture:true,passive:true});
+function drawDue(){const now=performance.now(),el=now-drawAt+4,yes=()=>{drawAt=now;return true};/* (+4: a frame that comes a touch early still counts) */
+ if(cv.wiped){cv.wiped=false;return yes()}/* the screen changed size: it's empty now */
+ if(mapOpen)return WM.fresh?(WM.fresh=false,yes()):false;/* under the big map */
+ if(menuOpen){/* behind the menus: a slow drift, drawn when it has moved a pixel */if(el<33)return false;if(!LITE||el>=250)return yes();const d=now/1000,k=Math.round(Math.sin(d*.07)*140)*1000+Math.round(Math.cos(d*.05)*60);if(k===driftK)return false;driftK=k;return yes()}
+ if(invOpen)return el>=125||now-actAt<60&&el>=33?yes():false;
+ const s=[pl.x,pl.y,pl.z,pl.h,pl.dir,pl.anim,ptr.on,ptr.x,ptr.y,sel,inv[HOT0+sel],W,H,RS,editVer,colVer,fireVer,buildOff,cur,LITE,parts.length,joinLoad,dead,sleeping];
+ let same=s.length===drawSig.length;for(let q=0;same&&q<s.length;q++)if(s[q]!==drawSig[q])same=false;drawSig=s;
+ if(!same||now-actAt<400||!stillScene())return yes();
+ return el>=(NEAR.animals?33:NEAR.moving?66:250)?yes():false}
+/* nothing on the screen is moving? (when in doubt: no) */
+function stillScene(){if(!cur||!LITE||!WC||WC_BUSY||WC_DIRTY.length||parts.length||mine||objBrk||fishing||reelFx||riderMv||swingP>=0||hurtFlash>0||sleeping||dead||joinLoad||pl.moving||fireFood.size)return false;
+ if(Math.max(bliz,lsA*.3)>=.02||(coldA>.001&&coldA<.999)||(fogA>.001&&fogA<.999))return false;/* weather on the screen, or coming */
+ if(coverT>0&&coverT<.2||coverKeys.size&&coverHold<.5||!coverKeys.size&&colA.size)return false;for(const v of colA.values())if(v!==FADE_A)return false;/* walls fading in or out */
+ for(const c of carts.values())if(c.mv)return false;
+ const near=o=>{const a=o.x-pl.x,b=o.y-pl.y;return Math.abs(a-b)*16<W/2+40&&Math.abs(a+b)*8<H/2+140};/* on the screen, or nearly */
+ for(const o of others.values())if((o.m||o.h>0)&&near(o))return false;
+ NEAR.animals=false;for(const p of pens)if(!p.gone&&near(p)){if(p.kind==='frost'||p.hurt>0||p.flee>0)return false;if(p.walk)NEAR.animals=true}
+ return true}
+function loop(t){const w0=performance.now();heldTick();fireMenuTick();infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur&&!joinLoad&&!dead){stats(dt)}sleepTick(dt);if(!menuOpen&&!invOpen&&!joinLoad&&(dead||sleeping||mapOpen))netTick(dt);/* still tell others where you are (and that you're asleep) */wmTick(Math.min(.05,lastDt||dt));if(!menuOpen&&!invOpen&&!joinLoad&&!dead&&!sleeping&&!mapOpen){update(dt);achTick(dt);dropTick(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);fireCookTick();}saveTick();if(drawDue()){draw();drawMini()}drawHot();{const pl_=!!cur&&!menuOpen&&!invOpen&&!dead&&!joinLoad&&!mapOpen;if(pl_!==playingCls){playingCls=pl_;document.body.classList.toggle('playing',pl_)}}workMs+=performance.now()-w0;workN++;requestAnimationFrame(loop)}
 let playingCls=false;
 requestAnimationFrame(loop);
 }
