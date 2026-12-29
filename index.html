@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.67)</title>
+<title>Frostbound (Version 1.00.68)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -131,7 +131,7 @@ canvas#c{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;u
 #chatlog{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:8;width:min(440px,72vw);display:flex;flex-direction:column;gap:2px;pointer-events:none}
 #chatlog div{background:rgba(6,16,26,.75);color:#f2f7fa;padding:2px 8px;font-size:16px;line-height:24px;overflow-wrap:anywhere;transition:opacity .8s}
 #chatlog div.old{opacity:0}#chatlog.typing div.old{opacity:1}
-#chatlog b{color:var(--acc);font-weight:normal}
+#chatlog b{color:var(--acc);font-weight:normal}#chatlog .sysy{color:#ffff55}
 #chatform{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:13;width:min(440px,calc(100vw - 20px));margin:0}
 #chatform[hidden]{display:none}
 #chatin{width:100%;background:rgba(6,16,26,.95);color:#f2f7fa;border:3px solid #99d9ea;padding:6px 8px;outline:none;font-size:16px}
@@ -177,6 +177,7 @@ body.inmenu #chatlog,body.inmenu #chatform{visibility:hidden}
 .menu .mbtn{width:100%;background:var(--deep);color:var(--snow);border:3px solid var(--ink);box-shadow:inset 0 3px 0 rgba(168,220,238,.18),inset 0 -3px 0 rgba(0,0,0,.35),3px 3px 0 var(--ink);padding:8px 12px}
 .menu .mbtn:hover,.menu .mbtn:focus-visible{background:#1d3f60;color:var(--frost);filter:none;outline:3px solid var(--frost);outline-offset:-3px}
 .menu .mbtn.go{background:var(--frost);color:var(--ink)}
+.wtype{display:flex;gap:8px;width:100%}.menu .wtype .mbtn{flex:1;min-width:0;padding:8px 4px}.menu .wtype .mbtn.on{background:var(--frost);color:var(--ink)}#wseedBox[hidden]{display:none}
 .half{display:flex;gap:10px;width:100%}.half .mbtn{flex:1}
 .scr[data-scr=controls]{width:min(900px,100%)}
 .skslots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
@@ -275,7 +276,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.67</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.68</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -309,9 +310,12 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
   <div class="form">
    <label class="lbl" for="wname">World name</label>
    <div class="row"><input id="wname" maxlength="24" autocomplete="off" spellcheck="false" placeholder="World name"></div>
-   <label class="lbl" for="wseed">Seed for the world generator</label>
+   <span class="lbl" id="wtypeL">World type</span>
+   <div class="wtype" id="wtype" role="group" aria-labelledby="wtypeL"><button type="button" class="mbtn on" data-wt="normal" aria-pressed="true">Normal</button><button type="button" class="mbtn" data-wt="earth" aria-pressed="false">World Map</button><button type="button" class="mbtn" data-wt="demo" aria-pressed="false">Demo World</button></div>
+   <p class="sub" id="wtypeT"></p>
+   <div id="wseedBox"><label class="lbl" for="wseed">Seed for the world generator</label>
    <div class="row"><input id="wseed" maxlength="10" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="Seed number (blank = random)"><button type="button" id="dice" class="alt" aria-label="Random seed" title="Random seed"><i class="ico dice"></i></button></div>
-   <p class="sub">The same seed always makes the same world.</p>
+   <p class="sub">The same seed always makes the same world.</p></div>
   </div>
   <div class="half"><button type="button" class="mbtn go" id="create">Create New World</button><button type="button" class="mbtn" data-go="worlds">Cancel</button></div>
  </div>
@@ -1300,13 +1304,13 @@ function cut(i,j,L){if(carts.size){const m=cartAt(i,j);if(m&&L>=m[0].L-1&&L<cart
  {const id=dropOf(matOf(i,j,L));give(id,1);fxFly(id,(i-j)*16,(i+j)*8-L*K+8)}doEdit({o:'c',i,j,L});
  burst(i,j,-(L+.5)*K,14);
  saveProgress()}
-function fill(i,j,L){if(TEST()){toast('You can\'t build in the test world');return}
+function fill(i,j,L){if(TEST()){toast('You can\'t build in the demo world');return}
  if(meIn(i,j)&&L>=pl.z-.5&&L<pl.z+2.5){toast('Not on yourself');return}
  doEdit({o:'f',i,j,L,m:useBlock()});fxPop(i,j,L);
  burst(i,j,-(L+.5)*K,12);sfx('place');saveProgress()}
 /* right click on the side of a wall: add a block right next to it, on the same layer you pointed at.
    If that spot is up in the air, the block floats with open air underneath (so you can build window frames). */
-function addAt(i,j,L){if(TEST()){toast('You can\'t build in the test world');return}if(carts.size&&cartAt(i,j)){toast('A cart is in the way');return}
+function addAt(i,j,L){if(TEST()){toast('You can\'t build in the demo world');return}if(carts.size&&cartAt(i,j)){toast('A cart is in the way');return}
  const t=tile(i,j);
  if(L<t.l){if(cutAt(i,j,L))fill(i,j,L);return}/* already a block there */
  if(L>=BUILD_TOP){toast('Too high to build');return}
@@ -1330,7 +1334,7 @@ function ghostBlock(b){const X=(b.i-b.j)*16,Y=(b.i+b.j)*8,Yv=Y-(b.L+1)*K;
  ctx.moveTo(X-15.5,Yv+8.5);ctx.lineTo(X+.5,Yv+16.5);ctx.lineTo(X+16.5,Yv+8.5);ctx.moveTo(X+.5,Yv+16.5);ctx.lineTo(X+.5,Yv+16.5+K);
  if(b.L>b.g){const Yg=Y-b.g*K;ctx.moveTo(X+.5,Yv+16.5+K);ctx.lineTo(X+.5,Yg+8.5)}/* floating: a line down to what's under it */
  ctx.stroke()}
-function placeUnder(){if(TEST()){toast('You can\'t build in the test world');return}if(!buildOK())return;
+function placeUnder(){if(TEST()){toast('You can\'t build in the demo world');return}if(!buildOK())return;
  const i=Math.floor(pl.x),j=Math.floor(pl.y),t=tile(i,j),L=Math.round(pl.z);if(carts.size&&cartAt(i,j)){toast('A cart is in the way');return}
  if(L>=t.l&&(fires.has(i+','+j)||objAt(i,j))){toast('Something is in the way');return}/* a tree or fire up on the surface doesn't matter in a tunnel */
  if(L>=BUILD_TOP){toast('Too high to build');return}
@@ -1339,7 +1343,7 @@ function placeUnder(){if(TEST()){toast('You can\'t build in the test world');ret
   if(solid(i,j,L+1)||solid(i,j,L+2)){toast('No room above you');return}
   doEdit({o:'f',i,j,L,m:useBlock()});pl.z=L+1;pl.h=0;pl.vz=0}
  burst(i,j,-L*K,12);sfx('place');saveProgress()}
-function place(i,j){if(TEST()){toast('You can\'t build in the test world');return}if(carts.size&&cartAt(i,j)){toast('A cart is in the way');return}
+function place(i,j){if(TEST()){toast('You can\'t build in the demo world');return}if(carts.size&&cartAt(i,j)){toast('A cart is in the way');return}
  const t=tile(i,j),k=i+','+j;
  if(fires.has(k)){toast('A campfire is in the way');return}
  if(furnAt(i,j)){toast('A furnace is in the way');return}
@@ -1385,6 +1389,7 @@ const fcutNear=(i,j)=>FCUT!==null&&((Math.abs(i+.5-pl.x)<6&&Math.abs(j+.5-pl.y)<
 const cutGone=(i,j,L)=>L>=FCUT&&fadeKeys.has(sqK(i,j));/* a block cut away in front of you: the faces next to it show */
 let SEG=null;/* the part of the column being drawn now (its draw item), or null for all of it */
 function drawCol(f,it){SEG=it.length>7?it:null;try{f(it[2],it[3],it[4],it[5])}finally{SEG=null}}
+let WATC=null;function waterCol(){if(WATC)return WATC;const c=(SPR&&SPR.iceRGB)||[153,217,234];return WATC='rgb('+[123,178,255].map((v,k)=>Math.round(v*.55+c[k]*.45)).join(',')+')'}
 function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
  ctx.strokeStyle='#cfd6dc';ctx.lineWidth=1;
  if(!SPR){const Yt=Y-t.l*K,water=t.g<2;
@@ -1413,9 +1418,9 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
   else{
   if(r)shape(cm.R,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);
   if(d)shape(cm.L,[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);
-  if(top){const tm=cut0?m:topMatOf(i,j,L),ct=tm==='clay'?CLAYC:C[tm==='wood'&&C.wood?'wood':tm==='stone'?'stone':tm==='ice'?'ice':'snow'];shape(ct.T,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8])}}
-  if(top&&!cut0&&L===t.l-1&&t.g<2&&t.l<t.base&&topMatOf(i,j,L)==='ice'){/* a hole dug in the ice: see-through water (#7BB2FF) at the bottom */
-   poly(ctx,[X,Yv+2,X+12,Yv+8,X,Yv+14,X-12,Yv+8],'rgba(123,178,255,.55)')}
+  if(top){const tm=cut0?m:topMatOf(i,j,L),ct=tm==='clay'?CLAYC:C[tm==='wood'&&C.wood?'wood':tm==='stone'?'stone':tm==='ice'?'ice':'snow'];
+   /* a hole dug in the ice has water at the bottom instead (see-through #7BB2FF over the ice): one flat colour over the whole square, so squares of water join up with no pattern */
+   const wet=tm==='ice'&&!cut0&&L===t.l-1&&t.g<2&&t.l<t.base;shape(wet?waterCol():ct.T,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8])}}
   /* the inside of a window or doorway sits in shadow, so the opening reads as a hole */
   ctx.fillStyle=UG!==null?'rgba(0,0,0,.3)':'rgba(0,0,0,.28)';/* underground the inside of tunnels is darker, so they stand out from the cut slice */
   if(r&&cutAt(i+1,j,L))poly(ctx,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K],ctx.fillStyle);
@@ -2190,7 +2195,7 @@ function bar(y,val,fx,fy,pieces=10){const n=Math.ceil(Math.max(0,val)/10*pieces-
 let dead=false;
 /* where something dropped at height z lands: the floor under it (never in the air, e.g. at the height of a cart's top) */
 function dropFloor(i,j,z){const t=tile(i,j);for(let L=Math.min(Math.round(z),t.l);L>=t.l-60;L--)if(solid(i,j,L-1)&&!solid(i,j,L))return L;return t.l}/* (carts don't count: they move away) */
-function die(why){if(dead)return;if(sleeping){sleeping=null;sleepScr(false)}dead=true;hp=0;closeInv();for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;if(mineHeld)mineStop();
+function die(why,how,by){if(dead)return;sysSay('die',how,by);if(sleeping){sleeping=null;sleepScr(false)}dead=true;hp=0;closeInv();for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;if(mineHeld)mineStop();
  /* you drop everything you're carrying where you died (not in creative or the test world) */
  let dropped=0;if(cur&&!CREATIVE&&!TEST()){const i=Math.floor(pl.x),j=Math.floor(pl.y),L=dropFloor(i,j,pl.z);/* on the ground under you, not up on a cart you were riding (it rolls away and left your things floating) */
   for(let q=0;q<inv.length;q++){const x=inv[q];if(!ok(x))continue;doEdit({o:'I',i,j,id:x.id,n:x.n,L});dropped+=x.n;inv[q]=null}
@@ -2245,7 +2250,7 @@ function stats(dt){if(TEST()||CREATIVE){hp=10;th=10;return}const night=Math.max(
  if(warm)th=Math.min(10,th+dt/4);else th=Math.max(0,th-dt*(1+night*2)*(1+bliz*2.5)*(1+coldA*1.5)*(1+lsA*.2)/30*1.1);/* a cold snap: 2.5x colder; light snow: a little colder *//* 10% colder than before *//* a blizzard makes you cold much faster */
  if(warm&&!wasWarm&&th<9.5)tip(fire?'warm':'roof',fire?'Warming up by the fire':'Warming up under the roof');wasWarm=warm;
  if(th<=0)hp-=dt/6;else if(th>5&&hp<10)hp=Math.min(10,hp+dt/20);
- if(hp<=0)die('You froze to death')}
+ if(hp<=0)die('You froze to death','cold')}
 /* ---------- penguins: Kenji's sprites (back, front, side view looking right). They waddle around the snow and the ice ---------- */
 const PENG={};for(const [n,src] of Object.entries({back:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAALCAYAAACprHcmAAAATklEQVR4XmNkQID/SGx0wAgSABMMDAz/t50+j1Otl6khWC0THtMwAG0V/5+wcAVe10Dl/9PWGUQDksIZphgcMf/XWoMZjMFHIQIIPlgdAA2fFcPENL5PAAAAAElFTkSuQmCC",front:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAALCAYAAACprHcmAAAAkElEQVR4XmNkQID/SGx0wAgSABMMDAz/t50+j1Otl6khslqw4v8wgM4GGQZSzYRhHyPEMhiNDFiQOdvPXGD4v9aageFRDpgG8ZEByJj/ExauYFDTUsfp5lvXbjIUxEegmgwCniYGcE3oJqO4GVkhukasHiQGoAQXMgAFIyzoYJECjhhwSICCLfgoRADBB6sDAJeqWZeALW94AAAAAElFTkSuQmCC",side:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAALCAYAAABGbhwYAAAAjElEQVR4XmNkQID/SGxkwAjigAkGBob/206fx6rOy9QQWR1Y4X8YQGaDDAGpZEI3hpERZgkDKhvdas9HOXC92+WmwK0GKfw/YeEKBjUtdaxuvHXtJkNBfAQDC7qsp4kBwsQzF+BsFDciKwIBZD6GZwgBlCBBBrDggbsR7NtHDAyMwUchMbDWGmY4OGQAPCVOsYagJ9EAAAAASUVORK5CYII="})){const im=new Image();im.src=src;PENG[n]=im}
 let pens=[],penScan=0;const penKeys=new Set();
@@ -2393,7 +2398,7 @@ function fbPathTo(p,ti,tj,tz){const si=Math.floor(p.x),sj=Math.floor(p.y);if(si=
 function fbBite(p){if(TEST())return;if(sleeping)leaveBed();sfx('hurt');hurtFlash=.35;shake(3.5);
  if(CREATIVE)toast('A frostbite bit you (creative: no damage)');else{th=Math.max(0,th-1.5);hp-=.5;toast('A frostbite bit you')}
  const dx=pl.x-p.x,dy=pl.y-p.y,d=Math.hypot(dx,dy)||1,kx=dx/d*.45,ky=dy/d*.45;if(!blocked(pl.x+kx,pl.y+ky)){pl.x+=kx;pl.y+=ky}
- if(hp<=0)die('A frostbite got you')}
+ if(hp<=0)die('A frostbite got you','frost')}
 function drawFrost(p){const P=scr(p.x,p.y),sy=P.y-p.z*K;if(ghost(Math.round(p.z)))return;const im=FBI[p.face]||FBI.front;if(!im.complete)return;
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(P.x,sy,4,2,0,0,7);ctx.fill();
  const bob=(p.walk?-(Math.floor(p.anim*2)%2):0)-(p.lunge>0?1:0);/* a steady shuffle (no hopping), and a little lurch when it hits */
@@ -2530,7 +2535,7 @@ function furnIcon(){if(BICON.furnace)return BICON.furnace;if(!FURN.d1)return nul
 function furnaceAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=null;
  for(let j=cj-9;j<=cj+8;j++)for(let i=ci-9;i<=ci+8;i++){if(!furnaces.has(i+','+j)||ghost(furnLayer(i,j)))continue;const X=(i-j)*16,Yt=(i+j)*8-furnLayer(i,j)*K;
   if(lx>=X-16&&lx<=X+16&&ly>=Yt-FH+Math.abs(lx-X)/2&&ly<=Yt+16-Math.abs(lx-X)/2&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best&&!behindAt(best[0],best[1],furnLayer(best[0],best[1]),lx,ly)?best:null}
-function placeFurnace(h){if(TEST()){toast('You can\'t build in the test world');return}
+function placeFurnace(h){if(TEST()){toast('You can\'t build in the demo world');return}
  if(!h||h.tree){toast('Point at the ground');return}
  const t=tile(h.i,h.j),k=h.i+','+h.j;
  const under=h.face==='top'&&h.L<t.l-1;/* under a roof: a floor with open air above it */
@@ -2550,7 +2555,7 @@ function drawBed(i,j,X,Y){const b=beds.get(i+','+j);if(!b||unseen(i,j,b.L))retur
  /* fitted to the square like a block: the long side of the mattress lies along the square's back edge, 5 pixels up (the legs), every pixel on the square's pixel grid */
  const Yt=Y-b.L*K;
  ctx.imageSmoothingEnabled=false;if(b.d){if(BEDIMGF.complete)ctx.drawImage(BEDIMGF,X+17-BEDIMGF.width,Yt-5)}else ctx.drawImage(im,X-16,Yt-5)}
-function placeBed(h){if(TEST()){toast('You can\'t build in the test world');return}
+function placeBed(h){if(TEST()){toast('You can\'t build in the demo world');return}
  if(!h||h.tree||h.face!=='top'){toast('Point at the top of the ground');return}
  if(!inReach(h)){toast('Too far away');return}
  const d=pl.dir==='left'||pl.dir==='right'?1:0,L=h.L+1;
@@ -2679,7 +2684,7 @@ function drawRailAx(i,j,X,Y,over,r,ax){
 function railAtPt(lx,ly){const ci=Math.floor(pl.x),cj=Math.floor(pl.y);let best=null;
  for(let j=cj-9;j<=cj+8;j++)for(let i=ci-9;i<=ci+8;i++){const r=rails.get(i+','+j);if(!r||ghost(r.L)||unseen(i,j,r.L))continue;const X=(i-j)*16,Yt=(i+j)*8-r.L*K;
   if(Math.abs(lx-X)/16+Math.abs(ly-(Yt+8))/8<=1&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best&&!behindAt(best[0],best[1],rails.get(best[0]+','+best[1]).L,lx,ly)?best:null}
-function placeRail(h){if(TEST()){toast('You can\'t build in the test world');return}if(!h||h.tree){toast('Right click the ground to lay a rail');return}
+function placeRail(h){if(TEST()){toast('You can\'t build in the demo world');return}if(!h||h.tree){toast('Right click the ground to lay a rail');return}
  if(h.face!=='top'){toast('Rails go on top of a block');return}if(!inReach(h)){toast('Too far away');return}
  const t=tile(h.i,h.j),k=h.i+','+h.j,L=h.L+1;if(!(h.L===t.l-1||(h.L<t.l-1&&solid(h.i,h.j,h.L)&&!solid(h.i,h.j,L)))||(rails.has(k)&&!(rails.get(k).d!==2&&!rails.get(k).s&&rails.get(k).L===L))||fires.has(k)||chests.has(k)||furnaces.has(k)||beds.has(k)||(L===t.l&&objAt(h.i,h.j))||(L<t.l&&furnAt(h.i,h.j))){toast('There\'s no room for a rail there');return}
  if(rails.has(k)){/* right click a rail with a rail: the two cross there */
@@ -2901,7 +2906,7 @@ function wheelAtPt(lx,ly){let best=null;
  for(const [k,w] of wheels){if(ghost(w.L))continue;const [i,j]=k.split(',').map(Number);if(unseen(i,j,w.L))continue;const X=(i-j)*16,Yt=(i+j)*8-w.L*K;
   if(Math.abs(lx-X)/16+Math.abs(ly-(Yt+8))/8<=1&&(!best||i+j>best[0]+best[1]))best=[i,j]}return best&&!behindAt(best[0],best[1],wheels.get(best[0]+','+best[1]).L,lx,ly)?best:null}
 const cartNear=(c,q)=>{const [a,b]=cellAB(c,q);return Math.hypot(c.i+a+.5-pl.x,c.j+b+.5-pl.y)<=REACH};
-function placeWheel(f){achWheelT=performance.now();if(TEST()){toast('You can\'t build in the test world');return}
+function placeWheel(f){achWheelT=performance.now();if(TEST()){toast('You can\'t build in the demo world');return}
  if(!f){toast('Right click a rail to put a wheel on it');return}const [i,j]=f,k=i+','+j,r=rails.get(k);if(!r)return;
  if(Math.hypot(i+.5-pl.x,j+.5-pl.y)>REACH){toast('Too far away');return}
  if(wheels.has(k)||cartAt(i,j)){toast('There\'s already a wheel there');return}
@@ -2921,7 +2926,7 @@ function cartForm1(i,j,w0,d){const L=w0.L;
   doEdit({o:'Q',i:oi,j:oj,c:{id:Math.random().toString(36).slice(2,10)+Date.now().toString(36),w,h,L,ax:d,v:Date.now(),cols:[[],[],[],[]],base:[null,null,null,null],engs:[null,null,null,null],chs:[null,null,null,null]}});
   toast('Cart made! Walk into it to push it, jump on to ride');return true}
  return false}
-function cartBuild(m){if(TEST()){toast('You can\'t build in the test world');return}const c=m[0];let q=m[1];
+function cartBuild(m){if(TEST()){toast('You can\'t build in the demo world');return}const c=m[0];let q=m[1];
  if(!cartCap(c,q)&&(m[2]==='R'||m[2]==='L')){/* clicking the side of a cart block builds on the square next to it, like blocks on the ground */
   const [a0,b0]=cellAB(c,q),na=m[2]==='R'?a0+1:a0,nb=m[2]==='L'?b0+1:b0;if(na<c.w&&nb<c.h)q=na+nb*c.w}
  const [a,b]=cellAB(c,q);
@@ -2955,7 +2960,7 @@ function cartBreak(m){if(TEST())return;const [c,q]=m;if(!cartNear(c,q)){toast('T
  if(c.cols[q].length){const cols=c.cols.map(x=>x.slice()),mat=cols[q].pop();give(mat,1);doEdit({o:'Q',i:c.i,j:c.j,c:{...cartOut(c),cols,v:Date.now()}});sfx('break','stone');saveProgress();return}
  if(c.cols.some(x=>x.length)||c.base.some(x=>x)||c.engs.some(x=>x)||(c.chs||[]).some(x=>x)){toast('Take the blocks off the cart first');return}
  doEdit({o:'q',i:c.i,j:c.j,id:c.id,v:Date.now()});give('wheel',4);toast('Got your 4 wheels back');sfx('break','stone');saveProgress()}
-function placeChest(h){if(TEST()){toast('You can\'t build in the test world');return}
+function placeChest(h){if(TEST()){toast('You can\'t build in the demo world');return}
  if(!h||h.tree){toast('Point at the ground');return}
  const t=tile(h.i,h.j),k=h.i+','+h.j,under=h.face==='top'&&h.L<t.l-1;
  if(h.face!=='top'||(!under&&t.g<2)||(under&&(solid(h.i,h.j,h.L+1)||solid(h.i,h.j,h.L+2)))){toast(under?'There\'s no room for a chest there':'Point at the top of the ground');return}
@@ -3432,7 +3437,7 @@ function showScr(n){curScr=n;if(n==='ach')achRender();if(n!=='binds')bindWait=nu
  if(n==='servers'){renderServers();refreshServers()}
  if(n==='worlds')renderMenu();
  if(n==='invite')renderInvite();
- if(n==='create'){wnameI.placeholder='World '+(data.worlds.filter(w=>!w.srv).length+1)}
+ if(n==='create')setWtype('normal')
  const f=menu.querySelector('.scr.on input,.scr.on button');f&&f.focus({preventScroll:true})}
 /* Esc / B: back one screen, or out of the menu from the title */
 /* ---------- skin editor ---------- */
@@ -3526,18 +3531,22 @@ uname.addEventListener('change',commitUser);
 uname.addEventListener('keydown',e=>{if(e.key==='Enter'){commitUser();wnameI.focus()}});
 $('dice').addEventListener('click',()=>{wseedI.value=randSeed()});
 wseedI.addEventListener('input',()=>{const v=wseedI.value.replace(/\D/g,'');if(v!==wseedI.value)wseedI.value=v});/* digits only */
-function createWorld(){commitUser();
- const name=wnameI.value.trim().slice(0,24)||('World '+(data.worlds.length+1)),seed=wseedI.value.replace(/\D/g,'').slice(0,10)||randSeed();
+/* what kind of world: a normal one from a seed, the real world's map (seed 4), or the demo world with every block to look at (seed 1) */
+const WTYPES={normal:['A new frozen world to explore, build and survive in.'],earth:['The real Earth, frozen over. You start in France.','4','Earth'],demo:['A small place to look around at some blocks. You can\'t build, break or get hurt.','1','Demo World']};let wtype='normal';
+function setWtype(t){wtype=t;$('wtype').querySelectorAll('button').forEach(b=>{const on=b.dataset.wt===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('wtypeT').textContent=WTYPES[t][0];$('wseedBox').hidden=t!=='normal';wnameI.placeholder=WTYPES[t][2]||'World '+(data.worlds.filter(w=>!w.srv).length+1)}
+$('wtype').addEventListener('click',e=>{const b=e.target.closest('button[data-wt]');if(b)setWtype(b.dataset.wt)});
+function createWorld(){commitUser();const wt=WTYPES[wtype];
+ const name=wnameI.value.trim().slice(0,24)||wt[2]||('World '+(data.worlds.length+1)),seed=wt[1]||wseedI.value.replace(/\D/g,'').slice(0,10)||randSeed();
  const w={gen:7,id:Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36),name,seed,created:Date.now(),played:Date.now()};
- if(seed==='1'&&!wnameI.value.trim())w.name='Test World';
+ if(seed==='1'&&!wnameI.value.trim())w.name='Demo World';
  data.worlds.push(w);w.hp=10;w.th=10;w.goal=0;wnameI.value='';wseedI.value='';loadWorld(w);closeMenu();
- if(seed==='1')testWorld();else toast(seed==='4'?'Seed 4: the Earth! You start in France':'Seed: '+seed)}
+ if(seed==='1')testWorld();else toast(seed==='4'?'Welcome to the Earth! You start in France':'Seed: '+seed)}
 /* seed 1 is a test world: a row of every block in the game next to you (2 high, a gap between each) and a campfire */
 const ALLBLOCKS=['snow','stone','ice','wood','mvraw','mv'];
 function testWorld(){const i0=Math.floor(pl.x),j0=Math.floor(pl.y)-3;
  ALLBLOCKS.forEach((m,k)=>{const i=i0-5+k*2;for(let n=0;n<2;n++)doEdit({o:'p',i,j:j0,m})});
  for(const [i,j] of [[11,-3],[8,2],[-6,3]])doEdit({o:'F',i,j});
- saveProgress();toast('Test world: every block is in front of you')}
+ saveProgress();toast('Demo world: look around, nothing can hurt you')}
 $('create').addEventListener('click',createWorld);
 [wnameI,wseedI].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')createWorld()}));
 $('resume').addEventListener('click',closeMenu);
@@ -3643,7 +3652,7 @@ $('screate').addEventListener('click',async()=>{commitUser();
   const w={srv:id,id:'srv-'+id,name,seed,gen:7,hp:10,th:10,pwh,created:Date.now()};data.worlds.push(w);loadWorld(w);smsg('');closeMenu();toast('Server made: friends can join it from the menu')}
  catch(err){smsg('Could not create the server: '+(err.message||err))}});
 async function netJoin(w){
- const n={id:w.srv,pwh:w.pwh||'',seen:new Set(),eids:new Set(),pulled:0,ready:false,queue:[],chunks:new Set(),loadingCh:new Set(),pend:[],areaBusy:false,areaT:0,chan:null,sendT:0,pollT:0,live:false,owner:'',ff:false,isOwner:false,hurtT:new Map()};net=n;others.clear();
+ const n={id:w.srv,pwh:w.pwh||'',seen:new Set(),eids:new Set(),pulled:0,ready:false,queue:[],chunks:new Set(),loadingCh:new Set(),pend:[],areaBusy:false,areaT:0,chan:null,sendT:0,pollT:0,live:false,owner:'',ff:false,isOwner:false,hurtT:new Map()};net=n;others.clear();NAMES.clear();BYES.clear();
  try{await sbc();netChan(n);netInfo(n);
   /* only load what's around you (the screen plus a little extra); more loads as you walk */
   joinShow(.04,'Connecting...','Joining '+w.name);
@@ -3663,10 +3672,10 @@ function netChan(n){if(net!==n)return;
   .on('broadcast',{event:'pos'},({payload:q})=>{if(net===n)onPos(q)})
   .on('broadcast',{event:'edit'},({payload:q})=>{if(net!==n||!q)return;if(!n.ready)n.queue.push(q);else netApply(q.s,q.e)})
   .on('broadcast',{event:'time'},({payload:q})=>{if(net===n&&q&&Number.isFinite(q.off))n.timeOff=Math.max(n.timeOff||0,q.off)})
-  .on('broadcast',{event:'bye'},({payload:q})=>{if(q)others.delete(q.u)}).on('broadcast',{event:'skin'},({payload:q})=>onSkin(q))
+  .on('broadcast',{event:'bye'},({payload:q})=>onBye(q)).on('broadcast',{event:'skin'},({payload:q})=>onSkin(q))
   .on('broadcast',{event:'ff'},()=>{if(net===n)netInfo(n,true)})
   .on('broadcast',{event:'hurt'},({payload:q})=>{if(net===n)gotHurt(n,q)})
-  .on('broadcast',{event:'chat'},({payload:q})=>{if(net===n)onChat(q)})
+  .on('broadcast',{event:'chat'},({payload:q})=>{if(net===n)onChat(q)}).on('broadcast',{event:'sys'},({payload:q})=>{if(net===n)onSys(q)})
   .subscribe(st=>{if(net!==n||n.chan!==ch)return;
    if(st==='SUBSCRIBED'){const down=n.downAt?performance.now()-n.downAt:0;n.live=true;n.downAt=0;n.lastPos='';clearTimeout(n.retry);
     if(n.wasLive){netPull(n).catch(()=>{});if(down>4000)toast('Reconnected')}n.wasLive=true}
@@ -3697,7 +3706,7 @@ function hitOther(k,o){const n=net;if(!n)return;
 function gotHurt(n,q){if(!q||q.to!==uid||!n.ff||!cur||TEST()||CREATIVE)return;const now=performance.now();if(now-(n.hurtT.get(q.from)||0)<300)return;n.hurtT.set(q.from,now);
  const d=Math.min(3,Math.max(0,+q.d||0)),who=String(q.n||'Someone').slice(0,16);hp-=d;sfx('hurt');hurtFlash=.35;shake(3.5);
  const kx=Math.max(-1,Math.min(1,+q.kx||0))*.5,ky=Math.max(-1,Math.min(1,+q.ky||0))*.5;if(!blocked(pl.x+kx,pl.y+ky))pl.x+=kx,pl.y+=ky;
- if(hp<=0)die(who+' knocked you out');else toast(who+' hit you')}
+ if(hp<=0)die(who+' knocked you out','pvp',who);else toast(who+' hit you')}
 let hurtFlash=0;
 async function netPull(n){/* fetch every edit made since we last looked, oldest first.
    The server only hands back up to 1000 at a time, so keep asking until there are none left
@@ -3747,6 +3756,7 @@ function netTick(dt){shareTick(dt);const n=net;
  for(const [k,o] of others){if(performance.now()-o.last>15000){others.delete(k);continue}/* (they send at least once a second; a hidden tab can pause for a while) */
   smoothOther(o,dt);o.anim=o.m?o.anim+dt*8:0}
  if(!n||!n.chan||!n.live)return;
+ if(n.ready&&!n.said){n.said=true;sysSay('join')}
  sendPos(n,n.chan,dt);
  n.areaT-=dt;if(n.areaT<=0&&n.ready){n.areaT=.3;netLoadArea(n).catch(()=>{})}
  n.pollT-=dt;if(n.pollT<=0&&n.ready){n.pollT=10;netPull(n).catch(()=>{});if((n.infoN=(n.infoN||0)+1)%6===0)netInfo(n)}}/* catch any edits we missed, and the server's settings */
@@ -3769,11 +3779,11 @@ let share=null;
 const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from({length:5},()=>CODE_ABC[Math.floor(Math.random()*CODE_ABC.length)]).join('');
 function onSkin(q){if(!q||q.u===uid)return;const o=others.get(q.u);if(!o)return;const k=JSON.stringify(q.s||null);if(o.skinK===k)return;o.skinK=k;o.skin=validSkin(q.s)}
-function onPos(q){if(!q||q.u===uid||!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.z))return;const now=performance.now();let o=others.get(q.u);
+function onPos(q){if(!q||q.u===uid||!Number.isFinite(q.x)||!Number.isFinite(q.y)||!Number.isFinite(q.z))return;const now=performance.now();if(now-(BYES.get(q.u)??-1e9)<1500)return;/* a last step that arrived after their goodbye */let o=others.get(q.u);
  if(!o){o={x:q.x,y:q.y,z:q.z,anim:0,buf:[]};others.set(q.u,o);const st=net||share;if(st)st.skinT=Math.min(st.skinT||0,1.3+Math.random()*.7)/* someone new: show them your skin, once they've got you on their screen */}
  const lb=o.buf[o.buf.length-1];if(lb&&Math.hypot(q.x-lb.x,q.y-lb.y)>4)o.buf=[];/* they teleported (respawn): jump straight there */
  o.buf.push({t:now,x:q.x,y:q.y,z:q.z});if(o.buf.length>12)o.buf.shift();
- Object.assign(o,{h:q.h||0,d:q.d,m:q.m,sl:!!q.sl,n:String(q.n||'').slice(0,16),last:now})}
+ Object.assign(o,{h:q.h||0,d:q.d,m:q.m,sl:!!q.sl,n:String(q.n||'').slice(0,16),last:now});NAMES.set(q.u,sysName(q.n))}
 const LAG_MS=110;/* draw other players this far in the past, so there are always two positions to slide between */
 function smoothOther(o,dt){const b=o.buf;if(!b||!b.length)return;const rt=performance.now()-LAG_MS;let a=b[0],c=null;
  for(let k=0;k<b.length;k++){if(b[k].t<=rt)a=b[k];else{c=b[k];break}}
@@ -3794,15 +3804,15 @@ async function shareStart(){if(!cur||cur.srv||cur.guest)return;if(share&&share.r
  try{const c=await sbc();const code=newCode(),sh={role:'host',code,seen:new Set(),n:0,sendT:0,chan:null,who:new Map()};
   sh.chan=c.channel('frostbound-room-'+code,{config:{broadcast:{self:false}}})
    .on('broadcast',{event:'pos'},({payload:q})=>{if(share===sh)onPos(q)})
-   .on('broadcast',{event:'hello'},({payload:q})=>{if(share!==sh||!q)return;const a=String(q.a||'').toLowerCase().slice(0,16);if(a)sh.who.set(q.u,a);sendSnap(sh,q.u,a);toast((String(q.n||'A friend')).slice(0,16)+' joined your world')})
-   .on('broadcast',{event:'chat'},({payload:q})=>{if(share===sh)onChat(q)})
+   .on('broadcast',{event:'hello'},({payload:q})=>{if(share!==sh||!q)return;const a=String(q.a||'').toLowerCase().slice(0,16);if(a)sh.who.set(q.u,a);sendSnap(sh,q.u,a)})/* (the chat says it when they're in, see sysSay) */
+   .on('broadcast',{event:'chat'},({payload:q})=>{if(share===sh)onChat(q)}).on('broadcast',{event:'sys'},({payload:q})=>{if(share===sh)onSys(q)})
    .on('broadcast',{event:'gedit'},({payload:q})=>{if(share!==sh||!q||sh.seen.has(q.id))return;sh.seen.add(q.id);if(validEdit(q.e)){applyEdit(q.e);sh.chan.send({type:'broadcast',event:'edit',payload:q})}})
    .on('broadcast',{event:'gsave'},({payload:q})=>{if(share!==sh||!q||!cur)return;const a=sh.who.get(q.u);if(!a||!q.s||!Array.isArray(q.s.inv)||q.s.inv.length>SLOTS.length)return;
      const g=q.s,num=v=>typeof v==='number'&&isFinite(v)?v:undefined;
      cur.guests=cur.guests||{};cur.guests[a]={inv:g.inv.map(x=>x&&typeof x.id==='string'&&ITEMS[x.id]&&Number.isInteger(x.n)&&x.n>0?{id:x.id,n:Math.min(x.n,STACK)}:null),x:num(g.x),y:num(g.y),z:num(g.z),hp:num(g.hp),th:num(g.th)};saveData()})/* keep each friend's bag and spot in your world, by account */
-   .on('broadcast',{event:'bye'},({payload:q})=>{if(q)others.delete(q.u)}).on('broadcast',{event:'skin'},({payload:q})=>onSkin(q))
+   .on('broadcast',{event:'bye'},({payload:q})=>onBye(q)).on('broadcast',{event:'skin'},({payload:q})=>onSkin(q))
    .subscribe();
-  share=sh;renderInvite();toast('World open to friends: code '+code)}
+  NAMES.clear();BYES.clear();share=sh;renderInvite();toast('World open to friends: code '+code)}
  catch(e){$('invmsg').textContent='Could not open your world: '+(e.message||e)}}
 function sendSnap(sh,to,acct){/* your world's changes, in pieces small enough to send */
  const str=worldSnap(acct),SZ=60000,n=Math.max(1,Math.ceil(str.length/SZ));
@@ -3811,6 +3821,7 @@ function validEdit(e){return e&&typeof e.o==='string'&&Number.isInteger(e.i)&&Nu
 function shareEdit(e){const sh=share;if(!sh||!sh.chan)return;const id=uid+':'+(++sh.n);sh.seen.add(id);
  sh.chan.send({type:'broadcast',event:sh.role==='host'?'edit':'gedit',payload:{id,e}})}
 function shareTick(dt){const sh=share;if(!sh||!sh.chan)return;
+ if(sh.role==='guest'&&!sh.said){sh.said=true;sysSay('join')}
  if(sh.role==='guest'){sh.saveT=(sh.saveT||0)-dt;if(sh.saveT<=0){sh.saveT=3;guestSave(sh)}}/* every few seconds, your friend's world keeps your bag and spot */
  sendPos(sh,sh.chan,dt)}
 function guestSave(sh){try{sh.chan.send({type:'broadcast',event:'gsave',payload:{u:uid,s:{inv,x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),hp:+hp.toFixed(2),th:+th.toFixed(2)}}})}catch(e){}}
@@ -3871,11 +3882,11 @@ async function joinCode(){commitUser();if(!user||!acctToken){showScr('account');
      if(parts.filter(x=>x!=null).length===q.n){got=true;clearTimeout(timer);let st;try{st=JSON.parse(parts.join(''))}catch(e){$('jmsg').textContent='Something went wrong, try again';return}
       const me=st.me||{};
       const w={guest:true,inv:Array.isArray(me.inv)?me.inv:undefined,x:me.x,y:me.y,z:me.z,id:'guest-'+code,name:st.name+' (friend)',seed:String(st.seed),gen:st.gen,broken:st.broken,dug:st.dug,cuts:st.cuts,fills:st.fills,mats:st.mats,fires:st.fires,fireL:st.fireL,furnL:st.furnL,chests:st.chests,drops:st.drops,beds:st.beds,furn:st.furn,furnD:st.furnD,rails:st.rails,wheels:st.wheels,carts:st.carts,dayT:st.dayT,hp:typeof me.hp==='number'?me.hp:10,th:typeof me.th==='number'?me.th:10,created:Date.now()};
-      loadWorld(w);share=sh;$('jmsg').textContent='';closeMenu();toast(st.me?'Back in '+st.name+' with your things':'Joined '+st.name)}})
+      loadWorld(w);NAMES.clear();BYES.clear();share=sh;$('jmsg').textContent='';closeMenu();toast(st.me?'Back in '+st.name+' with your things':'Joined '+st.name)}})
    .on('broadcast',{event:'pos'},({payload:q})=>{if(share===sh)onPos(q)})
    .on('broadcast',{event:'edit'},({payload:q})=>{if(share!==sh||!q||sh.seen.has(q.id))return;sh.seen.add(q.id);if(validEdit(q.e))applyEdit(q.e)})
-   .on('broadcast',{event:'bye'},({payload:q})=>{if(q)others.delete(q.u)}).on('broadcast',{event:'skin'},({payload:q})=>onSkin(q))
-   .on('broadcast',{event:'chat'},({payload:q})=>{if(share===sh)onChat(q)})
+   .on('broadcast',{event:'bye'},({payload:q})=>onBye(q)).on('broadcast',{event:'skin'},({payload:q})=>onSkin(q))
+   .on('broadcast',{event:'chat'},({payload:q})=>{if(share===sh)onChat(q)}).on('broadcast',{event:'sys'},({payload:q})=>{if(share===sh)onSys(q)})
    .on('broadcast',{event:'hostbye'},()=>{if(share!==sh)return;share=null;others.clear();try{sb.removeChannel(sh.chan)}catch(e){}cur=null;updateWho();openMenu();toast('Your friend closed their world')})
    .subscribe(st=>{if(st==='SUBSCRIBED')sh.chan.send({type:'broadcast',event:'hello',payload:{u:uid,n:user||'Player',a:(user||'').toLowerCase()}})});
   timer=setTimeout(()=>{if(!got){try{sb.removeChannel(sh.chan)}catch(e){}$('jmsg').textContent='No open world with code '+code+'. Check the code, and that your friend has it open.'}},9000)}
@@ -3891,6 +3902,17 @@ function chatAdd(name,text){if(!chatOn)return;const d=document.createElement('di
  b.textContent=name+': ';d.append(b,document.createTextNode(text));chatlog.appendChild(d);
  while(chatlog.children.length>8)chatlog.firstChild.remove();setTimeout(()=>d.classList.add('old'),12000)}
 function onChat(q){if(!q)return;const t=chatClean(q.t);if(!t)return;chatAdd(chatClean(q.n).slice(0,16)||'Player',t);sfx('click')}
+/* ---------- game messages in the chat: who joined, who left and how someone died ---------- */
+const DIED={cold:()=>'froze to death',frost:()=>'was slain by a Frostbite',pvp:by=>'was slain by '+(by||'a player')},NAMES=new Map(),BYES=new Map();/* NAMES: who's been seen here, so a goodbye knows the name. BYES: who just left */
+const sysName=n=>chatClean(n).slice(0,16)||'Player';
+function sysAdd(text,yellow){if(!chatOn)return;const d=document.createElement('div');if(yellow)d.className='sysy';d.textContent=text;chatlog.appendChild(d);
+ while(chatlog.children.length>8)chatlog.firstChild.remove();setTimeout(()=>d.classList.add('old'),12000)}
+function sysShow(q){const n=sysName(q.n);if(q.k==='join'){if(q.u!==uid){NAMES.set(q.u,n);BYES.delete(q.u)}sysAdd(n+' joined the game',true);if(!chatOn&&share&&share.role==='host'&&q.u!==uid)toast(n+' joined your world')}
+ else if(q.k==='die'&&Object.hasOwn(DIED,q.w))sysAdd(n+' '+DIED[q.w](q.by?sysName(q.by):''))}
+/* tell everyone here (you see it too) */
+function sysSay(k,w,by){const ch=chatChan();if(!ch)return;const q={u:uid,n:user||'Player',k,w,by};try{ch.send({type:'broadcast',event:'sys',payload:q})}catch(e){}sysShow(q)}
+const onSys=q=>{if(q&&q.u!==uid)sysShow(q)};
+function onBye(q){if(!q)return;const n=NAMES.get(q.u);others.delete(q.u);if(NAMES.delete(q.u))sysAdd(n+' left the game',true);BYES.set(q.u,performance.now())}
 function chatOpen(){if(!chatOn||!cur||menuOpen||invOpen||dead||mapOpen)return;
  if(!chatChan()){toast('Chat works on servers and in a friend\'s world');return}
  for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;chatform.hidden=false;chatlog.classList.add('typing');chatin.value='';chatin.focus()}
