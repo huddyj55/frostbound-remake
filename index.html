@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.69)</title>
+<title>Frostbound (Version 1.00.70)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -276,7 +276,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.69</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.70</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -469,7 +469,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Updates</b><span>Every hour the game checks for a newer version of Frostbound. If there is one, it saves your game and reloads, so everyone in a server is on the same version.</span>
    <b>Coal and iron</b><span>Coal ore and iron ore are in the stone underground (iron a little deeper). Coal ore gives coal; iron ore needs a pickaxe and gives raw iron. Smelt raw iron in a furnace for iron ingots, and click 3 iron ingots in your bag to make an iron block. Click an iron block or a mervanum block to turn it back into 3 ingots. Coal + 1 wood makes a campfire.</span>
    <b>Rails</b><span>Click an iron ingot in your bag to make 4 rails. Pick them in your hotbar and right click the top of a block to lay one. Like in Minecraft, a new rail turns to join the rails next to it (and a rail on its own turns to join the new one); with no rails nearby it runs away from you. Right click a rail with another rail to make a crossing (a new rail between two lines of track that meet becomes one too); carts go straight over it. Left click a rail to pick it up.</span>
-   <b>Carts</b><span>Click an iron ingot in your bag to make 2 wheels. Right click a rail to put a wheel on it. 4 wheels make a cart: a 2x2 square on two tracks side by side, or 4 in a row on one track. Walk into a cart to push it along the track. Carts touching end to end join up and move together. Jump onto a cart to ride it while someone pushes. Right click a cart with a block to build on it: the first block on a square goes down between the wheels, the next ones stack on top, and your build goes with the cart. Put a furnace on a cart (it faces you when you put it down), right click it and put coal or wood in (either slot): the cart rolls the way the back of the furnace points until the fuel runs out. Each square of a cart can have a furnace: the more furnaces pulling (on one cart or on carts joined together), the faster it goes. Left click to take a block or the furnace off, or to pick up an empty cart and get its wheels back.</span>
+   <b>Carts</b><span>Click an iron ingot in your bag to make 2 wheels. Right click a rail to put a wheel on it. 4 wheels make a cart: a 2x2 square on two tracks side by side, or 4 in a row on one track. Walk into a cart to push it along the track. Carts touching end to end join up and move together. Jump onto a cart to ride it while someone pushes. Right click a cart with a block to build on it: the first block on a square goes down between the wheels, the next ones stack on top, and your build goes with the cart. Put a furnace on a cart (it faces you when you put it down), right click it and put coal, wood or magma in (either slot): the cart rolls the way the back of the furnace points until the fuel runs out. Each square of a cart can have a furnace: the more furnaces pulling (on one cart or on carts joined together), the faster it goes. Left click to take a block or the furnace off, or to pick up an empty cart and get its wheels back.</span>
    <b>Chests and furnaces</b><span>Open your bag next to a chest or furnace (or right click it) and its slots show above your bag. Click to move things, shift+click to send a whole stack across. A furnace smelts one thing every 5 seconds while it has fuel, even when you walk away: raw mervanum, raw iron or clay in the left slot, coal (lasts 8 things), wood or planks in the middle, and the results come out on the right.</span>
    <b>Seed 4</b><span>Makes a world shaped like the Earth: the real continents and islands, with the oceans frozen so you can walk across them. You start in France. Info shows where you are in latitude and longitude.</span>
    <b>Weather</b><span>Clear, light snow (a little colder), fog (you can only see close by, and frostbites come out even in the day), a cold snap (the screen frosts over and you lose heat 2.5 times faster: stay near a fire) or a blizzard. In servers everyone gets the same weather.</span>
@@ -1395,7 +1395,7 @@ let SEG=null;/* the part of the column being drawn now (its draw item), or null 
 function drawCol(f,it){SEG=it.length>7?it:null;try{f(it[2],it[3],it[4],it[5])}finally{SEG=null}}
 let WATC=null;function waterCol(){if(WATC)return WATC;const c=(SPR&&SPR.iceRGB)||[153,217,234];return WATC='rgb('+[123,178,255].map((v,k)=>Math.round(v*.55+c[k]*.45)).join(',')+')'}
 function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
- ctx.strokeStyle='#cfd6dc';ctx.lineWidth=1;
+ ctx.strokeStyle='#000';ctx.lineWidth=1;
  if(!SPR){const Yt=Y-t.l*K,water=t.g<2;
   if(SPR)ctx.drawImage(SPR[water?'ice':'snow'][dk],X-16,Yt);
   else poly(ctx,[X,Yt,X+16,Yt+8,X,Yt+16,X-16,Yt+8],water?'#99d9ea':'#ffffff');
@@ -1434,12 +1434,12 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
   /* a faint line where one block sits on another, so a tower shows each block */
   if((r&&solid(i,j,L+1)&&!solid(i+1,j,L+1))||(d&&solid(i,j,L+1)&&!solid(i,j+1,L+1))){ctx.strokeStyle='rgba(40,50,60,.22)';ctx.lineWidth=1;ctx.beginPath();
    if(r&&!solid(i+1,j,L+1))seg(X+.5,Yv+16.5,X+16.5,Yv+8.5);if(d&&!solid(i,j+1,L+1))seg(X-15.5,Yv+8.5,X+.5,Yv+16.5);ctx.stroke()}
-  ctx.strokeStyle='#cfd6dc';ctx.lineWidth=1;ctx.beginPath();segN=0;
+  ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.lineCap='square';ctx.beginPath();segN=0;/* (square ends: no gaps where two squares' lines meet) */
   if(top)topEdges(i,j,L,X,Yv,cut0);
   /* light lines down the wall corners, and along the top of a window (the block over an opening) */
   if(r){seg(X+.5,Yv+16.5,X+.5,Yv+16.5+K);seg(X+16.5,Yv+8.5,X+16.5,Yv+8.5+K);if(under)seg(X+.5,Yv+16.5+K,X+16.5,Yv+8.5+K)}
   if(d){seg(X-15.5,Yv+8.5,X-15.5,Yv+8.5+K);seg(X+.5,Yv+16.5,X+.5,Yv+16.5+K);if(under)seg(X-15.5,Yv+8.5+K,X+.5,Yv+16.5+K)}
-  if(segN)ctx.stroke();selHook(i,j,L)}
+  if(segN)ctx.stroke();ctx.lineCap='butt';selHook(i,j,L)}
  ctx.globalAlpha=a0;colHook(i,j)}
 /* a full block (not a triangle): for deciding which faces of the blocks around it show */
 function shadow(X,Y,w){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(X,Y+8,w,w/2,0,0,7);ctx.fill()}
@@ -2048,7 +2048,7 @@ function blockIcon(id){if(BICON[id])return BICON[id];if(!SPR)return null;
  const c=document.createElement('canvas');c.width=32;c.height=32;const x=c.getContext('2d');
  for(let b=0;b<2;b++){x.drawImage(R,16,8+b*K);x.drawImage(L,0,8+b*K)}
  x.drawImage(T,0,0);
- x.strokeStyle='#cfd6dc';x.lineWidth=2;x.beginPath();
+ x.strokeStyle='#000';x.lineWidth=2;x.beginPath();
  x.moveTo(16,0);x.lineTo(32,8);x.lineTo(16,16);x.lineTo(0,8);x.closePath();
  x.moveTo(16,16);x.lineTo(16,16+2*K);x.moveTo(1,8);x.lineTo(1,8+2*K);x.moveTo(31,8);x.lineTo(31,8+2*K);
  x.moveTo(0,8+2*K);x.lineTo(16,16+2*K);x.lineTo(32,8+2*K);x.stroke();
@@ -2884,7 +2884,7 @@ function drawCube(m,X,Yv,top,r,d){const ba=BLOCKART[m];
   if(top){shape(cc.T,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8]);if(tx){const u=16/tx.width;artFace(tx,u,u/2,-u,u/2,X,Yv)}}}
  else{const C=blockCols(),cm=m==='clay'?CLAYC:C[m==='wood'&&C.wood?'wood':m==='ice'?'ice':m==='stone'?'stone':'snow']||C.snow;
   if(r)shape(cm.R,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);if(d)shape(cm.L,[X-16,Yv+8,X,Yv+16,X,Yv+16+K,X-16,Yv+8+K]);if(top)shape(cm.T,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8])}
- ctx.strokeStyle='rgba(40,50,60,.22)';ctx.lineWidth=1;ctx.beginPath();
+ ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.beginPath();
  if(top){ctx.moveTo(X-15.5,Yv+8.5);ctx.lineTo(X+.5,Yv+.5);ctx.lineTo(X+16.5,Yv+8.5)}
  if(r){ctx.moveTo(X+16.5,Yv+8.5);ctx.lineTo(X+16.5,Yv+8.5+K)}if(d){ctx.moveTo(X-15.5,Yv+8.5);ctx.lineTo(X-15.5,Yv+8.5+K)}
  if(r&&d){ctx.moveTo(X+.5,Yv+16.5);ctx.lineTo(X+.5,Yv+16.5+K)}ctx.stroke()}
@@ -2990,7 +2990,7 @@ function pickChest(f){if(TEST())return;if(Math.hypot(f[0]+.5-pl.x,f[1]+.5-pl.y)>
    even when you walk away (raw mervanum -> mervanum ingot, iron ore -> iron ingot, clay -> brick).
    It cooks food the same way: raw meat -> cooked meat, any fish -> cooked fish (rotten fish can't be cooked).
    Fuel: coal lasts 40 s (8 things), wood 7.5 s, planks 5 s ---------- */
-const SMELT={mvchunk:'ingot',ironraw:'ironingot',ironore:'ironingot',clay:'brick',meat:'cookedmeat',rawshrimp:'cookedshrimp',rottenfish:'cookedfish',fish:'rottenfish',fish_g:'rottenfish',fish_y:'rottenfish',fish_o:'rottenfish',fish_s:'cookedfish',fish_g_s:'cookedfish',fish_y_s:'cookedfish',fish_o_s:'cookedfish'},FUEL={coal:40,wood:7.5,planks:5},SMELT_T=5;
+const SMELT={mvchunk:'ingot',ironraw:'ironingot',ironore:'ironingot',clay:'brick',meat:'cookedmeat',rawshrimp:'cookedshrimp',rottenfish:'cookedfish',fish:'rottenfish',fish_g:'rottenfish',fish_y:'rottenfish',fish_o:'rottenfish',fish_s:'cookedfish',fish_g_s:'cookedfish',fish_y_s:'cookedfish',fish_o_s:'cookedfish'},FUEL={coal:40,wood:7.5,planks:5,magma:70},SMELT_T=5;
 const okS=x=>x&&ITEMS[x.id]&&x.n>0?{id:x.id,n:Math.min(STACK,x.n|0)}:null;
 function furnClean(f){const s=Array.isArray(f.s)?f.s:[];return{s:[okS(s[0]),okS(s[1]),okS(s[2])],prog:+f.prog||0,burn:+f.burn||0,t0:+f.t0||Date.now()}}
 /* work out what happened since it was last looked at (the same on everyone's screen, since it only uses the clock) */
@@ -3075,7 +3075,7 @@ function cookPick(id){if(held_){toast('Put down what you\'re holding first');ret
  const n=Math.min(have,STACK-(a?a.n:0));if(n<=0){toast('The furnace is full');return}
  for(let k=0;k<n;k++)take(id);if(a)a.n+=n;else F.s[0]={id,n};
  storeSave(SSLOTS.find(sl=>sl.k==='f'));sfx('place');
- toast('Cooking '+n+' '+ITEMS[id].toLowerCase()+(F.burn>1e-6||(F.s[1]&&FUEL[F.s[1].id])?'':'. Add fuel (coal, wood or planks) to start'))}
+ toast('Cooking '+n+' '+ITEMS[id].toLowerCase()+(F.burn>1e-6||(F.s[1]&&FUEL[F.s[1].id])?'':'. Add fuel (magma, coal, wood or planks) to start'))}
 /* shift+click in the bag: send the stack to the chest (or the right furnace slot) */
 function storeShiftIn(q){const x=inv[q];if(!ok(x)||!SSLOTS.length)return false;
  if(SSLOTS[0].k==='h'){const k=storeFire,a=fireFood.get(k)||[];if(!(SMELT[x.id]&&FOOD[SMELT[x.id]])){toast('Only raw food can go on the campfire');return true}
@@ -3145,12 +3145,22 @@ const COZY={day:[255,244,228],dusk:[255,200,172],night:[104,88,148],fire:[235,12
 /* drawn at a quarter of the game's size (light is soft, so it looks the same) and stretched smoothly over the picture: about
    1/16 of the work. The vignette is made once per screen size and reused */
 const LQ=4,VIG=document.createElement('canvas'),vx=VIG.getContext('2d');
+/* light by block, for the lowest graphics: a tiny picture with one dot for every square of ground, laid over the world turned like the blocks. A fire lights the
+   squares around it in 3 steps. One small picture for all of it, instead of a soft glow for every fire: with many fires that takes about half the time */
+const BLc=document.createElement('canvas'),BLg=BLc.getContext('2d',{alpha:false}),BLs=document.createElement('canvas');let BLk='',BLon=false;
+function blockLight(amb,dark){const R=Math.ceil((W/32+(H/2+60)/8)/2)+2,n=R*2+1,z=Math.round(pl.z)*K,ci=Math.floor(pl.x),cj=Math.floor(pl.y),k=amb.join();
+ if(k!==BLk){/* the light round one fire, 7 x 7 squares (made again when it gets darker or lighter) */BLk=k;BLs.width=BLs.height=7;const g=BLs.getContext('2d');
+  for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const d=Math.hypot(a,b),f=d<1.2?.9:d<2.3?.6:d<3.3?.3:0;if(!f)continue;g.fillStyle='rgb('+amb.map((v,q)=>Math.round(v+([255,214,160][q]-v)*f))+')';g.fillRect(a+3,b+3,1,1)}}
+ if(BLc.width!==n){BLc.width=n;BLc.height=n}BLg.globalCompositeOperation='source-over';BLg.fillStyle='rgb('+k+')';BLg.fillRect(0,0,n,n);BLg.globalCompositeOperation='lighten';
+ for(const [fx,fy] of fireLights){const X=(fx-lastOX)/16,Y=(fy+4-lastOY+z)/8,i=Math.floor((X+Y)/2),j=Math.floor((Y-X)/2);BLg.drawImage(BLs,i-ci+R-3,j-cj+R-3)}
+ ctx.save();ctx.globalCompositeOperation='multiply';ctx.imageSmoothingEnabled=false;ctx.transform(16,8,-16,8,lastOX+(ci-cj)*16,lastOY+(ci+cj-2*R)*8-z);ctx.drawImage(BLc,0,0);ctx.restore()}
 let GLOW=null;/* the glow round a fire, kept as a picture (made again when it gets darker or lighter) */
 function glowPic(a){if(GLOW&&GLOW.a===a&&GLOW.rs===RS)return GLOW.c;const r=44*RS,c=document.createElement('canvas');c.width=c.height=r*2;const x=c.getContext('2d'),g=x.createRadialGradient(r,r,0,r,r,r);g.addColorStop(0,`rgba(255,140,40,${a})`);g.addColorStop(1,'rgba(255,140,40,0)');x.fillStyle=g;x.fillRect(0,0,r*2,r*2);GLOW={a,rs:RS,c};return c}
 function cozyLight(night,dusk,aur=0){
  if(LITE){/* simple lighting: one tint over the picture and the glow at each fire, nothing stacked on top of the game */
   if(LC.style.display!=='none')LC.style.display='none';
   const mix=(a,b,t)=>a.map((v,k)=>Math.round(v+(b[k]-v)*t)),amb=mix(mix(COZY.day,COZY.night,night),COZY.dusk,dusk*(1-night)),dark=Math.max(night,dusk*.35);
+  BLon=RS===1&&fireLights.length>=(BLon?10:16);if(BLon){if(night>.03||dusk>.03)blockLight(amb,dark);return}/* the lowest setting, with lots of fires: light by whole blocks (with only a few, the soft glow is just as fast) */
   ctx.save();if(night>.03||dusk>.03){ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgb(${amb})`;ctx.fillRect(0,0,W,H)}
   ctx.globalCompositeOperation='lighter';for(const [fx,fy] of fireLights){const r=44;if(fx+r<0||fy+r<0||fx-r>W||fy-r>H)continue;ctx.drawImage(glowPic((.07+dark*.2).toFixed(2)),fx-r,fy-r,r*2,r*2)}
   ctx.restore();return}
