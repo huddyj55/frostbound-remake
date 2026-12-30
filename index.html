@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.70)</title>
+<title>Frostbound (Version 1.00.71)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -276,7 +276,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.70</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.71</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -595,6 +595,8 @@ const BLOCKART_SRC={"icestone": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA
 const BLOCKART={};
 /* Kenji's coal ore, iron ore and iron block (his top and side pieces put together, sides shaded like the other blocks) */
 Object.assign(BLOCKART_SRC,{coalore:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAABcUlEQVR4Xq2VsU4CQRCG94hY4kNhK6W8AQWFhYUxxMSGwsrCwsI3wBJa6OkojI2JCeEFREooMP8mcxmW2XHmjj+55HK3N/+3/87ehlBDw6fnPa4aJUJR5WPJdDR6Dx+Lubue64PcbGFO6navw8P9rbnumSUBb8w03gKiknJjmiVm6JUGIgKkM04jrioJ5GAJvFF7U5GWJibgNSZpyVjgkEjjbvBYaR9z81T8nTau17/ZxyXYbH7DeDwJzeZ5rGVpNMuYXK3ValkyH/TAbreNL0ANAy1iTTk4bkwqATqdq/gMSQAEqZxKkjGpsPRAq3UhsvyXkGZ8lIAmSoODaOYwnk1nZcn2ZTveS8/iNrSkwJVLhM+YzMg8BYC+vz4L01mQKk1EipobaxJ/xWkiaEwSNStpvf5RDbjeXl+O/NTDiEA4AMQhLACScbkLLPgAIYhcAljzNHbN2AVAkpqVEuBNZzGuBCCB8CXwGJ9ESAQHSp1ifz1IydVitxfEAAAAAElFTkSuQmCC",ironore:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAABYElEQVR4Xq2VsW7CQAyGA+ocHoOJpWWDBfEuDAwMHaqqQmJhYGJgYOBdEAvd2g5kqLpVrKhq4AVAPsknx/icM+GToqBE5/873x1JkgpMZ/MzXBVKJLVbBodCx6/P5nqmAaHgx34v+Vpv/FwsIlECWpshHKESQIyIKhC7vijBBRBNRBSIDUa0LlAkkYIADebrek+oiBPgM46dkUVSqgki9Ze3SfAch9YUwIK0sJXBcHR+gEGn09GNTdOGu2vBVYHa+/2vL+MEEC7CN5kkVtYlfM+DkYKAJBJqcVkwhc6YU6cPWt1O4T105O9wuBoUy3e2K4Q320/uovgOYDjes+27/22VgGDg5+PTZ2EwfQa4Y6idBAncrByt1RKr5aIm7oEy+Ga1BlPEv2JLR/L8/6rNCG83zJhPTv0YxYiEBGi4FIyoAogmQgU4WrBJQBORBGKCbxKQRKiAJfguwNLAB6VKsQtDy7tDa0rkdQAAAABJRU5ErkJggg==",iron:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAAA8UlEQVR4Xr2VzQkCMRBGE7AD2UI82IRNCLZgHbYgiD3swRY8CHqwBMXFGlYmEEjC7PhNfvaD3DbzXsJM1piC9NfbSKughLE5m6egm/VKXU+1AT2tRgQSQMFpEBFRIBesEWEFaoERkUigFVgScQJzgTkRe+4v47LrcqaxOM/H3SyoyncYXLG5RAjs4wR8WouEYFaglQgHFgVqiUhgSCBXBAH7uDGkSdC09FSzasCU/W5royZEkzarFhyGfYo1N/J5v1Bvd+L0Y/FnhIggAhw46oF/kUQkAQmsEvDhRDgBBJwlwImEAhpwldCNHI4n1Qin+QEIqHlVTB6v6AAAAABJRU5ErkJggg=="});
+/* Kenji's own stone, clay, ice, snow, iron and mervanum */
+Object.assign(BLOCKART_SRC,{stone:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAABK0lEQVR42s1WMQ6DMAy0K0ZGJATiAZ2qPqdbv1AxMTAyMKF+oVufg5h4AAIhMbLTKQhCQkwSpHoDEt/lctgGMIgsL6YsLyaTHKgLLHqfJjGeSoB62iNEUBe46QcAAIh8z4gIqoDdIAQAgLFrV9/Y+7qsjIigCpgCwAjxJClEUCS1G4RkYJ1YEkHRHTf9IAQ+qgrLdb3fhOqkSYxIdbaJKnskHGoCkKhC8UDke1CXlXA/iYDqxIyg7JR7ORwbpmLJda7owsvICsye1LI1ke/tgjf9MBt5Q4CZTHXPqjUqpeqyWpGYf8NGYTKbwbDSJEbUaTbWCxGlB8h6gqxYifYpSzEf7893Grt2ZbrI9zadcPnMr3WDEF7Px7FmpDsHWG/HfzOQnDmSGYWNofQH6Rq127TCIBcAAAAASUVORK5CYII=",clay:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAABOElEQVR42tVWOw6DMAy1JXZmJKSqW0cWpC5d27kH6QU4ABfgIJ3L2qUSCyMbqoSUuSegA6IExw7/oR5DyHvxs58DsCDy+Fzn8blecgbOBebWgyjFTQmMve0UIrgm8Bwi1g35rQHOPtVvLTz41gOzQtvrNnuDRCaCNmA9/OMeAADuj6eVwPVyAgCA6lWaGWGI4BCwRIQCSOusNBoRHAu8RQRJiqiD61pTHefG0JkOq9+7ZItqTuhF6+9MmZBNv7dRzpW55NAUha7fbfTWB6Z4Du3rrKg6jQiRXo8z/xnflFkP9D/kXK5HgkjT6kj9oFc/ii9GzsRQslqRhNbzNCQPkMCDKEW0eT5nq2yxKnv7UXB9RuDY4dOSGfKFFli68bRhNFEaW6pXHceSOdlS/d8Pki2fZItijUfpF8rKrnC1V6IDAAAAAElFTkSuQmCC",ice:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAAAu0lEQVR42s2Wuw2AMAxEfYgVoE/FIuzCTNmFRajowxBQIYFEgn8RuIQo93wHTogMFZe0xyXtlj2gFX56Pg09qgJwu5WAwFNYA4IawhIQaIXH0BER0bxu7HdPIPAU1oDA02pNNPhK/KyWYyHXcncAqajk+2AB1BR2BbDE0+Q6uubv4VBuv9tvaLFSE9U09BAPIu/RLBrFY+he3SmteR3FHJBcTKX4xIcRF+QUy3VtPo5/cyGpeSUzlcel9AC6SHzdhfemtQAAAABJRU5ErkJggg==",snow:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAAAtElEQVR42sVWQRJAMAzsdoaH8P8n8RAOHIgxplWbNLoXB5LdxDZNCAZsJyw5oCVOJgPgKiBFPK/Hc+h0QmCpuJj8gxB4EDNCwBCn2m0VAo+KGSFgzFUCGwMA0FTNEr19j7/ankMMjRGZtksrNe+zPpBfMK/646XxkHDFv8nFjNIteA6eUjyek6nZIPK6A+hR3OIyisVReQYzR+wy2C2+ykIyLUdHcqYS4rGvvJB4rmQm1FhKdyVIdSNR+svjAAAAAElFTkSuQmCC",iron:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAABD0lEQVR42rWWvQ3CMBBGv0PZAKVNGaR0IDEAomMCOlZgFFagywTpEANEIp0lu0wbZQZTIKMQjInty1WWZd97/jcQEVXd6KpudEwOCgXb6g/bNc0qMAZn6RIA0HZ9sAhxgGNEiGPEMTNCHOAYEeIEh4jQHGAfEbIdKSUkACAvViwCrnyJrYNpGCsypX/iShAq4tN+AQCP2x3/RPJiBSXkO/kvsBLy3d4VhklV3egsXXptuPEIQ5bKMBMlJOC5xhx7pO16KCFfx/ByLTXnrp86g+fTkT4uorlFhmDnVcwtYgNPeoxiRVxgr+fYJvK43bHZ777KU8FBH5KhyPDomrIPOOpLNp6REDBLXK6lNjKh8QT4XMghFlcKXQAAAABJRU5ErkJggg==",mv:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAABG0lEQVR42rWWoQ7CMBCG/4M5ngA9wRvMobF45B4AgeYRECzBkCBRJARLgiEEM0fIBAQcCeEBkDDETFfW0euNM0vWrd+3W3s9QBB+EKZ+EKaSOcgVDAD1ZgMA8Lo/AQDXeEZ/FdDBeriIUBVgiQhJwKfVGADQ6vadRUgCVmNyTBANp2wR4oCjZQbu1ID1O7t3SZLv5xgixAEXRZEAR8Sz2ceLfWwcexxuojpCRQKmTLQHPSuB82Zb+uW5NeAHYaoXFI6IKmALVnmeaUC96iK70TwnwgUbM+AygeS9rwyY1sKvjEiEiVNqy/4lB6xuQ1YhKlvNXLCoFOsTuoArOYxs1wT7MLIVMQlUdhzbdkKSzkjUkunh0pKJooqm9AONMtfgrrEv3gAAAABJRU5ErkJggg=="});
 /* magma: Kenji's block (his three faces slid together) */
 BLOCKART_SRC.magma="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAACSUlEQVR42q1WPWvjQBQcfRiSQOxWRSCVuCZNSClSqEgRUhrchICLa+4vGKNwRv8hTQqBcSNwaa5IocK4TpMmuDK4UJsYTMBIukJ6q11ZqziyBwyydrUzb2bfSsAe2Hx1k81XN9lnDXUf4u4vHwAQ96wk7lm1hCg/mRy/tBMA6P8Zs3uLzQmG95fo+zP2f7RYKwd1gFkdhAI5g20wchK6azT6LhVHALTBvHIht2MxMdH1KRMOAI0jT/lRBPQgZTx8vkXRer7i4f1lOu7P2D0CPQsA6s1YqRTA2/Z44Ulz5u/BNoAgFMZKRUqE6EVibTCXLuZ2LESOyeYRIscEJM+cN9a5K0EoRKvejBU97llJxJHL8DB6xfD5lsXCMBKrkyIj7/szwAfcpzbinpWosA1og3kl+XljLVwXfw+//8F9apfav9icbAl0O1YqyDag0wUp3AesE7JK2R6hVg1CoVsQhNBxdQx8fgj97MLKs+XjkYgkF7z3Ti6mxH4mJghTzqtj6NHdWUqAJaLr0zyKLBoess3J4/HCy20PQggOByEix4T2+QHiVbXJMq327gzs2jG3VVeACLXpCn/fuqn1RJxVzLpnsmTk2mSZngPUhjS4JarZEuwvtiJ1iBCRbQBZpcX1SEDjyFOkBxEJQrOV75FmS8g0ckwxJqqYn8/ZTeCP5sqjWHBlukr3yHQl75jsPcDmctXK3gnKd29BwRFeRMnu5sllFdf6HihzhAQRcXHsO+JaHySCEHKBNiZX9S7EtQTIoqlDfBAc4qP0P8hybQQdyEDHAAAAAElFTkSuQmCC";
 for(const [m,src] of Object.entries(BLOCKART_SRC)){const im=new Image();im.onload=()=>{
@@ -1413,7 +1415,7 @@ function drawTile(i,j,X,Y){const t=tile(i,j),dk=(i+j)&1;
   const ba=BLOCKART[m];
   if(ba){/* Kenji's drawn blocks: each face exactly as he drew it */
    if(r)ctx.drawImage(ba.R,X,Yv+8);if(d)ctx.drawImage(ba.L,X-16,Yv+8);
-   if(top){const tm=cut0?m:topMatOf(i,j,L),bt=BLOCKART[tm];if(bt)ctx.drawImage(bt.T,X-16,Yv);else{const ct=C[tm==='stone'?'stone':tm==='ice'?'ice':'snow']||C.snow;shape(ct.T,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8])}}}
+   if(top){const tm=cut0?m:topMatOf(i,j,L),bt=BLOCKART[tm];if(tm==='ice'&&!cut0&&L===t.l-1&&t.g<2&&t.l<t.base)shape(waterCol(),[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8]);/* a hole dug in the ice: water */else if(bt)ctx.drawImage(bt.T,X-16,Yv);else{const ct=C[tm==='stone'?'stone':tm==='ice'?'ice':'snow']||C.snow;shape(ct.T,[X,Yv,X+16,Yv+8,X,Yv+16,X-16,Yv+8])}}}
   const mt=ba?null:MVTEX[m];
   if(ba){}else if(mt){/* mervanum: your pixel art mapped onto the block faces */const cc=MVCOL[m],tx=MV[mt[0]],lx=MV[mt[1]],rx=MV[mt[2]];
    if(r){shape(cc.R,[X,Yv+16,X+16,Yv+8,X+16,Yv+8+K,X,Yv+16+K]);if(rx){const u=16/rx.width;artFace(rx,u,-u/2,0,K/rx.height,X,Yv+16)}}
@@ -2077,7 +2079,8 @@ function icon(id,x,y,c=ictx){/* item pictures come from your own art, scaled dow
  if(id==='rail'&&RAILIMG.complete){c.drawImage(RAILIMG,x,y+2);return}
  if(id==='wheel'){const w=wheelImg();if(w){c.drawImage(w,x+4,y+3);return}}
  if((id==='mvraw'||id==='mv')&&mvIcon(id)){c.drawImage(BICON[id],x,y,16,16);return}
- if(id==='snow'&&blockIcon('snow'))c.drawImage(BICON.snow,x,y,16,16);
+ if(['snow','stone','ice','clay','mv'].includes(id)&&BLOCKART[id]){c.save();c.imageSmoothingEnabled=false;c.drawImage(BLOCKART[id].full,x,y+2,16,11);c.restore()}
+ else if(id==='snow'&&blockIcon('snow'))c.drawImage(BICON.snow,x,y,16,16);
  else if(id==='wood'&&LOG.complete)c.drawImage(LOG,x,y+5);
  else if(PICKI[id]){if(PICKI[id].complete)c.drawImage(PICKI[id],x,y)}
  else if(id==='clay'){if(!BICON.clay){const cc=document.createElement('canvas');cc.width=cc.height=16;const g=cc.getContext('2d');const P=(col,pts)=>{g.fillStyle=col;g.beginPath();g.moveTo(pts[0],pts[1]);for(let k=2;k<pts.length;k+=2)g.lineTo(pts[k],pts[k+1]);g.closePath();g.fill()};P(CLAYC.T,[8,1,15,4.5,8,8,1,4.5]);P(CLAYC.L,[1,4.5,8,8,8,15,1,11.5]);P(CLAYC.R,[8,8,15,4.5,15,11.5,8,15]);BICON.clay=cc}c.drawImage(BICON.clay,x,y)}
