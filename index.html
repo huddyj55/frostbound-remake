@@ -2,15 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.73)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Frostbound (Version 1.00.74)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Frostbound">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&display=swap" media="print" onload="this.media='all'">
 <style>
@@ -144,7 +145,7 @@ body.inmenu #chatlog,body.inmenu #chatform{visibility:hidden}
 #invtip{position:fixed;z-index:11;pointer-events:none;display:none}
 #hot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9;image-rendering:pixelated;cursor:pointer;touch-action:none}
 @media(pointer:coarse){/* phones: hotbar in the bottom-left corner (out of the way of the touch buttons), Menu up top (the bag has its own round button) */
- .newbtn{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}.hud{left:calc(100px + env(safe-area-inset-left,0px))}}
+ .newbtn{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}.hud{left:calc(100px + env(safe-area-inset-left,0px))}#goal{max-width:min(340px,calc(100vw - 205px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)))!important}}
 .hud [hidden]{display:none}
 #goal{position:relative;background:rgba(7,13,20,.72);color:#f2f7fa;padding:7px 34px 8px 12px;font-family:Silkscreen,monospace;font-size:14px;line-height:19px;max-width:min(340px,62vw);white-space:normal}
 #goal b{display:block;color:#ffcf3f;font-weight:normal}#goal span{color:#cfe3ee}#goal.done b{color:#7dff8a}
@@ -154,7 +155,7 @@ body.inmenu #chatlog,body.inmenu #chatform{visibility:hidden}
 #info[hidden]{display:none}
 #fpsC{position:fixed;z-index:6;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));background:rgba(7,13,20,.82);border:3px solid #132b42;padding:3px 8px;color:#f2f7fa;font-family:Silkscreen,monospace;font-size:14px;line-height:18px;pointer-events:none;white-space:nowrap}#fpsC b{color:#a8dcee;font-weight:normal}
 @media (pointer:coarse){#fpsC{bottom:auto;top:calc(124px + env(safe-area-inset-top,0px));font-size:12px}}
-#achPop{position:fixed;z-index:8;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);transition:transform .35s;display:flex;align-items:center;gap:10px;background:rgba(7,13,20,.92);border:3px solid #132b42;padding:6px 14px 6px 8px;color:#f2f7fa;font-family:Silkscreen,monospace;font-size:14px;line-height:18px;pointer-events:none;white-space:nowrap}
+#achPop{position:fixed;z-index:8;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,calc(-110% - 20px - env(safe-area-inset-top,0px)));transition:transform .35s;display:flex;align-items:center;gap:10px;background:rgba(7,13,20,.92);border:3px solid #132b42;padding:6px 14px 6px 8px;color:#f2f7fa;font-family:Silkscreen,monospace;font-size:14px;line-height:18px;pointer-events:none;white-space:nowrap}
 #achPop.show{transform:translate(-50%,0)}#achPop canvas,#achList canvas{width:32px;height:32px;image-rendering:pixelated;flex:none}#achPop b{display:block;color:#ffcf3f;font-weight:normal}
 #achList{list-style:none;margin:0;padding:0}#achList li{display:flex;align-items:center;gap:12px;padding:6px 8px;font-family:Silkscreen,monospace;font-size:14px;line-height:18px;color:#f2f7fa}#achList li span{color:#a8dcee;display:block;font-size:12px}#achList li.lock{opacity:.38}#achList li.lock canvas{filter:grayscale(1) brightness(.5)}
 #info table{border-collapse:collapse}#info td{padding:0 10px 0 0;white-space:nowrap;vertical-align:top}#info td:first-child{color:#a8dcee}
@@ -219,6 +220,7 @@ body.inmenu #chatlog,body.inmenu #chatform{visibility:hidden}
 .foot{position:fixed;bottom:8px;font-size:16px;line-height:24px;color:var(--snow);text-shadow:1px 1px 0 var(--ink);opacity:.85}
 .foot.l{left:12px}.foot.r{right:12px}
 @media(max-height:520px){.foot{display:none}.menu{padding:10px}.scr{gap:8px}.scr h2{font-size:22px;line-height:26px;margin:0}.menu .mbtn{padding:4px 12px}}/* short phone screens: keep the buttons clear */
+@supports(padding:max(0px)){@media(pointer:coarse){.menu{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}}}/* phones: the picture goes to the very edges, the buttons stay clear of the camera and the round corners */
 body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inmenu #toast,body.inmenu .pad{visibility:hidden}
 .panel{display:none}
 .menu h1,.panel h1{font-family:"Pixelify Sans",Silkscreen,monospace;font-weight:700;font-size:clamp(32px,8vw,56px);line-height:1;margin:0;letter-spacing:1px;color:var(--snow);text-shadow:4px 4px 0 var(--deep),0 0 24px rgba(168,220,238,.35);overflow-wrap:anywhere}
@@ -276,7 +278,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.73</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.74</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -470,7 +472,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Penguins</b><span>Click a penguin 3 times to get raw meat. Pick the meat in your hotbar and right click to eat it.</span>
    <b>Knives</b><span>Make a knife from 1 stone and 1 wood (click your stone in the bag). A knife is your weapon: left click to swing it, and it hits the nearest animal in reach (or player, if friendly fire is on). It hits twice as hard as your hand. Knives can't break blocks. You also need a knife to clean shrimp and scrape the scales off fish.</span>
    <b>Frostbites</b><span>Little ice creatures that come out at night, in blizzards and in fog. They chase you and their bite makes you colder and hurts. Hitting one knocks it back, but it comes straight back for you. They're a bit slower than you, they're scared of campfires and furnaces, and 3 hits shatter one (you get ice). In the morning they fade away. Nights are long, so stay near a fire.</span>
-   <b>Dogs</b><span>Wild dogs wander the snow. Hold meat and right click one to make it your pet and give it a name. It follows you and growls when a Frostbite is near. Click your dog to change its name or set it free. Right click it to make it stay, and again to make it follow. Nobody can hurt it. (Pets live in your own worlds, not on servers yet.)</span>
+   <b>Dogs</b><span>Wild dogs wander the snow. Hold meat and right click one to make it your pet and give it a name. It follows you and growls when a Frostbite is near. Click your dog to change its name or set it free. Right click it to make it stay, and again to make it follow. Nobody can hurt it. On servers and in friends' worlds it comes and goes with you, and everyone can see it. You can have 4.</span>
    <b>Deer</b><span>Deer live in the snowy forests. They're shy and run if you get close. Click one 4 times for 2 or 3 raw meat.</span>
    <b>Planks</b><span>In your bag, click wood: 1 wood makes 4 planks, a building block.</span>
    <b>Q</b><span>Drop 1 of what's in your hand (Ctrl+Q drops the whole stack). In your bag, pick something up and click outside the bag to drop it (right click drops just 1). Walk over things on the ground to pick them up.</span>
@@ -551,7 +553,8 @@ const zoomBase=()=>Math.max(2,Math.round(Math.min(innerWidth,innerHeight)/240)),
 function setZoom(z,say){const m=zoomMax();ZOOM=Math.max(0,Math.min(m,z));try{localStorage.setItem('fb_zoom',String(ZOOM))}catch(e){}fit();
  const pct=Math.round((zoomBase()+ZOOM)/zoomBase()*100),el=document.getElementById('zoomVal');if(el)el.textContent='Zoom: '+pct+'%';if(say&&typeof toast==='function')toast('Zoom: '+pct+'%'+(ZOOM===0?' (farthest out)':ZOOM===m?' (closest)':''))}
 function fit(){const sc=zoomBase()+Math.min(ZOOM,zoomMax());W=Math.ceil(innerWidth/sc);H=Math.ceil(innerHeight/sc);RS=GFX==='sharp'?2:rsAuto;/* Graphics option. Sharp: draw at twice the game's pixel size (smooth block edges, no seams) and let the screen scale it up: far less to draw than full screen size, so much faster */cv.width=Math.round(W*RS);cv.height=Math.round(H*RS);ctx.imageSmoothingEnabled=false;cv.wiped=true}
-fit();addEventListener('resize',fit);
+fit();addEventListener('resize',fit);/* turning a phone: some phones tell the new size a moment late */
+addEventListener('orientationchange',()=>{for(const d of [120,400,900])setTimeout(()=>{if(Math.ceil(innerWidth/(zoomBase()+Math.min(ZOOM,zoomMax())))!==W||Math.ceil(innerHeight/(zoomBase()+Math.min(ZOOM,zoomMax())))!==H)dispatchEvent(new Event('resize'))},d)});
 const mini=document.getElementById('mini'),mctx=mini.getContext('2d');const mImg=mctx.createImageData(64,64);
 
 /* custom textures (embedded) */
@@ -1118,7 +1121,7 @@ cv.addEventListener('pointerdown',e=>{if(menuOpen||invOpen||(e.button!==0&&e.but
 /* a click (or tap, or controller trigger) on the world at screen point p. button 0 = break/hit, 2 = place/use */
 function worldPress(p,button){pickFloorMode=button===2;try{return worldPress0(p,button)}finally{pickFloorMode=false}}
 function worldPress0(p,button){const e={button};
- if(button===2){const dg=penAt(p.x-lastOX,p.y-lastOY);if(dg&&dg.kind==='dog'&&!(dg.pet&&ok(inv[HOT0+sel])&&!isMeat(inv[HOT0+sel].id))){dogUse(dg);return}/* (your own dog is never in the way of building: with something in your hand, the click goes past it) */}
+ if(button===2){const dg=penAt(p.x-lastOX,p.y-lastOY);if(dg&&dg.kind==='dog'&&!(dg.pet&&ok(inv[HOT0+sel])&&(dg.remote||!isMeat(inv[HOT0+sel].id)))){dogUse(dg);return}/* (your own dog is never in the way of building: with something in your hand, the click goes past it) */}
  {const s=inv[HOT0+sel];if(ok(s)&&s.id==='rod'){rodUse(p);return}}
  {const s=inv[HOT0+sel];if(ok(s)&&s.id==='bucket'){bucketFill(p);return}}/* an empty bucket: fill it at a hole in the ice *//* fishing rod in your hand: left or right click casts, and reels in */
  /* right click with raw meat picked in the hotbar: eat it */
@@ -2298,7 +2301,7 @@ function penSpawn(){if(TESTW){DEMO_MOBS.forEach((kind,q)=>{const [i,j]=DEMO_AT(D
  const ci=Math.floor(pl.x),cj=Math.floor(pl.y);
  /* wild dogs: a few fixed spots on the snow, at most 2 near you */
  let wd=0;for(const p of pens)if(p.kind==='dog'&&!p.pet)wd++;
- if(dogHome())for(let j=cj-18;j<=cj+18&&wd<2;j++)for(let i=ci-18;i<=ci+18&&wd<2;i++){const k='g'+i+','+j;if(penKeys.has(k)||hsh(i,j,SEED+1313)<.9985||(cur.tamed||[]).includes(k))continue;const t=tile(i,j);if(t.g!==3||!penOk(i,j)||built(i,j)||Math.hypot(i-ci,j-cj)<7)continue;
+ if(!TESTW)for(let j=cj-18;j<=cj+18&&wd<2;j++)for(let i=ci-18;i<=ci+18&&wd<2;i++){const k='g'+i+','+j;if(penKeys.has(k)||hsh(i,j,SEED+1313)<.9985||(cur.tamed||[]).includes(k))continue;const t=tile(i,j);if(t.g!==3||!penOk(i,j)||built(i,j)||Math.hypot(i-ci,j-cj)<7)continue;
   wd++;penKeys.add(k);pens.push({k,kind:'dog',x:i+.5,y:j+.5,z:groundAt(i,j,99),vx:0,vy:0,t:Math.random()*2,walk:false,anim:0,face:'side',flip:false})}
  for(let j=cj-18;j<=cj+18;j++)for(let i=ci-18;i<=ci+18;i++){if(pens.length>=14)return;const k=i+','+j;
   if(penKeys.has(k)||hsh(i,j,SEED+777)<.992)continue;const t=tile(i,j);if(t.g>3||!penOk(i,j)||built(i,j)||Math.hypot(i-ci,j-cj)<6)continue;
@@ -2316,7 +2319,7 @@ function penUpdate(dt){
   pens=pens.filter(p=>{const far=Math.hypot(p.x-pl.x,p.y-pl.y)>30;if(p.pet)return true;if(far)penKeys.delete(p.k);return!far&&!p.gone});penSpawn();fbSpawn()}
  if(fbBiteT>0)fbBiteT-=dt;
  for(const p of pens){if(p.frozen){p.walk=false;p.anim=0;penFixZ(p,dt);continue}p.t-=dt;
-  if(p.pet){petUpdate(p,dt);continue}
+  if(p.remote)continue;if(p.pet){petUpdate(p,dt);continue}
   if(p.hurt>0)p.hurt-=dt;
   const deer=p.kind==='deer',fb=p.kind==='frost';
   if(fb&&fbUpdate(p,dt)){}
@@ -2448,18 +2451,26 @@ function drawDeer(p){const P=scr(p.x,p.y),sy=P.y-p.z*K;if(ghost(Math.round(p.z))
  const a0=ctx.globalAlpha;if(p.hurt>0&&Math.floor(p.hurt*20)%2===0)ctx.globalAlpha=a0*.35;
  ctx.save();ctx.translate(Math.round(P.x),Math.round(sy+bob));if(p.flip)ctx.scale(-1,1);ctx.drawImage(im,-Math.floor(im.width/2),-im.height+1);ctx.restore();ctx.globalAlpha=a0}
 /* ---------- dogs: Kenji's sprite (side view looking right: stand, stretch, stand, tuck). Wild ones wander the snow. Give one meat and it's your pet: it follows you,
-   sits when you right click it, growls when a Frostbite is near, and can't be hurt. Pets are kept with your own worlds (not on servers yet) ---------- */
+   sits when you right click it, growls when a Frostbite is near, and can't be hurt. On servers and in friends' worlds your dogs come and go with you, and everyone sees them (see petsNet) ---------- */
 const DOGI=new Image();DOGI.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAOCAYAAACfOxrCAAAA9ElEQVR42uWWsQ3DIBBFD+RVPIIlCg+R2k0alKncRaLPDi4spUuRGbLFpTEITmBzuIHkJAth+304dHwAyAskLTeq5WUOjPdH0HIHr5mX8OchclZQDSp4sT7XXLZ6nlUBGwil+7FGXnodPBK1K6kGBZ/rjZpLk7yrgHkaISKWFLy8X0G/VV745UD3Six034E2C/WQZnnJMMM9A22WZ5mg7rtTR06NfPfrCR5FlPD2CDWY5Flr/6Es1dBmgXkaQZsFU6VbMH6gTTW28VxbfBNMJBdLXpDHffMnwz3LU4sb8wE7p0TyIgbhCRPCDENChkbpLRa53BeoWcd7HRFhAQAAAABJRU5ErkJggg==";
-const isMeat=id=>id==='meat'||id==='cookedmeat',dogHome=()=>!!cur&&!cur.srv&&!cur.guest;
+const isMeat=id=>id==='meat'||id==='cookedmeat',PETS_MAX=4,myPets=()=>pens.filter(p=>p.pet&&!p.remote&&!p.gone);
 function drawDog(p){if(ghost(Math.round(p.z))||!DOGI.complete)return;const P=scr(p.x,p.y),sy=P.y-p.z*K,f=p.walk?Math.floor(p.anim)%4:0,sh=p.growl>0?Math.floor(p.growl*24)%2:0;
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(P.x,sy,7,2.5,0,0,7);ctx.fill();
  ctx.save();ctx.translate(Math.round(P.x)+sh,Math.round(sy));if(p.flip)ctx.scale(-1,1);ctx.drawImage(DOGI,f*16,0,16,14,-8,-13,16,14);ctx.restore()}
-const petsOut=()=>pens.filter(p=>p.pet&&!p.gone).map(p=>({n:p.name,x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),sit:p.sit?1:0}));
-function petsIn(w){for(const d of Array.isArray(w.dogs)?w.dogs:[])if(d&&Number.isFinite(d.x)&&Number.isFinite(d.y))pens.push({k:'pet'+pens.length,kind:'dog',pet:true,name:String(d.n||'Dog').slice(0,12),x:d.x,y:d.y,z:+d.z||0,sit:!!d.sit,vx:0,vy:0,t:0,walk:false,anim:0,face:'side',flip:false})}
+const petsOut=()=>myPets().map(p=>({n:p.name,x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),sit:p.sit?1:0}));
+function petsIn(w){for(const d of (Array.isArray(w.dogs)?w.dogs:[]).slice(0,PETS_MAX))if(d&&Number.isFinite(d.x)&&Number.isFinite(d.y))pens.push({k:'pet'+pens.length,kind:'dog',pet:true,name:String(d.n||'Dog').slice(0,12),x:d.x,y:d.y,z:+d.z||0,sit:!!d.sit,vx:0,vy:0,t:0,walk:false,anim:0,face:'side',flip:false})}
+/* other players' dogs: they send where theirs are along with their own position. Each one is kept here as a dog that only moves where it's told */
+const petsSend=()=>myPets().slice(0,PETS_MAX).map(p=>[p.name,+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2),(p.flip?1:0)+(p.walk?2:0)+(p.growl>0?4:0)]);
+const petsClean=a=>(Array.isArray(a)?a:[]).slice(0,PETS_MAX).filter(d=>Array.isArray(d)&&[1,2,3].every(q=>Number.isFinite(d[q]))).map(d=>[chatClean(d[0]).slice(0,12)||'Dog',d[1],d[2],d[3],d[4]|0]);
+function petsNet(dt){const want=new Set();let gone=false;
+ for(const [u,o] of others)(o.pets||[]).forEach((d,q)=>{const k='net'+u+':'+q;want.add(k);let p=pens.find(x=>x.k===k);
+  if(!p)pens.push(p={k,kind:'dog',pet:true,remote:true,x:d[1],y:d[2],z:d[3],vx:0,vy:0,t:0,walk:false,anim:0,face:'side',flip:false});
+  p.name=d[0];p.of=o.n;const far=Math.hypot(d[1]-p.x,d[2]-p.y)>5,a=far?1:Math.min(1,dt*9);p.x+=(d[1]-p.x)*a;p.y+=(d[2]-p.y)*a;p.z+=(d[3]-p.z)*a;p.flip=!!(d[4]&1);p.walk=!!(d[4]&2);p.anim=p.walk?p.anim+dt*8:0;p.growl=d[4]&4?.5:0});
+ for(const p of pens)if(p.remote&&!want.has(p.k))gone=p.gone=true;if(gone)pens=pens.filter(p=>!(p.remote&&p.gone))}
 /* right click a dog */
-function dogUse(p){if(p.frozen){toast('Just for show');return}if(Math.hypot(p.x-pl.x,p.y-pl.y)>REACH){toast('Too far away');return}const s=inv[HOT0+sel],m=ok(s)&&isMeat(s.id);
- if(!p.pet){if(!dogHome()){toast('You can only have a pet dog in your own worlds for now');return}if(!m){toast('Hold some meat and right click the dog to make it your pet');return}
-  if(!CREATIVE&&--s.n<=0)inv[HOT0+sel]=null;(cur.tamed=cur.tamed||[]).push(p.k);p.pet=true;p.sit=false;p.name='Dog';p.flee=0;p.walk=false;p.vx=p.vy=0;sfx('eat');dogBark();const P=scr(p.x,p.y);for(let n=0;n<10;n++)parts.push({x:P.x+(Math.random()-.5)*14,y:P.y-p.z*K-8,vx:(Math.random()-.5)*24,vy:-12-Math.random()*22,life:.8,c:n&1?'#ff8fa3':'#ffd0d8'});achGet('dog');saveProgress();dogName(p);return}
+function dogUse(p){if(p.frozen){toast('Just for show');return}if(p.remote){toast(p.name+' is '+(p.of||'someone')+'\'s dog');return}if(Math.hypot(p.x-pl.x,p.y-pl.y)>REACH){toast('Too far away');return}const s=inv[HOT0+sel],m=ok(s)&&isMeat(s.id);
+ if(!p.pet){if(!m){toast('Hold some meat and right click the dog to make it your pet');return}if(myPets().length>=PETS_MAX){toast('You can have '+PETS_MAX+' dogs');return}
+  if(!CREATIVE&&--s.n<=0)inv[HOT0+sel]=null;(cur.tamed=cur.tamed||[]).push(p.k);{const ch=chatChan();if(ch)try{ch.send({type:'broadcast',event:'tamed',payload:{k:p.k}})}catch(e){}}/* (the others don't see it as a wild one any more) */p.pet=true;p.sit=false;p.name='Dog';p.flee=0;p.walk=false;p.vx=p.vy=0;sfx('eat');dogBark();const P=scr(p.x,p.y);for(let n=0;n<10;n++)parts.push({x:P.x+(Math.random()-.5)*14,y:P.y-p.z*K-8,vx:(Math.random()-.5)*24,vy:-12-Math.random()*22,life:.8,c:n&1?'#ff8fa3':'#ffd0d8'});achGet('dog');saveProgress();dogName(p);return}
  p.sit=!p.sit;p.walk=false;p.vx=p.vy=0;dogBark();toast(p.name+(p.sit?' stays here':' follows you'));tip('dogname','Left click your dog to name it or set it free');saveProgress()}
 function dogBark(){sfx('bark')}
 let dogEd=null,dogArm=false;/* your dog's screen: part of the menus, so mouse, touch, keys and controllers (with the on-screen keyboard) all work */
@@ -2579,7 +2590,7 @@ function knifeSwing(p){if(performance.now()-knifeT<300)return;knifeT=performance
  if(best){if(best.q){face(best.q.x,best.q.y);hitPen(best.q)}else{face(best.o.x,best.o.y);hitOther(best.k,best.o)}return}
  swingP=0;/* nothing there: a swing through the air */
  const P=scr(pl.x,pl.y),dx=lx-P.x;if(Math.abs(dx)>4)pl.dir=dx<0?'left':'right'}
-function hitPen(p){if(p.kind==='dog'&&!p.frozen){if(p.pet){if(Math.hypot(p.x-pl.x,p.y-pl.y)<=REACH)dogName(p);else toast('Too far away')}else if(Math.hypot(p.x-pl.x,p.y-pl.y)<=REACH){p.flee=2;p.t=0;dogBark()}return}/* (nobody hurts the dog) */if(p.frozen){toast(p.still?'Just for show':'Frozen solid');return}if(Math.hypot(p.x-pl.x,p.y-pl.y)>REACH){toast('Too far away');return}
+function hitPen(p){if(p.kind==='dog'&&!p.frozen){if(p.remote)dogUse(p);else if(p.pet){if(Math.hypot(p.x-pl.x,p.y-pl.y)<=REACH)dogName(p);else toast('Too far away')}else if(Math.hypot(p.x-pl.x,p.y-pl.y)<=REACH){p.flee=2;p.t=0;dogBark()}return}/* (nobody hurts the dog) */if(p.frozen){toast(p.still?'Just for show':'Frozen solid');return}if(Math.hypot(p.x-pl.x,p.y-pl.y)>REACH){toast('Too far away');return}
  sfx('hit');shake(1.6);
  const deer=p.kind==='deer',fb=p.kind==='frost';swingP=0;p.hp=(p.hp==null?(deer?4:PEN_HITS):p.hp)-Math.floor(weaponDmg());p.hurt=.3;p.flee=deer?3:fb?.6:2.5;p.t=0;
  if(fb){const a=Math.atan2(p.y-pl.y,p.x-pl.x);p.vx=Math.cos(a)*6;p.vy=Math.sin(a)*6;p.walk=true;p.kb=.35;p.flee=0}/* knocked back (then it comes right back) */
@@ -3492,7 +3503,7 @@ netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cuts=[];w.fires=[];w.fir
   /* older saves kept the hotbar separately (slots 100-108): move those items into the right side */
   w.inv.slice(SLOTS.length).forEach((x,k)=>{if(ok(x)){if(!ok(inv[HOT0+k]))inv[HOT0+k]=x;else give(x.id,x.n)}});bagRepack()}held_=null;hp=typeof w.hp==='number'?w.hp:10;th=typeof w.th==='number'?w.th:10;pl.vx=pl.vy=0;pl.h=0;pl.vz=0;
  if(typeof w.x==='number'&&typeof w.y==='number'){pl.x=w.x;pl.y=w.y;objIn=new Set();if(!w.srv&&hit(pl.x,pl.y))spawn()}else spawn();/* on a server you come back exactly where you logged off (checked once the builds there have loaded) */
- pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),typeof w.z==='number'?w.z:99);if(typeof w.z==='number'&&pl.z>w.z+1.01)pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),99);/* saved spot got filled in: stand on top */dayT=typeof w.dayT==='number'?w.dayT:.3;lastMini='';if(dogHome())petsIn(w);
+ pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),typeof w.z==='number'?w.z:99);if(typeof w.z==='number'&&pl.z>w.z+1.01)pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),99);/* saved spot got filled in: stand on top */dayT=typeof w.dayT==='number'?w.dayT:.3;lastMini='';petsIn(w);
  if(CREATIVE)creativeBag();
  data.last=w.srv||w.guest?null:w.id;w.played=Date.now();saveData();updateWho();if(w.srv)netJoin(w)}
 /* creative mode: a full stack of everything; blocks in the hotbar first */
@@ -3762,7 +3773,7 @@ function netChan(n){if(net!==n)return;
   .on('broadcast',{event:'bye'},({payload:q})=>onBye(q)).on('broadcast',{event:'skin'},({payload:q})=>onSkin(q))
   .on('broadcast',{event:'ff'},()=>{if(net===n)netInfo(n,true)})
   .on('broadcast',{event:'hurt'},({payload:q})=>{if(net===n)gotHurt(n,q)})
-  .on('broadcast',{event:'chat'},({payload:q})=>{if(net===n)onChat(q)}).on('broadcast',{event:'sys'},({payload:q})=>{if(net===n)onSys(q)})
+  .on('broadcast',{event:'chat'},({payload:q})=>{if(net===n)onChat(q)}).on('broadcast',{event:'tamed'},({payload:q})=>onTamed(q)).on('broadcast',{event:'sys'},({payload:q})=>{if(net===n)onSys(q)})
   .subscribe(st=>{if(net!==n||n.chan!==ch)return;
    if(st==='SUBSCRIBED'){const down=n.downAt?performance.now()-n.downAt:0;n.live=true;n.downAt=0;n.lastPos='';clearTimeout(n.retry);
     if(n.wasLive){netPull(n).catch(()=>{});if(down>4000)toast('Reconnected')}n.wasLive=true}
@@ -3839,7 +3850,7 @@ function netEdit(e){if(share)shareEdit(e);const n=net;if(!n)return;
  try{n.chan&&n.chan.send({type:'broadcast',event:'edit',payload:{s:null,e}})}catch(err){}
  sb.rpc('fb_add_edit',{p_id:n.id,p_pw_hash:n.pwh,p_edit:e}).then(({data:seq,error})=>{if(error){toast('Server: '+error.message);if(net===n)netPull(n).catch(()=>{});return}
   if(net!==n)return;n.seen.add(seq)})}
-function netTick(dt){shareTick(dt);const n=net;
+function netTick(dt){petsNet(dt);shareTick(dt);const n=net;
  for(const [k,o] of others){if(performance.now()-o.last>15000){others.delete(k);continue}/* (they send at least once a second; a hidden tab can pause for a while) */
   smoothOther(o,dt);o.anim=o.m?o.anim+dt*8:0}
  if(!n||!n.chan||!n.live)return;
@@ -3870,7 +3881,7 @@ function onPos(q){if(!q||q.u===uid||!Number.isFinite(q.x)||!Number.isFinite(q.y)
  if(!o){o={x:q.x,y:q.y,z:q.z,anim:0,buf:[]};others.set(q.u,o);const st=net||share;if(st)st.skinT=Math.min(st.skinT||0,1.3+Math.random()*.7)/* someone new: show them your skin, once they've got you on their screen */}
  const lb=o.buf[o.buf.length-1];if(lb&&Math.hypot(q.x-lb.x,q.y-lb.y)>4)o.buf=[];/* they teleported (respawn): jump straight there */
  o.buf.push({t:now,x:q.x,y:q.y,z:q.z});if(o.buf.length>12)o.buf.shift();
- Object.assign(o,{h:q.h||0,d:q.d,m:q.m,sl:!!q.sl,n:String(q.n||'').slice(0,16),last:now});NAMES.set(q.u,sysName(q.n))}
+ Object.assign(o,{h:q.h||0,d:q.d,m:q.m,sl:!!q.sl,n:String(q.n||'').slice(0,16),last:now,pets:petsClean(q.p)});NAMES.set(q.u,sysName(q.n))}
 const LAG_MS=110;/* draw other players this far in the past, so there are always two positions to slide between */
 function smoothOther(o,dt){const b=o.buf;if(!b||!b.length)return;const rt=performance.now()-LAG_MS;let a=b[0],c=null;
  for(let k=0;k<b.length;k++){if(b[k].t<=rt)a=b[k];else{c=b[k];break}}
@@ -3881,7 +3892,7 @@ function smoothOther(o,dt){const b=o.buf;if(!b||!b.length)return;const rt=perfor
 /* send where you are: 10 times a second while something changes, once a second while you stand still (fewer messages = less lag) */
 function sendPos(st,chan,dt){st.skinT=(st.skinT||0)-dt;if(st.skinT<=0){st.skinT=12;/* (and soon after someone new shows up, see onPos) */try{chan.send({type:'broadcast',event:'skin',payload:{u:uid,s:mySkin}})}catch(e){}}
  st.sendT-=dt;if(st.sendT>0)return;
- const q={u:uid,n:user||'Player',x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),h:Math.round(pl.h),d:pl.dir,m:pl.moving,sl:sleeping?1:0},k=q.x+','+q.y+','+q.z+','+q.h+','+q.d+','+q.m+','+q.sl;
+ const q={u:uid,n:user||'Player',x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),h:Math.round(pl.h),d:pl.dir,m:pl.moving,sl:sleeping?1:0,p:petsSend()},k=JSON.stringify(q.p)+q.x+','+q.y+','+q.z+','+q.h+','+q.d+','+q.m+','+q.sl;
  if(k===st.lastPos&&(st.keep-=.1)>0){st.sendT=.1;return}
  st.lastPos=k;st.keep=1;st.sendT=.1;try{chan.send({type:'broadcast',event:'pos',payload:q})}catch(e){}}
 function worldSnap(acct){const me=acct&&cur.guests?cur.guests[acct]:null;/* a friend who's been here before gets their bag and spot back */
@@ -3892,11 +3903,11 @@ async function shareStart(){if(!cur||cur.srv||cur.guest)return;if(share&&share.r
   sh.chan=c.channel('frostbound-room-'+code,{config:{broadcast:{self:false}}})
    .on('broadcast',{event:'pos'},({payload:q})=>{if(share===sh)onPos(q)})
    .on('broadcast',{event:'hello'},({payload:q})=>{if(share!==sh||!q)return;const a=String(q.a||'').toLowerCase().slice(0,16);if(a)sh.who.set(q.u,a);sendSnap(sh,q.u,a)})/* (the chat says it when they're in, see sysSay) */
-   .on('broadcast',{event:'chat'},({payload:q})=>{if(share===sh)onChat(q)}).on('broadcast',{event:'sys'},({payload:q})=>{if(share===sh)onSys(q)})
+   .on('broadcast',{event:'chat'},({payload:q})=>{if(share===sh)onChat(q)}).on('broadcast',{event:'tamed'},({payload:q})=>onTamed(q)).on('broadcast',{event:'sys'},({payload:q})=>{if(share===sh)onSys(q)})
    .on('broadcast',{event:'gedit'},({payload:q})=>{if(share!==sh||!q||sh.seen.has(q.id))return;sh.seen.add(q.id);if(validEdit(q.e)){applyEdit(q.e);sh.chan.send({type:'broadcast',event:'edit',payload:q})}})
    .on('broadcast',{event:'gsave'},({payload:q})=>{if(share!==sh||!q||!cur)return;const a=sh.who.get(q.u);if(!a||!q.s||!Array.isArray(q.s.inv)||q.s.inv.length>SLOTS.length)return;
      const g=q.s,num=v=>typeof v==='number'&&isFinite(v)?v:undefined;
-     cur.guests=cur.guests||{};cur.guests[a]={inv:g.inv.map(x=>x&&typeof x.id==='string'&&ITEMS[x.id]&&Number.isInteger(x.n)&&x.n>0?{id:x.id,n:Math.min(x.n,STACK)}:null),x:num(g.x),y:num(g.y),z:num(g.z),hp:num(g.hp),th:num(g.th)};saveData()})/* keep each friend's bag and spot in your world, by account */
+     cur.guests=cur.guests||{};cur.guests[a]={inv:g.inv.map(x=>x&&typeof x.id==='string'&&ITEMS[x.id]&&Number.isInteger(x.n)&&x.n>0?{id:x.id,n:Math.min(x.n,STACK)}:null),x:num(g.x),y:num(g.y),z:num(g.z),hp:num(g.hp),th:num(g.th),dogs:(Array.isArray(g.dogs)?g.dogs:[]).slice(0,PETS_MAX).filter(d=>d&&num(d.x)!==undefined&&num(d.y)!==undefined).map(d=>({n:chatClean(d.n).slice(0,12)||'Dog',x:d.x,y:d.y,z:num(d.z)||0,sit:d.sit?1:0})),tamed:(Array.isArray(g.tamed)?g.tamed:[]).slice(-60).map(k=>String(k).slice(0,24))};saveData()})/* keep each friend's bag and spot in your world, by account */
    .on('broadcast',{event:'bye'},({payload:q})=>onBye(q)).on('broadcast',{event:'skin'},({payload:q})=>onSkin(q))
    .subscribe();
   NAMES.clear();BYES.clear();share=sh;renderInvite();toast('World open to friends: code '+code)}
@@ -3911,7 +3922,7 @@ function shareTick(dt){const sh=share;if(!sh||!sh.chan)return;
  if(sh.role==='guest'&&!sh.said){sh.said=true;sysSay('join')}
  if(sh.role==='guest'){sh.saveT=(sh.saveT||0)-dt;if(sh.saveT<=0){sh.saveT=3;guestSave(sh)}}/* every few seconds, your friend's world keeps your bag and spot */
  sendPos(sh,sh.chan,dt)}
-function guestSave(sh){try{sh.chan.send({type:'broadcast',event:'gsave',payload:{u:uid,s:{inv,x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),hp:+hp.toFixed(2),th:+th.toFixed(2)}}})}catch(e){}}
+function guestSave(sh){try{sh.chan.send({type:'broadcast',event:'gsave',payload:{u:uid,s:{inv,x:+pl.x.toFixed(2),y:+pl.y.toFixed(2),z:+pl.z.toFixed(2),hp:+hp.toFixed(2),th:+th.toFixed(2),dogs:petsOut(),tamed:(cur&&cur.tamed||[]).slice(-60)}}})}catch(e){}}
 function shareStop(){const sh=share;if(!sh)return;if(sh.role==='guest'&&sh.chan)guestSave(sh);share=null;others.clear();
  try{sh.chan&&sh.chan.send({type:'broadcast',event:sh.role==='host'?'hostbye':'bye',payload:{u:uid}});sh.chan&&sb.removeChannel(sh.chan)}catch(e){}
  if(sh.role==='host')toast('Stopped sharing your world')}
@@ -3968,12 +3979,12 @@ async function joinCode(){commitUser();if(!user||!acctToken){showScr('account');
    .on('broadcast',{event:'snap'},({payload:q})=>{if(got||!q||q.to!==uid)return;parts[q.k]=q.part;
      if(parts.filter(x=>x!=null).length===q.n){got=true;clearTimeout(timer);let st;try{st=JSON.parse(parts.join(''))}catch(e){$('jmsg').textContent='Something went wrong, try again';return}
       const me=st.me||{};
-      const w={guest:true,inv:Array.isArray(me.inv)?me.inv:undefined,x:me.x,y:me.y,z:me.z,id:'guest-'+code,name:st.name+' (friend)',seed:String(st.seed),gen:st.gen,broken:st.broken,dug:st.dug,cuts:st.cuts,fills:st.fills,mats:st.mats,fires:st.fires,fireL:st.fireL,furnL:st.furnL,chests:st.chests,drops:st.drops,beds:st.beds,furn:st.furn,furnD:st.furnD,rails:st.rails,wheels:st.wheels,carts:st.carts,dayT:st.dayT,hp:typeof me.hp==='number'?me.hp:10,th:typeof me.th==='number'?me.th:10,created:Date.now()};
+      const w={guest:true,dogs:me.dogs,tamed:Array.isArray(me.tamed)?me.tamed:undefined,inv:Array.isArray(me.inv)?me.inv:undefined,x:me.x,y:me.y,z:me.z,id:'guest-'+code,name:st.name+' (friend)',seed:String(st.seed),gen:st.gen,broken:st.broken,dug:st.dug,cuts:st.cuts,fills:st.fills,mats:st.mats,fires:st.fires,fireL:st.fireL,furnL:st.furnL,chests:st.chests,drops:st.drops,beds:st.beds,furn:st.furn,furnD:st.furnD,rails:st.rails,wheels:st.wheels,carts:st.carts,dayT:st.dayT,hp:typeof me.hp==='number'?me.hp:10,th:typeof me.th==='number'?me.th:10,created:Date.now()};
       loadWorld(w);NAMES.clear();BYES.clear();share=sh;$('jmsg').textContent='';closeMenu();toast(st.me?'Back in '+st.name+' with your things':'Joined '+st.name)}})
    .on('broadcast',{event:'pos'},({payload:q})=>{if(share===sh)onPos(q)})
    .on('broadcast',{event:'edit'},({payload:q})=>{if(share!==sh||!q||sh.seen.has(q.id))return;sh.seen.add(q.id);if(validEdit(q.e))applyEdit(q.e)})
    .on('broadcast',{event:'bye'},({payload:q})=>onBye(q)).on('broadcast',{event:'skin'},({payload:q})=>onSkin(q))
-   .on('broadcast',{event:'chat'},({payload:q})=>{if(share===sh)onChat(q)}).on('broadcast',{event:'sys'},({payload:q})=>{if(share===sh)onSys(q)})
+   .on('broadcast',{event:'chat'},({payload:q})=>{if(share===sh)onChat(q)}).on('broadcast',{event:'tamed'},({payload:q})=>onTamed(q)).on('broadcast',{event:'sys'},({payload:q})=>{if(share===sh)onSys(q)})
    .on('broadcast',{event:'hostbye'},()=>{if(share!==sh)return;share=null;others.clear();try{sb.removeChannel(sh.chan)}catch(e){}cur=null;updateWho();openMenu();toast('Your friend closed their world')})
    .subscribe(st=>{if(st==='SUBSCRIBED')sh.chan.send({type:'broadcast',event:'hello',payload:{u:uid,n:user||'Player',a:(user||'').toLowerCase()}})});
   timer=setTimeout(()=>{if(!got){try{sb.removeChannel(sh.chan)}catch(e){}$('jmsg').textContent='No open world with code '+code+'. Check the code, and that your friend has it open.'}},9000)}
@@ -3998,6 +4009,7 @@ function sysShow(q){const n=sysName(q.n);if(q.k==='join'){if(q.u!==uid){NAMES.se
  else if(q.k==='die'&&Object.hasOwn(DIED,q.w))sysAdd(n+' '+DIED[q.w](q.by?sysName(q.by):''))}
 /* tell everyone here (you see it too) */
 function sysSay(k,w,by){const ch=chatChan();if(!ch)return;const q={u:uid,n:user||'Player',k,w,by};try{ch.send({type:'broadcast',event:'sys',payload:q})}catch(e){}sysShow(q)}
+const onTamed=q=>{const k=String(q&&q.k||'');if(!/^g-?\d+,-?\d+$/.test(k))return;penKeys.add(k);pens=pens.filter(p=>p.k!==k||p.pet)};
 const onSys=q=>{if(q&&q.u!==uid)sysShow(q)};
 function onBye(q){if(!q)return;const n=NAMES.get(q.u);others.delete(q.u);if(NAMES.delete(q.u))sysAdd(n+' left the game',true);BYES.set(q.u,performance.now())}
 function chatOpen(){if(!chatOn||!cur||menuOpen||invOpen||dead||mapOpen)return;
