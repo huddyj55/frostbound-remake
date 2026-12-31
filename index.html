@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostbound (Version 1.00.72)</title>
+<title>Frostbound (Version 1.00.73)</title>
 <meta name="theme-color" content="#06101a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -276,7 +276,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
  <div class="okb" id="okb" hidden role="group" aria-label="On-screen keyboard"><div class="okbtxt" id="okbtxt"></div><div id="okbkeys"></div></div>
  <!-- title screen -->
  <div class="scr" data-scr="main">
-  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.72</span><span class="splash" id="splash"></span></div>
+  <div class="logo"><h1>FROSTBOUND</h1><span class="beta">V1.00.73</span><span class="splash" id="splash"></span></div>
   <p class="sub who2" id="who2"></p>
   <button type="button" class="mbtn" id="resume">Back to Game</button>
   <button type="button" class="mbtn" data-go="worlds" id="spbtn">Singleplayer</button>
@@ -318,6 +318,15 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <p class="sub">The same seed always makes the same world.</p></div>
   </div>
   <div class="half"><button type="button" class="mbtn go" id="create">Create New World</button><button type="button" class="mbtn" data-go="worlds">Cancel</button></div>
+ </div>
+  <!-- your dog: its name, stay or follow, and setting it free -->
+ <div class="scr" data-scr="dog">
+  <h2>Your Dog</h2>
+  <div class="form"><label class="lbl" for="dogin">Name</label>
+   <div class="row"><input id="dogin" maxlength="12" autocomplete="off" enterkeyhint="done" spellcheck="false" placeholder="Dog"></div></div>
+  <button type="button" class="mbtn go" id="dogok">Done</button>
+  <button type="button" class="mbtn" id="dogsit">Stay here</button>
+  <button type="button" class="mbtn" id="dogfree">Set free</button>
  </div>
  <!-- multiplayer: servers -->
  <div class="scr" data-scr="servers">
@@ -461,6 +470,7 @@ body.inmenu #hot,body.inmenu .hud,body.inmenu #mini,body.inmenu .newbtn,body.inm
    <b>Penguins</b><span>Click a penguin 3 times to get raw meat. Pick the meat in your hotbar and right click to eat it.</span>
    <b>Knives</b><span>Make a knife from 1 stone and 1 wood (click your stone in the bag). A knife is your weapon: left click to swing it, and it hits the nearest animal in reach (or player, if friendly fire is on). It hits twice as hard as your hand. Knives can't break blocks. You also need a knife to clean shrimp and scrape the scales off fish.</span>
    <b>Frostbites</b><span>Little ice creatures that come out at night, in blizzards and in fog. They chase you and their bite makes you colder and hurts. Hitting one knocks it back, but it comes straight back for you. They're a bit slower than you, they're scared of campfires and furnaces, and 3 hits shatter one (you get ice). In the morning they fade away. Nights are long, so stay near a fire.</span>
+   <b>Dogs</b><span>Wild dogs wander the snow. Hold meat and right click one to make it your pet and give it a name. It follows you and growls when a Frostbite is near. Click your dog to change its name or set it free. Right click it to make it stay, and again to make it follow. Nobody can hurt it. (Pets live in your own worlds, not on servers yet.)</span>
    <b>Deer</b><span>Deer live in the snowy forests. They're shy and run if you get close. Click one 4 times for 2 or 3 raw meat.</span>
    <b>Planks</b><span>In your bag, click wood: 1 wood makes 4 planks, a building block.</span>
    <b>Q</b><span>Drop 1 of what's in your hand (Ctrl+Q drops the whole stack). In your bag, pick something up and click outside the bag to drop it (right click drops just 1). Walk over things on the ground to pick them up.</span>
@@ -826,8 +836,9 @@ function gen7(i,j){
 let TESTW=false;const TEST=()=>TESTW;
 /* seed 2 is creative mode: a normal world, but you have every block and item, nothing runs out, blocks break instantly and you can't get hurt or cold */
 let CREATIVE=false;
-/* test world trees (you spawn at 0,0; the block row is at j=-3) */
-const TEST_TREES=new Set(['7,-3','-9,-4','-10,-2','-8,-1','-11,0','-9,1','10,1','12,2','11,4']);
+/* the demo world: one row across the screen with every block, every mob and a tree, and nothing else. Spot k of the row is the square DEMO_AT(k) */
+const DEMO_BLOCKS=['snow','stone','ice','clay','coalore','ironore','mvraw','magma','icestone','iron','mv','wood','planks','brick'],DEMO_MOBS=[undefined,'deer','frost','dog'],DEMO_AT=k=>[k-11,7-k];
+const TEST_TREES=new Set([DEMO_AT(DEMO_BLOCKS.length+DEMO_MOBS.length).join()]);
 const TN=new Map();/* every square worked out so far, by a number key (i*131072+j): much faster to look up than building a text key every time */
 /* the squares near you also sit in a 256x256 grid, so finding one is just reading a list */
 let TG=new Array(65536).fill(null);
@@ -914,7 +925,7 @@ const hit=(x,y)=>blocked(x-.22,y-.22)||blocked(x+.22,y-.22)||blocked(x-.22,y+.22
 
 function update(dt){
  time+=dt;{const wk=weatherKey();/* servers and friends' worlds: the time of day comes from the real clock + the shared key, so everyone has the same day and night */
-  const nd=wk?dayPhase(((Date.now()+(net&&cur&&cur.srv?net.timeOff||0:0))/(DAY_LEN*1000)+wHash(wk+':day'))%1):(dayT+dt/(DAY_S*2)*(isNightPhase(dayT)?1/NIGHT_X:1))%1;if(nd<dayT&&dayT-nd>.5&&cur)cur.days=(cur.days||1)+1;dayT=nd}if(cur)cur.playT=(cur.playT||0)+dt;/* a new day starts at midnight */
+  const nd=wk?dayPhase(((Date.now()+(net&&cur&&cur.srv?net.timeOff||0:0))/(DAY_LEN*1000)+wHash(wk+':day'))%1):(dayT+dt/(DAY_S*2)*(isNightPhase(dayT)?1/NIGHT_X:1))%1;if(nd<dayT&&dayT-nd>.5&&cur)cur.days=(cur.days||1)+1;dayT=TESTW?0:nd}/* (always day in the demo world, so you see the real colours) */if(cur)cur.playT=(cur.playT||0)+dt;/* a new day starts at midnight */
  let ax=(held('r')?1:0)-(held('l')?1:0),ay=(held('d')?1:0)-(held('u')?1:0),run=!!held('act');
  const gp=getPad();
  if(gp){let gx=gp.axes[0]||0,gy=gp.axes[1]||0;const gm=Math.hypot(gx,gy);
@@ -1107,6 +1118,7 @@ cv.addEventListener('pointerdown',e=>{if(menuOpen||invOpen||(e.button!==0&&e.but
 /* a click (or tap, or controller trigger) on the world at screen point p. button 0 = break/hit, 2 = place/use */
 function worldPress(p,button){pickFloorMode=button===2;try{return worldPress0(p,button)}finally{pickFloorMode=false}}
 function worldPress0(p,button){const e={button};
+ if(button===2){const dg=penAt(p.x-lastOX,p.y-lastOY);if(dg&&dg.kind==='dog'&&!(dg.pet&&ok(inv[HOT0+sel])&&!isMeat(inv[HOT0+sel].id))){dogUse(dg);return}/* (your own dog is never in the way of building: with something in your hand, the click goes past it) */}
  {const s=inv[HOT0+sel];if(ok(s)&&s.id==='rod'){rodUse(p);return}}
  {const s=inv[HOT0+sel];if(ok(s)&&s.id==='bucket'){bucketFill(p);return}}/* an empty bucket: fill it at a hole in the ice *//* fishing rod in your hand: left or right click casts, and reels in */
  /* right click with raw meat picked in the hotbar: eat it */
@@ -1874,6 +1886,7 @@ function draw(){
  if(!fishBehind())drawFishing(P,pz);
  if(FLYS.length)drawFlys(P,pz);
  for(const o of others.values())if(Math.abs(o.x-ci)<=R&&Math.abs(o.y-cj)<=R)drawName(o);
+ for(const p of pens)if(p.pet&&!p.gone&&Math.abs(p.x-ci)<=R&&Math.abs(p.y-cj)<=R)drawName({x:p.x,y:p.y,z:p.z,h:0,n:p.name});
  if(mine&&mine.h.tree)drawCracks();objCracks();
  drawRadial();
  drawAim();
@@ -2279,12 +2292,14 @@ const DEER={};for(const [n,rows] of Object.entries(DEERART)){const c=document.cr
  rows.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch!=='.'){x.fillStyle=DEERPAL[ch];x.fillRect(i,y,1,1)}}));DEER[n]=c}
 const built=(i,j)=>{const t=tile(i,j);return t.l>t.base};/* blocks someone put on top of the ground (walls, floors, walkways) */
 const penOk=(i,j)=>{const o=objAt(i,j);return o!==1&&o!==2&&o!==3&&!fires.has(i+','+j)};
-/* test world: frozen penguins standing still in a few spots */
-const TEST_PENS=[[9,-3,'front'],[2,3,'front'],[4,4,'side'],[-2,4,'back'],[6,5,'side'],[-4,6,'front']];
-function penSpawn(){if(TESTW){for(const [i,j,f] of TEST_PENS){const k=i+','+j;if(penKeys.has(k))continue;penKeys.add(k);
-  pens.push({k,x:i+.5,y:j+.5,z:groundAt(i,j,99),vx:0,vy:0,t:0,walk:false,anim:0,face:f,flip:f==='side'&&i<0,frozen:true})}return}
+function penSpawn(){if(TESTW){DEMO_MOBS.forEach((kind,q)=>{const [i,j]=DEMO_AT(DEMO_BLOCKS.length+q),k=i+','+j;if(penKeys.has(k))return;penKeys.add(k);
+  pens.push({k,kind,x:i+.5,y:j+.5,z:0,vx:0,vy:0,t:0,walk:false,anim:0,face:'front',flip:false,frozen:true,still:true})});return}
 /* a few fixed spots per world (same seed, same spots), filled in when you come near */
  const ci=Math.floor(pl.x),cj=Math.floor(pl.y);
+ /* wild dogs: a few fixed spots on the snow, at most 2 near you */
+ let wd=0;for(const p of pens)if(p.kind==='dog'&&!p.pet)wd++;
+ if(dogHome())for(let j=cj-18;j<=cj+18&&wd<2;j++)for(let i=ci-18;i<=ci+18&&wd<2;i++){const k='g'+i+','+j;if(penKeys.has(k)||hsh(i,j,SEED+1313)<.9985||(cur.tamed||[]).includes(k))continue;const t=tile(i,j);if(t.g!==3||!penOk(i,j)||built(i,j)||Math.hypot(i-ci,j-cj)<7)continue;
+  wd++;penKeys.add(k);pens.push({k,kind:'dog',x:i+.5,y:j+.5,z:groundAt(i,j,99),vx:0,vy:0,t:Math.random()*2,walk:false,anim:0,face:'side',flip:false})}
  for(let j=cj-18;j<=cj+18;j++)for(let i=ci-18;i<=ci+18;i++){if(pens.length>=14)return;const k=i+','+j;
   if(penKeys.has(k)||hsh(i,j,SEED+777)<.992)continue;const t=tile(i,j);if(t.g>3||!penOk(i,j)||built(i,j)||Math.hypot(i-ci,j-cj)<6)continue;
   penKeys.add(k);pens.push({k,x:i+.5,y:j+.5,z:groundAt(i,j,99),vx:0,vy:0,t:Math.random()*2,walk:false,anim:0,face:'front',flip:false})}
@@ -2298,9 +2313,10 @@ function penFixZ(p,dt){const i=Math.floor(p.x),j=Math.floor(p.y);let g=groundAt(
  if(g!==null&&g!==undefined){if(g<=p.z+1.01)p.z+=(g-p.z)*Math.min(1,dt*12);else if(solid(i,j,Math.floor(p.z+.1))||solid(i,j,Math.floor(p.z+.1)+1))p.z=g}}
 function penUpdate(dt){
  penScan-=dt;if(penScan<=0){penScan=1;
-  pens=pens.filter(p=>{const far=Math.hypot(p.x-pl.x,p.y-pl.y)>30;if(far)penKeys.delete(p.k);return!far&&!p.gone});penSpawn();fbSpawn()}
+  pens=pens.filter(p=>{const far=Math.hypot(p.x-pl.x,p.y-pl.y)>30;if(p.pet)return true;if(far)penKeys.delete(p.k);return!far&&!p.gone});penSpawn();fbSpawn()}
  if(fbBiteT>0)fbBiteT-=dt;
  for(const p of pens){if(p.frozen){p.walk=false;p.anim=0;penFixZ(p,dt);continue}p.t-=dt;
+  if(p.pet){petUpdate(p,dt);continue}
   if(p.hurt>0)p.hurt-=dt;
   const deer=p.kind==='deer',fb=p.kind==='frost';
   if(fb&&fbUpdate(p,dt)){}
@@ -2320,6 +2336,7 @@ function penUpdate(dt){
    p.anim+=dt*(p.flee>0?12:fb?Math.min(7,3+Math.hypot(mvx,mvy)*1.6):6);
    /* which picture: screen direction of travel */
    const sx=(mvx-mvy)*16,sy=(mvx+mvy)*8;
+   if(p.kind==='dog'&&Math.abs(sx)>2)p.flip=sx<0;
    if(fb){if(Math.hypot(sx,sy)>3){/* only change picture when the new way is clear (no flicking between pictures) */
      if(p.face==='side'){if(Math.abs(sy)>Math.abs(sx)*1.6)p.face=sy>0?'front':'back';else if(Math.abs(sx)>2)p.flip=sx<0}
      else if(Math.abs(sx)>Math.abs(sy)*1.6){p.face='side';p.flip=sx<0}else if(Math.abs(sy)>2)p.face=sy>0?'front':'back'}}
@@ -2430,14 +2447,61 @@ function drawDeer(p){const P=scr(p.x,p.y),sy=P.y-p.z*K;if(ghost(Math.round(p.z))
  const bob=0;/* his frames already move the legs */
  const a0=ctx.globalAlpha;if(p.hurt>0&&Math.floor(p.hurt*20)%2===0)ctx.globalAlpha=a0*.35;
  ctx.save();ctx.translate(Math.round(P.x),Math.round(sy+bob));if(p.flip)ctx.scale(-1,1);ctx.drawImage(im,-Math.floor(im.width/2),-im.height+1);ctx.restore();ctx.globalAlpha=a0}
-function drawPen(p){if(p.gone)return;if(p.kind==='deer')return drawDeer(p);if(p.kind==='frost')return drawFrost(p);const P=scr(p.x,p.y),sy=P.y-p.z*K,im=p.frozen?frozenImg(p.face)||PENG[p.face]:PENG[p.face];if(!im||(im.complete===false))return;if(ghost(Math.round(p.z)))return;/* penguins up on the surface are hidden while you're underground */
+/* ---------- dogs: Kenji's sprite (side view looking right: stand, stretch, stand, tuck). Wild ones wander the snow. Give one meat and it's your pet: it follows you,
+   sits when you right click it, growls when a Frostbite is near, and can't be hurt. Pets are kept with your own worlds (not on servers yet) ---------- */
+const DOGI=new Image();DOGI.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAOCAYAAACfOxrCAAAA9ElEQVR42uWWsQ3DIBBFD+RVPIIlCg+R2k0alKncRaLPDi4spUuRGbLFpTEITmBzuIHkJAth+304dHwAyAskLTeq5WUOjPdH0HIHr5mX8OchclZQDSp4sT7XXLZ6nlUBGwil+7FGXnodPBK1K6kGBZ/rjZpLk7yrgHkaISKWFLy8X0G/VV745UD3Six034E2C/WQZnnJMMM9A22WZ5mg7rtTR06NfPfrCR5FlPD2CDWY5Flr/6Es1dBmgXkaQZsFU6VbMH6gTTW28VxbfBNMJBdLXpDHffMnwz3LU4sb8wE7p0TyIgbhCRPCDENChkbpLRa53BeoWcd7HRFhAQAAAABJRU5ErkJggg==";
+const isMeat=id=>id==='meat'||id==='cookedmeat',dogHome=()=>!!cur&&!cur.srv&&!cur.guest;
+function drawDog(p){if(ghost(Math.round(p.z))||!DOGI.complete)return;const P=scr(p.x,p.y),sy=P.y-p.z*K,f=p.walk?Math.floor(p.anim)%4:0,sh=p.growl>0?Math.floor(p.growl*24)%2:0;
+ ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(P.x,sy,7,2.5,0,0,7);ctx.fill();
+ ctx.save();ctx.translate(Math.round(P.x)+sh,Math.round(sy));if(p.flip)ctx.scale(-1,1);ctx.drawImage(DOGI,f*16,0,16,14,-8,-13,16,14);ctx.restore()}
+const petsOut=()=>pens.filter(p=>p.pet&&!p.gone).map(p=>({n:p.name,x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),sit:p.sit?1:0}));
+function petsIn(w){for(const d of Array.isArray(w.dogs)?w.dogs:[])if(d&&Number.isFinite(d.x)&&Number.isFinite(d.y))pens.push({k:'pet'+pens.length,kind:'dog',pet:true,name:String(d.n||'Dog').slice(0,12),x:d.x,y:d.y,z:+d.z||0,sit:!!d.sit,vx:0,vy:0,t:0,walk:false,anim:0,face:'side',flip:false})}
+/* right click a dog */
+function dogUse(p){if(p.frozen){toast('Just for show');return}if(Math.hypot(p.x-pl.x,p.y-pl.y)>REACH){toast('Too far away');return}const s=inv[HOT0+sel],m=ok(s)&&isMeat(s.id);
+ if(!p.pet){if(!dogHome()){toast('You can only have a pet dog in your own worlds for now');return}if(!m){toast('Hold some meat and right click the dog to make it your pet');return}
+  if(!CREATIVE&&--s.n<=0)inv[HOT0+sel]=null;(cur.tamed=cur.tamed||[]).push(p.k);p.pet=true;p.sit=false;p.name='Dog';p.flee=0;p.walk=false;p.vx=p.vy=0;sfx('eat');dogBark();const P=scr(p.x,p.y);for(let n=0;n<10;n++)parts.push({x:P.x+(Math.random()-.5)*14,y:P.y-p.z*K-8,vx:(Math.random()-.5)*24,vy:-12-Math.random()*22,life:.8,c:n&1?'#ff8fa3':'#ffd0d8'});achGet('dog');saveProgress();dogName(p);return}
+ p.sit=!p.sit;p.walk=false;p.vx=p.vy=0;dogBark();toast(p.name+(p.sit?' stays here':' follows you'));tip('dogname','Left click your dog to name it or set it free');saveProgress()}
+function dogBark(){sfx('bark')}
+let dogEd=null,dogArm=false;/* your dog's screen: part of the menus, so mouse, touch, keys and controllers (with the on-screen keyboard) all work */
+function dogName(p){dogEd=p;dogArm=false;openMenu();showScr('dog');const i=$('dogin');i.value=p.name==='Dog'?'':p.name;$('dogsit').textContent=p.sit?'Follow me':'Stay here';$('dogfree').textContent='Set free';for(const k of ['a','b','rt','lt'])padEdge[k]=true;if(!TOUCHUI){i.focus();setTimeout(()=>{if(curScr==='dog'&&menuOpen&&document.activeElement!==i&&!menu.contains(document.activeElement))i.focus()},80)}}
+function dogKeep(){const p=dogEd;if(!p)return;const v=$('dogin').value.replace(/[^\p{L}\p{N} _.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,12);if(v)p.name=v}
+function dogFree(){const p=dogEd;if(!p)return;if(!dogArm){dogArm=true;$('dogfree').textContent='Really set free?';return}
+ dogKeep();p.pet=false;p.sit=false;p.growl=0;p.flee=3;p.t=0;p.k='free'+performance.now();toast('Goodbye, '+p.name+'!');dogBark();dogEd=null;saveProgress();closeMenu()}
+/* can the dog go to (x,y)? Unlike wild animals it may walk on what you built: up or down one block, never into walls, fires or magma */
+function dogCan(p,x,y){const i=Math.floor(x),j=Math.floor(y),a=Math.floor(p.x),b=Math.floor(p.y);if(i===a&&j===b)return true;if(!penOk(i,j)||furnAt(i,j)||chestAt(i,j)||bedAt(i,j)||(carts.size&&cartAt(i,j)))return false;
+ const z=Math.round(p.z),g=groundAt(i,j,z);return g!==null&&g!==undefined&&Math.abs(g-z)<=1&&!solid(i,j,g)&&!solid(i,j,g+1)&&matOf(i,j,g-1)!=='magma'}
+/* it lost you (a hill, a wall, a train ride): it catches up to a free square beside you */
+function dogCome(p){const ci=Math.floor(pl.x),cj=Math.floor(pl.y),z=Math.round(pl.z);for(const [a,b] of [[-1,0],[0,-1],[0,1],[1,0],[-1,-1],[1,1],[-1,1],[1,-1],[-2,0],[0,-2],[2,0],[0,2]]){const i=ci+a,j=cj+b,g=groundAt(i,j,z);
+  if(g===null||g===undefined||Math.abs(g-z)>1||!penOk(i,j)||furnAt(i,j)||chestAt(i,j)||bedAt(i,j)||solid(i,j,g)||solid(i,j,g+1)||(carts.size&&cartAt(i,j))||matOf(i,j,g-1)==='magma')continue;p.x=i+.5;p.y=j+.5;p.z=g;p.lost=0;return true}return false}
+function petUpdate(p,dt){if(p.growl>0)p.growl-=dt;p.gT=(p.gT||0)-dt;
+ if(p.gT<=0){p.gT=.5;let f=null,fd=9;for(const q of pens)if(q.kind==='frost'&&!q.gone){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<fd){fd=d;f=q}}
+  if(f){p.flip=(f.x-p.x)-(f.y-p.y)<0;if(performance.now()-(p.warn||-1e9)>12000){p.warn=performance.now();p.growl=.9;sfx('growl');if(Math.hypot(p.x-pl.x,p.y-pl.y)<16)toast(p.name+' growls: a Frostbite is near!')}}}
+ if(p.sit||dead){p.walk=false;p.anim=0;penFixZ(p,dt);return}
+ const d=Math.hypot(pl.x-p.x,pl.y-p.y);p.walk=false;
+ if(d>13||(d>3.5&&(p.lost||0)>1.6)){if((p.tT=(p.tT||0)-dt)<=0){p.tT=.5;if(pl.h<=0&&dogCome(p)){p.want=null;penFixZ(p,dt);return}}}
+ /* it keeps to a spot near you, but never where you're walking or pointing. Every little while it checks if it's still fine where it is */
+ if((p.wT=(p.wT||0)-dt)<=0){p.wT=.25;const way=dogInWay(p.x,p.y);if(d>3.6||way)p.want=dogSpot(p);else if(p.want&&dogInWay(p.want[0],p.want[1]))p.want=dogSpot(p)}
+ if(p.want){const dx=p.want[0]-p.x,dy=p.want[1]-p.y,w=Math.hypot(dx,dy);if(w<.25){p.want=null;p.lost=0}
+  else{const v=Math.min(7.5,2.2+Math.max(0,d-1.5)*1.15),q=Math.min(w,v*dt),vx=dx/w*q,vy=dy/w*q;let mv=true;if(dogCan(p,p.x+vx,p.y+vy)){p.x+=vx;p.y+=vy}else if(dogCan(p,p.x+vx,p.y))p.x+=vx;else if(dogCan(p,p.x,p.y+vy))p.y+=vy;else mv=false;
+   const near=Math.hypot(p.want[0]-p.x,p.want[1]-p.y);p.lost=mv&&near<w-.25*q?0:(p.lost||0)+dt;p.walk=mv;if(p.lost>.7&&d<=3.5){p.want=null;p.lost=0}if(mv){p.anim+=dt*(4+v*1.3);const sx=dx-dy;if(Math.abs(sx)>.25)p.flip=sx<0}}}
+ if(!p.walk)p.anim=0;penFixZ(p,dt)}
+/* which way you're facing or walking, as a direction on the ground */
+function plWay(){const v=Math.hypot(pl.vx,pl.vy);if(v>.6)return[pl.vx/v,pl.vy/v,true];const f={up:[-.7,-.7],down:[.7,.7],left:[-.7,.7],right:[.7,-.7]}[pl.dir]||[.7,.7];return[f[0],f[1],false]}
+/* in your way: right on top of you, just ahead of you, or over the square you're pointing at */
+function dogInWay(x,y){const dx=x-pl.x,dy=y-pl.y,d=Math.hypot(dx,dy);if(d<1.15)return true;const [fx,fy,mv]=plWay(),al=dx*fx+dy*fy,side=Math.abs(dx*fy-dy*fx);if(al>0&&al<(mv?3.4:2.4)&&side<.95)return true;
+ const h=hov;return!!h&&!h.radial&&Math.hypot(h.i+.5-pl.x,h.j+.5-pl.y)<=REACH&&Math.hypot(h.i+.5-x,h.j+.5-y)<1.3}
+/* the best free spot round you: behind or beside you, and close to where it already is */
+function dogSpot(p){const [fx,fy]=plWay(),z=Math.round(pl.z);let best=null,bs=1e9;for(const r of [1.9,2.7])for(let k=0;k<12;k++){const a=k*Math.PI/6,ux=Math.cos(a),uy=Math.sin(a),x=pl.x+ux*r,y=pl.y+uy*r,i=Math.floor(x),j=Math.floor(y);if(dogInWay(x,y)||!penOk(i,j)||furnAt(i,j)||chestAt(i,j)||bedAt(i,j)||(carts.size&&cartAt(i,j)))continue;
+  const g=groundAt(i,j,z);if(g===null||g===undefined||Math.abs(g-z)>1||solid(i,j,g)||solid(i,j,g+1)||matOf(i,j,g-1)==='magma')continue;
+  const s=Math.hypot(x-p.x,y-p.y)+(ux*fx+uy*fy)*1.2+(r>2?.3:0);if(s<bs){bs=s;best=[x,y]}}return best||p.want||[pl.x-fx*1.6,pl.y-fy*1.6]}
+function drawPen(p){if(p.gone)return;if(p.kind==='dog')return drawDog(p);if(p.kind==='deer')return drawDeer(p);if(p.kind==='frost')return drawFrost(p);const P=scr(p.x,p.y),sy=P.y-p.z*K,im=p.frozen&&!p.still?frozenImg(p.face)||PENG[p.face]:PENG[p.face];if(!im||(im.complete===false))return;if(ghost(Math.round(p.z)))return;/* penguins up on the surface are hidden while you're underground */
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(P.x,sy,5,2.5,0,0,7);ctx.fill();
  const bob=p.walk?-Math.round(Math.abs(Math.sin(p.anim*Math.PI/2))):0;/* little waddle hop */
  const a0=ctx.globalAlpha;if(p.hurt>0&&Math.floor(p.hurt*20)%2===0)ctx.globalAlpha=a0*.35;/* flicker when hit */
  ctx.save();ctx.translate(Math.round(P.x),Math.round(sy+bob));if(p.flip)ctx.scale(-1,1);ctx.drawImage(im,-Math.floor(im.width/2),-im.height+1);ctx.restore();ctx.globalAlpha=a0}
 /* which penguin is under the pointer (front-most first) */
 function penAt(lx,ly){let best=null;for(const p of pens){const P=scr(p.x,p.y),sy=P.y-p.z*K;
- const wd=p.kind==='deer'?9:p.kind==='frost'?6:7,ht=p.kind==='deer'?17:p.kind==='frost'?12:13;if(!ghost(Math.round(p.z))&&lx>=P.x-wd&&lx<=P.x+wd&&ly>=sy-ht&&ly<=sy+3&&(!best||p.x+p.y>best.x+best.y))best=p}return best}
+ const wd=p.kind==='dog'?8:p.kind==='deer'?9:p.kind==='frost'?6:7,ht=p.kind==='deer'?17:p.kind==='frost'?12:13;if(!ghost(Math.round(p.z))&&lx>=P.x-wd&&lx<=P.x+wd&&ly>=sy-ht&&ly<=sy+3&&(!best||p.x+p.y>best.x+best.y))best=p}return best}
 const PEN_HITS=3;
 /* how hard what's in your hand hits: hand 1, pickaxe 1.5, knife 2 */
 function weaponDmg(){const s=inv[HOT0+sel];if(!ok(s))return 1;return s.id==='knife'?2:PICK_SPEED[s.id]?1.5:1}
@@ -2461,6 +2525,7 @@ const ACH=[
  ['fish','Gone Fishing','Catch a fish','fish',()=>FISHES.some(achHas)],
  ['penguin','Penguin Hunter','Hunt a penguin','meat',null],
  ['deer','Deer Hunter','Hunt a deer','meat',null],
+ ['dog','Best Friend','Give a dog meat to make it your pet','meat',null],
  ['frost','Frostbite Fighter','Shatter a frostbite','ice',null],
  ['deep','Going Down','Dig 5 blocks below the surface','pick_stone',()=>{const t=tile(Math.floor(pl.x),Math.floor(pl.y));return pl.z<=t.base-5}],
  ['rail','Railway','Make rails','rail',()=>achHas('rail')],
@@ -2508,13 +2573,13 @@ let knifeT=0;
 function knifeSwing(p){if(performance.now()-knifeT<300)return;knifeT=performance.now();
  const lx=p.x-lastOX,ly=p.y-lastOY;let best=null,bd=1e9;
  const near=(x,y)=>{const d=Math.hypot(x-pl.x,y-pl.y);if(d>REACH)return 1e9;const P=scr(x,y);return d+Math.hypot(P.x-lx,P.y-ly)/48};
- for(const q of pens){if(q.frozen||q.dead)continue;const d=near(q.x,q.y);if(d<bd){bd=d;best={q}}}
+ for(const q of pens){if(q.frozen||q.dead||q.kind==='dog')continue;const d=near(q.x,q.y);if(d<bd){bd=d;best={q}}}
  if(net&&net.ff)for(const [k,o] of others){const d=near(o.x,o.y);if(d<bd){bd=d;best={k,o}}}
  const face=(x,y)=>{const dx=x-pl.x-(y-pl.y);if(Math.abs(dx)>.2)pl.dir=dx<0?'left':'right'};
  if(best){if(best.q){face(best.q.x,best.q.y);hitPen(best.q)}else{face(best.o.x,best.o.y);hitOther(best.k,best.o)}return}
  swingP=0;/* nothing there: a swing through the air */
  const P=scr(pl.x,pl.y),dx=lx-P.x;if(Math.abs(dx)>4)pl.dir=dx<0?'left':'right'}
-function hitPen(p){if(p.frozen){toast('Frozen solid');return}if(Math.hypot(p.x-pl.x,p.y-pl.y)>REACH){toast('Too far away');return}
+function hitPen(p){if(p.kind==='dog'&&!p.frozen){if(p.pet){if(Math.hypot(p.x-pl.x,p.y-pl.y)<=REACH)dogName(p);else toast('Too far away')}else if(Math.hypot(p.x-pl.x,p.y-pl.y)<=REACH){p.flee=2;p.t=0;dogBark()}return}/* (nobody hurts the dog) */if(p.frozen){toast(p.still?'Just for show':'Frozen solid');return}if(Math.hypot(p.x-pl.x,p.y-pl.y)>REACH){toast('Too far away');return}
  sfx('hit');shake(1.6);
  const deer=p.kind==='deer',fb=p.kind==='frost';swingP=0;p.hp=(p.hp==null?(deer?4:PEN_HITS):p.hp)-Math.floor(weaponDmg());p.hurt=.3;p.flee=deer?3:fb?.6:2.5;p.t=0;
  if(fb){const a=Math.atan2(p.y-pl.y,p.x-pl.x);p.vx=Math.cos(a)*6;p.vy=Math.sin(a)*6;p.walk=true;p.kb=.35;p.flee=0}/* knocked back (then it comes right back) */
@@ -2839,7 +2904,7 @@ function cartMove(c,di,dj,auto,dur){const T=cartTrain(c),ids=new Set(T.map(x=>x.
  for(const x of T)for(let q=0;q<4;q++){const [a0,b0]=cellAB(x,q),a=x.i+a0+di,b=x.j+b0+dj,k=a+','+b,{nl,acc}=NL.get(x.id),A=acc[q][2];
   const m=cartAt(a,b);if(m&&!ids.has(m[0].id))return stop();
   if(wheels.has(k))return stop('Something is in the way');for(let z=Math.max(nl,Math.min(...A));z<cartTop(x,q)-(cartCap(x,q)?1:0)+nl-x.L;z++)if(solid(a,b,z))return stop(z>nl?'The tunnel is too low here: dig out the block at height '+z+' (X '+a+', Y '+b+')':'A block is in the way (X '+a+', Y '+b+')');
-  if(!(m&&ids.has(m[0].id)))for(const o of [...pens,...others.values()])if(Math.floor(o.x)===a&&Math.floor(o.y)===b&&Math.abs((o.z||0)-x.L)<1.5)return stop('Something is in the way');/* (someone riding on the train isn't in its way: only the squares it's rolling onto that it isn't already on) */
+  if(!(m&&ids.has(m[0].id)))for(const o of [...pens,...others.values()])if(!o.pet&&Math.floor(o.x)===a&&Math.floor(o.y)===b&&Math.abs((o.z||0)-x.L)<1.5)return stop('Something is in the way');/* (someone riding on the train isn't in its way: only the squares it's rolling onto that it isn't already on) */
   if(Math.floor(pl.x)===a&&Math.floor(pl.y)===b&&!cartAt(a,b)&&pl.z<x.L+1.5)return stop()}/* you're standing on the track in front */
  const v=Date.now(),hadR=riderMv,tr=T.length>1?T.map(x=>x.tr||x.id).sort()[0]:null;for(const x of T)doEdit({o:'Q',i:x.i+di,j:x.j+dj,c:{...cartOut(x),L:NL.get(x.id).nl,...(tr&&tr!==x.id?{tr}:{}),v}});
  if(dur){for(const x of T){const n=carts.get(x.id);if(n&&n.mv)n.mv.T=dur}if(riderMv&&riderMv!==hadR)riderMv.T=dur}
@@ -3413,18 +3478,21 @@ let saveWant=false,saveAt=0,saveCost=0;
 function saveProgress(){if(cur)saveWant=true}
 function saveTick(){if(!cur||joinLoad)return;/* (not while a server's world is still loading) */const d=performance.now()-saveAt;if(d>(saveWant?Math.max(1500,Math.min(10000,saveCost*150)):20000))saveNow()}
 function saveNow(){if(!cur)return;const t0=performance.now(),real=saveWant;saveWant=false;cur.upd=Date.now();cur.x=pl.x;cur.y=pl.y;cur.z=pl.z;cur.dayT=dayT;
- if(!cur.srv){if(BIGT.w!==cur||BIGT.v!==editVer){cur.broken=[...broken];cur.dug=[...dug];cur.cuts=[...cuts];cur.mats=[...mats];cur.fills=[...fills]}cur.fires=[...fires];cur.fireFood=[...fireFood];cur.fireL=[...fireL];cur.furnL=[...furnL];cur.chests=[...chests];cur.rails=[...rails];cur.wheels=[...wheels];cur.carts=cartsOut();cur.furnInv=[...furnInv];cur.drops=[...drops];cur.beds=[...beds];cur.furn=[...furnaces];cur.furnD=[...furnDir];}cur.inv=inv;cur.hp=hp;cur.th=th;if(user)store.set(ukey(user),dataText());if(real)cloudWant=true;cloudSoon();
+ if(!cur.srv){if(BIGT.w!==cur||BIGT.v!==editVer){cur.broken=[...broken];cur.dug=[...dug];cur.cuts=[...cuts];cur.mats=[...mats];cur.fills=[...fills]}cur.fires=[...fires];cur.fireFood=[...fireFood];cur.fireL=[...fireL];cur.furnL=[...furnL];cur.chests=[...chests];cur.rails=[...rails];cur.wheels=[...wheels];cur.carts=cartsOut();cur.furnInv=[...furnInv];cur.drops=[...drops];cur.beds=[...beds];cur.furn=[...furnaces];cur.furnD=[...furnDir];}cur.dogs=petsOut();cur.inv=inv;cur.hp=hp;cur.th=th;if(user)store.set(ukey(user),dataText());if(real)cloudWant=true;cloudSoon();
  saveAt=performance.now();saveCost=saveAt-t0}
 const updateWho=()=>{who.textContent=(user||'Guest')+(cur?' \u00b7 '+cur.name+(cur.srv?' (server)':''):'')};
 
-function loadWorld(w){if(saveWant)saveNow();BIGT.w=null;WC_ALL=true;/* Isofrost was taken out of the game: any isofrost blocks or items in an old save turn into snow */
+/* the demo world is laid out fresh every time you open it (also ones made before it looked like this) */
+function demoSetup(w){for(const k of ['broken','cuts','fires','fireL','fireFood','furnL','chests','rails','wheels','carts','furnInv','drops','beds','furn','furnD','fills'])w[k]=[];
+ w.dug=DEMO_BLOCKS.map((m,k)=>[DEMO_AT(k).join(),1]);w.mats=DEMO_BLOCKS.map((m,k)=>[DEMO_AT(k).join()+',0',m]);if(!(Math.hypot(w.x,w.y)<14)){w.x=w.y=.5}w.z=0;w.dayT=0}
+function loadWorld(w){if(String(w.seed)==='1'&&!w.srv)demoSetup(w);if(saveWant)saveNow();BIGT.w=null;WC_ALL=true;/* Isofrost was taken out of the game: any isofrost blocks or items in an old save turn into snow */
  {const j=JSON.stringify(w);if(j.includes('"isofrost"'))Object.assign(w,JSON.parse(j.split('"isofrost"').join('"snow"')))}
 netLeave();shareStop();if(w.srv){w.broken=[];w.dug=[];w.cuts=[];w.fires=[];w.fireL=[];w.furnL=[];w.chests=[];w.rails=[];w.wheels=[];w.carts=[];w.furnInv=[];w.drops=[];w.beds=[];w.furn=[];w.furnD=[];w.mats=[];w.fills=[]}/* a server's world comes from the server */cur=w;TESTW=String(w.seed)==='1';EARTH=String(w.seed)==='4'&&(w.gen||1)>=7;CREATIVE=String(w.seed)==='2'&&!w.srv;GEN=w.gen||1;fireVer++;fires=new Set(Array.isArray(w.fires)?w.fires:[]);fireFood=new Map((Array.isArray(w.fireFood)?w.fireFood:[]).filter(x=>Array.isArray(x)&&Array.isArray(x[1])).map(([k,a])=>[k,a.filter(x=>x&&SMELT[x.id]&&typeof x.t==='number')]));cookSeen=new Set();fireL=new Map(Array.isArray(w.fireL)?w.fireL:[]);furnL=new Map(Array.isArray(w.furnL)?w.furnL:[]);chests=new Map(Array.isArray(w.chests)?w.chests:[]);rails=new Map((Array.isArray(w.rails)?w.rails:[]).filter(Array.isArray));wheels=new Map((Array.isArray(w.wheels)?w.wheels:[]).filter(Array.isArray));carts=new Map();for(const x of Array.isArray(w.carts)?w.carts:[]){if(x&&Number.isInteger(x.i)&&Number.isInteger(x.j)){const c=cartClean(x,x.i,x.j);if(c)carts.set(c.id,c)}}cartGone=new Map();cartsDirty=true;riderMv=null;cartCoast.clear();furnInv=new Map((Array.isArray(w.furnInv)?w.furnInv:[]).filter(Array.isArray).map(([k,f])=>[k,furnClean(f)]));drops=new Map(Array.isArray(w.drops)?w.drops:[]);
- for(const [k,a] of drops){if(!Array.isArray(a))continue;const [i,j]=k.split(',').map(Number);for(const d of a)if(d&&Number.isInteger(d.L)&&!solid(i,j,d.L-1)){/* floating (dropped from a cart before this was fixed): bring it down to the ground */const L=dropFloor(i,j,d.L);const o=a.find(x=>x!==d&&x.id===d.id&&x.L===L);if(o){o.n+=d.n;d.n=0}else d.L=L}const b=a.filter(d=>d&&d.n>0);if(b.length)drops.set(k,b);else drops.delete(k)}beds=new Map(Array.isArray(w.beds)?w.beds:[]);myDrops.clear();if(TESTW&&fires.delete('8,-3'))fires.add('11,-3');furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);furnDir=new Map(Array.isArray(w.furnD)?w.furnD:[]);if(TESTW)furnaces.add('13,-3');/* the test world shows a furnace at the end of its row */fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;colVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));snowUp=!!w.snowUp&&!w.srv;snowGone=new Set(Array.isArray(w.snowGone)?w.snowGone:[]);pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tilesClear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(x&&x.id==='pick_wood'){x={id:'wood',n:5*(x.n||1)}}if(x&&(x.id==='sword_stone'||x.id==='sword_mv'))x={id:'knife',n:x.n||1};/* swords are gone: they're knives now *//* wooden pickaxes are gone: you get the wood back */if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
+ for(const [k,a] of drops){if(!Array.isArray(a))continue;const [i,j]=k.split(',').map(Number);for(const d of a)if(d&&Number.isInteger(d.L)&&!solid(i,j,d.L-1)){/* floating (dropped from a cart before this was fixed): bring it down to the ground */const L=dropFloor(i,j,d.L);const o=a.find(x=>x!==d&&x.id===d.id&&x.L===L);if(o){o.n+=d.n;d.n=0}else d.L=L}const b=a.filter(d=>d&&d.n>0);if(b.length)drops.set(k,b);else drops.delete(k)}beds=new Map(Array.isArray(w.beds)?w.beds:[]);myDrops.clear();furnaces=new Set(Array.isArray(w.furn)?w.furn:[]);furnDir=new Map(Array.isArray(w.furnD)?w.furnD:[]);fills=new Map((Array.isArray(w.fills)?w.fills:[]).filter(Array.isArray));editVer++;colVer++;mats=new Map((Array.isArray(w.mats)?w.mats:[]).filter(Array.isArray));snowUp=!!w.snowUp&&!w.srv;snowGone=new Set(Array.isArray(w.snowGone)?w.snowGone:[]);pens=[];penKeys.clear();penScan=0;SEED=seedInt(w.seed);tilesClear();broken=new Set(w.broken||[]);dug=new Map((w.dug||[]).filter(Array.isArray));cuts=new Map((w.cuts||[]).filter(Array.isArray));inv=newInv();if(Array.isArray(w.inv)){const extra=[];w.inv.forEach((x,q)=>{if(x&&x.id==='pick_wood'){x={id:'wood',n:5*(x.n||1)}}if(x&&(x.id==='sword_stone'||x.id==='sword_mv'))x={id:'knife',n:x.n||1};/* swords are gone: they're knives now *//* wooden pickaxes are gone: you get the wood back */if(q<inv.length){inv[q]=x;if(ok(x)&&x.n>STACK){extra.push([x.id,x.n-STACK]);x.n=STACK}}});extra.forEach(([id,n])=>give(id,n));/* old stacks over 32 are split */
   /* older saves kept the hotbar separately (slots 100-108): move those items into the right side */
   w.inv.slice(SLOTS.length).forEach((x,k)=>{if(ok(x)){if(!ok(inv[HOT0+k]))inv[HOT0+k]=x;else give(x.id,x.n)}});bagRepack()}held_=null;hp=typeof w.hp==='number'?w.hp:10;th=typeof w.th==='number'?w.th:10;pl.vx=pl.vy=0;pl.h=0;pl.vz=0;
  if(typeof w.x==='number'&&typeof w.y==='number'){pl.x=w.x;pl.y=w.y;objIn=new Set();if(!w.srv&&hit(pl.x,pl.y))spawn()}else spawn();/* on a server you come back exactly where you logged off (checked once the builds there have loaded) */
- pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),typeof w.z==='number'?w.z:99);if(typeof w.z==='number'&&pl.z>w.z+1.01)pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),99);/* saved spot got filled in: stand on top */dayT=typeof w.dayT==='number'?w.dayT:.3;lastMini='';
+ pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),typeof w.z==='number'?w.z:99);if(typeof w.z==='number'&&pl.z>w.z+1.01)pl.z=groundAt(Math.floor(pl.x),Math.floor(pl.y),99);/* saved spot got filled in: stand on top */dayT=typeof w.dayT==='number'?w.dayT:.3;lastMini='';if(dogHome())petsIn(w);
  if(CREATIVE)creativeBag();
  data.last=w.srv||w.guest?null:w.id;w.played=Date.now();saveData();updateWho();if(w.srv)netJoin(w)}
 /* creative mode: a full stack of everything; blocks in the hotbar first */
@@ -3542,8 +3610,10 @@ addEventListener('keydown',e=>{if(!bindWait||bindWait.pad&&e.key!=='Escape')retu
 document.getElementById('zoomIn').addEventListener('click',()=>setZoom(ZOOM+1));document.getElementById('zoomOut').addEventListener('click',()=>setZoom(ZOOM-1));setZoom(ZOOM);
 function menuBack(){if(bindWait){bindWait=null;bindDraw();return}if(curScr==='chest'){chestOpen=null;closeMenu();return}const up={binds:'controls',worlds:'main',servers:'main',options:'main',controls:'main',skin:'main',create:'worlds',addsrv:'servers'}[curScr];if(up){if(curScr==='options')commitUser();showScr(up)}else closeMenu()}
 menu.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-go]');if(!b)return;if(curScr==='options')commitUser();showScr(b.dataset.go)});
-function closeMenu(){if(!cur)return;menuOpen=false;menu.classList.remove('open');document.body.classList.remove('inmenu');cv.focus()}
+function closeMenu(){if(!cur)return;if(dogEd){dogKeep();dogEd=null;saveProgress()}menuOpen=false;menu.classList.remove('open');document.body.classList.remove('inmenu');cv.focus()}
 
+$('dogok').addEventListener('click',()=>closeMenu());$('dogfree').addEventListener('click',dogFree);$('dogsit').addEventListener('click',()=>{const p=dogEd;if(!p)return;p.sit=!p.sit;p.want=null;$('dogsit').textContent=p.sit?'Follow me':'Stay here'});
+$('dogin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();closeMenu()}});
 wlist.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-act]');if(!b)return;
  const w=data.worlds.find(x=>x.id===b.dataset.id);if(!w)return;
  if(b.dataset.act==='play'){if(!(cur&&cur.id===w.id))loadWorld(w);closeMenu()}
@@ -3554,7 +3624,7 @@ uname.addEventListener('keydown',e=>{if(e.key==='Enter'){commitUser();wnameI.foc
 $('dice').addEventListener('click',()=>{wseedI.value=randSeed()});
 wseedI.addEventListener('input',()=>{const v=wseedI.value.replace(/\D/g,'');if(v!==wseedI.value)wseedI.value=v});/* digits only */
 /* what kind of world: a normal one from a seed, the real world's map (seed 4), or the demo world with every block to look at (seed 1) */
-const WTYPES={normal:['A new frozen world to explore, build and survive in.'],earth:['The real Earth, frozen over. You start in France.','4','Earth'],demo:['A small place to look around at some blocks. You can\'t build, break or get hurt.','1','Demo World']};let wtype='normal';
+const WTYPES={normal:['A new frozen world to explore, build and survive in.'],earth:['The real Earth, frozen over. You start in France.','4','Earth'],demo:['Every block, mob and tree in one row. You can\'t build, break or get hurt.','1','Demo World']};let wtype='normal';
 function setWtype(t){wtype=t;$('wtype').querySelectorAll('button').forEach(b=>{const on=b.dataset.wt===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('wtypeT').textContent=WTYPES[t][0];$('wseedBox').hidden=t!=='normal';wnameI.placeholder=WTYPES[t][2]||'World '+(data.worlds.filter(w=>!w.srv).length+1)}
 $('wtype').addEventListener('click',e=>{const b=e.target.closest('button[data-wt]');if(b)setWtype(b.dataset.wt)});
 function createWorld(){commitUser();const wt=WTYPES[wtype];
@@ -3563,12 +3633,7 @@ function createWorld(){commitUser();const wt=WTYPES[wtype];
  if(seed==='1'&&!wnameI.value.trim())w.name='Demo World';
  data.worlds.push(w);w.hp=10;w.th=10;w.goal=0;wnameI.value='';wseedI.value='';loadWorld(w);closeMenu();
  if(seed==='1')testWorld();else toast(seed==='4'?'Welcome to the Earth! You start in France':'Seed: '+seed)}
-/* seed 1 is a test world: a row of every block in the game next to you (2 high, a gap between each) and a campfire */
-const ALLBLOCKS=['snow','stone','ice','wood','mvraw','mv','magma'];
-function testWorld(){const i0=Math.floor(pl.x),j0=Math.floor(pl.y)-3;
- ALLBLOCKS.forEach((m,k)=>{const i=i0-5+k*2;for(let n=0;n<2;n++)doEdit({o:'p',i,j:j0,m})});
- for(const [i,j] of [[11,-3],[8,2],[-6,3]])doEdit({o:'F',i,j});
- saveProgress();toast('Demo world: look around, nothing can hurt you')}
+function testWorld(){saveProgress();toast('Demo world: every block, mob and tree in a row')}
 $('create').addEventListener('click',createWorld);
 [wnameI,wseedI].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')createWorld()}));
 $('resume').addEventListener('click',closeMenu);
@@ -4126,6 +4191,8 @@ function sfx(name,mat){if(!AC||!sfxOn||AC.state!=='running')return;const t=AC.cu
   case 'cast':whoosh(t,400,2000,.32,.18);blip(500,180,t+.45,.12,'sine',.15);noiseHit(t+.45,.15,1500,.8,.12);break;
   case 'bite':tink(t,1300,.08,.15);tink(t+.12,1600,.08,.15);noiseHit(t,.1,1200,1,.12);break;
   case 'splash':noiseHit(t,.45,1600,.6,.35,'lowpass');crunch(t+.05,10,2000,6000,.08,.3);blip(420,160,t,.15,'sine',.18);break;
+  case 'bark':for(const k of [0,.16]){blip(520*r,240,t+k,.09,'sawtooth',.07);noiseHit(t+k,.06,1200,1,.1)}break;
+  case 'growl':for(let k=0;k<5;k++)blip(105*r,78,t+k*.11,.12,'sawtooth',.07);noiseHit(t,.5,300,.8,.12,'lowpass');break;
   case 'click':blip(1500,1150,t,.03,'triangle',.05);noiseHit(t,.01,3000,2,.04);break}}
 function audioTick(dt){if(!AC)return;musicTick();
  if(windG){const v=sfxOn?bliz*.5:0;windG.gain.setTargetAtTime(v,AC.currentTime,.4);windF.frequency.setTargetAtTime(380+bliz*500+Math.sin(time*.7)*160*bliz,AC.currentTime,.3)}
@@ -4221,14 +4288,14 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||menuOpen||invO
  w.timer=setTimeout(()=>{if(wt===w&&!w.moved){w.long=true;worldPress({x:ptr.x,y:ptr.y},0)}},320)});
 cv.addEventListener('pointermove',e=>{const w=wt;if(!w||e.pointerId!==w.id)return;if(Math.hypot(e.clientX-w.x,e.clientY-w.y)>12)w.moved=true;const p=canvasXY(e);ptr.x=p.x;ptr.y=p.y});
 ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,e=>{const w=wt;if(!w||e.pointerId!==w.id)return;wt=null;clearTimeout(w.timer);
- if(ev==='pointerup'&&!w.long&&!w.moved){const pg=penAt(w.p.x-lastOX,w.p.y-lastOY);if(pg)hitPen(pg);else worldPress(w.p,2)}mineStop()}));
+ if(ev==='pointerup'&&!w.long&&!w.moved){const pg=penAt(w.p.x-lastOX,w.p.y-lastOY);if(pg&&pg.kind!=='dog')hitPen(pg);else worldPress(w.p,2)}mineStop()}));
 let tuiOn=null,hbH=0;
 let hbNext=0;
 function touchTick(){stickAim();const on=!!(cur&&!menuOpen&&!invOpen&&!getPad());/* a controller is plugged in: no touch buttons */if(on!==tuiOn){tuiOn=on;tui.classList.toggle('on',on)}
  if(performance.now()<hbNext)return;hbNext=performance.now()+400;/* (measuring the page every frame is slow) */
  const h=Math.round(hcv.getBoundingClientRect().height);if(h!==hbH){hbH=h;tui.style.setProperty('--hb',(h+14)+'px')}}
 /* ---------- info screen ---------- */
-function biomeAt(i,j){if(TESTW)return 'Test world';const t=tile(i,j);
+function biomeAt(i,j){if(TESTW)return 'Demo world';const t=tile(i,j);
  if(GEN>=7){const b=gen7(i,j)[2];return b==='sea'?'Ice sea':b==='hills'?'Hills':'Plains'}
  if(GEN<2)return t.g<2?'Frozen lake':t.o?'Snowy forest':'Snowy plains';
  const cont=fbm(i*.006+50,j*.006+50,SEED+201);
@@ -4335,7 +4402,7 @@ function stillScene(){if(!cur||!LITE||!WC||WC_BUSY||WC_DIRTY.length||parts.lengt
  for(const c of carts.values())if(c.mv)return false;
  const near=o=>{const a=o.x-pl.x,b=o.y-pl.y;return Math.abs(a-b)*16<W/2+40&&Math.abs(a+b)*8<H/2+140};/* on the screen, or nearly */
  for(const o of others.values())if((o.m||o.h>0)&&near(o))return false;
- NEAR.animals=false;for(const p of pens)if(!p.gone&&near(p)){if(p.kind==='frost'||p.hurt>0||p.flee>0)return false;if(p.walk)NEAR.animals=true}
+ NEAR.animals=false;for(const p of pens)if(!p.gone&&near(p)){if(p.kind==='frost'||p.hurt>0||p.flee>0||p.growl>0||(p.pet&&p.walk))return false;if(p.walk)NEAR.animals=true}
  return true}
 function loop(t){const w0=performance.now();heldTick();fireMenuTick();goalTick(Math.min(.1,Math.max(0,(t-last)/1000)));infoTick(Math.max(0,(t-last)/1000));touchTick();padGame(Math.min(.05,Math.max(0,(t-last)/1000)));audioTick(Math.min(.05,Math.max(0,(t-last)/1000)));const dt=Math.min(.033,(t-last)/1000);last=t;lastDt=menuOpen||invOpen?0:dt;if(!menuOpen&&!invOpen&&cur)weather(dt);padFrame();if(!menuOpen&&!invOpen&&cur&&!joinLoad&&!dead){stats(dt)}sleepTick(dt);if(!menuOpen&&!invOpen&&!joinLoad&&(dead||sleeping||mapOpen))netTick(dt);/* still tell others where you are (and that you're asleep) */wmTick(Math.min(.05,lastDt||dt));if(!menuOpen&&!invOpen&&!joinLoad&&!dead&&!sleeping&&!mapOpen){update(dt);achTick(dt);dropTick(dt);penUpdate(dt);netTick(dt);fishUpdate(dt);fireCookTick();}saveTick();if(drawDue()){draw();drawMini()}drawHot();{const pl_=!!cur&&!menuOpen&&!invOpen&&!dead&&!joinLoad&&!mapOpen;if(pl_!==playingCls){playingCls=pl_;document.body.classList.toggle('playing',pl_)}}workMs+=performance.now()-w0;workN++;requestAnimationFrame(loop)}
 let playingCls=false;
